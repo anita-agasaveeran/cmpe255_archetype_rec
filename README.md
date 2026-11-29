@@ -165,10 +165,62 @@ Archetype names are placeholders (`Archetype 1` ...) until someone writes real o
 On the synthetic data, where four archetypes are planted with two favourite genres
 each, the fitted archetypes recover all four genre pairs.
 
-## Results so far: dev sample
+## Results
+
+### Full dataset
+
+`configs/default.yaml`, trained on a Colab T4 with `notebooks/colab_train.ipynb`.
+
+| Cleaning step | Users | Games | Interactions |
+|---|---|---|---|
+| raw | 70,912 | 10,978 | 5,153,209 |
+| after removing 715 bot-like accounts (1%) | 70,197 | 10,768 | 5,056,780 |
+| games with metadata (1,747 games without it, 17% of interactions) | 68,090 | 9,021 | 4,212,862 |
+| at least 30 minutes played | 66,797 | 7,786 | 2,268,483 |
+| k-core (5 games per user, 10 users per game) | **56,391** | **4,800** | **2,234,249** |
+
+Density is 0.83%. Split: 1,611,806 train, 197,306 validation and 425,137 test interactions.
+
+Test set, full-catalogue ranking:
+
+| Model | Recall@20 | nDCG@20 | Recall@50 | nDCG@50 | Coverage@20 | Train time |
+|---|---|---|---|---|---|---|
+| popularity | 0.301 | 0.251 | 0.434 | 0.294 | 1.5% | 0 s |
+| item-kNN | 0.339 | 0.285 | 0.476 | 0.330 | 18.4% | 0.9 s (CPU) |
+| PureSVD (8 factors) | 0.315 | 0.249 | 0.465 | 0.298 | 4.7% | 0.6 s (CPU) |
+| **LightGCN** | **0.385** | **0.319** | **0.539** | **0.370** | **48.4%** | 33 min (T4) |
+
+- LightGCN's nDCG@20 is 12% above item-kNN and 27% above popularity, and its top-20
+  lists use 48% of the catalogue against 1.5% for popularity.
+- LightGCN took about 49 s per epoch. Validation nDCG@20 peaked at 0.231 at epoch 25,
+  then fell while the training loss kept dropping (mild overfitting); early stopping
+  ended training at epoch 40 and kept the epoch-25 model. A stronger `model.reg` is the
+  first thing to try.
+- PureSVD is no better than popularity here either (see the dev-sample notes).
+
+Six archetypes (`archetypes.k: 6`) explain 28.6% of the variance of the centred user vectors:
+
+| # | Leads for | Over-represented tags | Example top games |
+|---|---|---|---|
+| 1 | 19.9% | Rogue-lite, Rogue-like, Dungeon Crawler | Darkest Dungeon, Rogue Legacy, FTL: Faster Than Light |
+| 2 | 16.8% | Military, War, World War II, RTS | Empire: Total War, Wargame: Airland Battle, Company of Heroes |
+| 3 | 22.6% | Free to Play, Massively Multiplayer, Survival | BLOCKADE 3D, Unturned, Brick-Force |
+| 4 | 7.7% | Touch-Friendly, 2D, Puzzle (weak lifts) | Anomaly: Warzone Earth, Really Big Sky, Dead Bits |
+| 5 | 21.5% | MOBA, Massively Multiplayer, Free to Play (weak lifts) | S.K.I.L.L. - Special Force 2, Counter-Strike: Global Offensive, Soccer Manager |
+| 6 | 11.5% | Third-Person Shooter, Stealth, Story Rich | DmC: Devil May Cry, Batman: Arkham Knight, Rise of the Tomb Raider |
+
+Archetypes 1, 2, 3 and 6 are clear. Archetype 4 is mostly little-played bundle-style
+games, and archetype 5 is a mixed bag whose remixed lists are close to archetype 3's, so
+K = 6 is probably one too many; `python -m archetyperec archetypes --k 4 5 6 7 8` (notebook
+cell 12) compares other values. Remix example: a player led 64% by archetype 3 gets
+Company of Heroes, Chivalry: Medieval Warfare and Red Orchestra 2 when moved fully to
+archetype 2, and Naruto Shippuden: Ultimate Ninja Storm 3, DmC and Saints Row IV when
+moved to archetype 6.
+
+### Dev sample
 
 `configs/dev.yaml`: 5,000 sampled users, which leaves 4,228 users, 1,639 games and
-157k interactions after cleaning. Test set, full-catalogue ranking:
+157k interactions after cleaning. Used for tuning on a laptop CPU.
 
 | Model | Recall@20 | nDCG@20 | Recall@50 | nDCG@50 | Train time (CPU) |
 |---|---|---|---|---|---|
@@ -177,30 +229,12 @@ each, the fitted archetypes recover all four genre pairs.
 | PureSVD (8 factors) | 0.323 | 0.252 | 0.476 | 0.301 | 0.1 s |
 | **LightGCN** | **0.390** | **0.317** | **0.551** | **0.369** | 45 s |
 
-LightGCN was still improving at its 40-epoch limit. Tuning notes from this sample:
-learning rate 0.005 beat 0.001 (nDCG@20 0.317 vs 0.278 at batch 2048); PureSVD is best
-with very few factors (nDCG@20 0.278 at 4, 0.160 at 32), because this data is
-dominated by popular games.
-
-The five archetypes (names are ours, from their top games and tags):
-
-| # | Leads for | Over-represented tags | Example top games |
-|---|---|---|---|
-| 1 | 25.8% | Free to Play, MMORPG, PvP | Trove, Brick-Force, Unturned |
-| 2 | 23.7% | Shooter, FPS, Story Rich | Call of Duty: Black Ops, Crysis, Left 4 Dead |
-| 3 | 13.6% | Grand Strategy, RTS, War | Hearts of Iron IV, Total War: ROME II, Verdun |
-| 4 | 18.8% | 2D, Platformer, Puzzle, Indie | FEZ, Spelunky, Super Meat Boy |
-| 5 | 18.2% | Fantasy, Action RPG, Dark Fantasy | Pillars of Eternity, Grim Dawn, Dragon Age: Origins |
-
-Moving a shooter player fully to archetype 3 turns their list into Verdun, War
-Thunder and Empire: Total War; archetype 4 gives Hotline Miami and Super Meat Boy.
-
-Data notes from cleaning the full file (before sampling): 715 accounts flagged as
-bot-like (1%), and 17% of interactions dropped because 1,747 games have no metadata
-in `steam_games.json.gz`.
-
-The full dataset (about 67k users, 7.8k games, 2.3M interactions before k-core) has
-not been trained yet. Expect it to need a GPU or a long CPU run.
+The results closely match the full data, so the sample is a fair stand-in for quick
+experiments. Tuning notes: learning rate 0.005 beat 0.001 (nDCG@20 0.317 vs 0.278 at batch
+2048); PureSVD is best with very few factors (nDCG@20 0.278 at 4, 0.160 at 32), because
+this data is dominated by popular games. Its five archetypes (variance explained 0.31,
+each leading for 14-26% of users) were free-to-play MMO/PvP, shooters, grand strategy and
+war, 2D indie platformers, and fantasy RPGs.
 
 ## API (`archetyperec/serving/api.py`)
 
