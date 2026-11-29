@@ -58,7 +58,9 @@ Run the tests with `pytest`.
 [`notebooks/colab_train.ipynb`](notebooks/colab_train.ipynb) runs the full dataset on
 a Colab T4. It saves data, runs and TensorBoard logs to Google Drive, times five epochs
 before the full run, then shows the comparison table, the archetypes and a remix
-example. Open it in Colab with File → Open notebook → GitHub. While this repository is
+example. Training runs as a background process that logs to Drive, so a dropped
+browser connection does not stop it: reconnect and rerun the cell to pick up the log.
+Open it in Colab with File → Open notebook → GitHub. While this repository is
 private, add a read-only GitHub token as the Colab secret `GITHUB_TOKEN`; the notebook
 explains how.
 

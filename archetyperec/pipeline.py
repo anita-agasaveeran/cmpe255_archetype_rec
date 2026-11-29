@@ -74,6 +74,12 @@ def train(cfg: Config, data: InteractionData | None = None, save: bool = True) -
         return evaluate(m, data.val, data.train, ks, cfg.eval.batch_users)
 
     def on_epoch(epoch, record):
+        # One line per epoch so long runs (and their log files) show progress.
+        parts = [f"epoch {epoch:3d}", f"loss {record['bpr_loss']:.4f}", f"{record['seconds']:.1f}s"]
+        sel = f"val_{cfg.eval.select_metric}"
+        if sel in record:
+            parts.append(f"{sel} {record[sel]:.4f}")
+        print(f"[{cfg.model.name}] " + " | ".join(parts), flush=True)
         if writer is None:
             return
         for key, value in record.items():
