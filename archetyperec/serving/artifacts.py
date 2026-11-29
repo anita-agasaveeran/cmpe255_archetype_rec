@@ -47,11 +47,18 @@ def save_run(run_dir: str | Path, cfg: Config, model: EmbeddingRecommender, data
     sp.save_npz(run_dir / "seen.npz", data.all_seen)
     data.items.to_parquet(run_dir / "items.parquet", index=False)
     if archetypes is not None:
-        extra = {} if archetypes.center is None else {"center": archetypes.center}
-        np.savez_compressed(run_dir / "archetypes.npz", A=archetypes.archetypes, S=archetypes.weights,
-                            variance_explained=archetypes.variance_explained, **extra)
-        (run_dir / "archetypes.json").write_text(json.dumps(archetypes.descriptions, indent=2, default=_json_default))
+        save_archetypes(run_dir, archetypes)
     return run_dir
+
+
+def save_archetypes(run_dir: str | Path, archetypes: ArchetypeModel, stem: str = "archetypes") -> None:
+    """Write ``<stem>.npz`` (vectors and user weights) and ``<stem>.json`` (descriptions)."""
+    run_dir = Path(run_dir)
+    run_dir.mkdir(parents=True, exist_ok=True)
+    extra = {} if archetypes.center is None else {"center": archetypes.center}
+    np.savez_compressed(run_dir / f"{stem}.npz", A=archetypes.archetypes, S=archetypes.weights,
+                        variance_explained=archetypes.variance_explained, **extra)
+    (run_dir / f"{stem}.json").write_text(json.dumps(archetypes.descriptions, indent=2, default=_json_default))
 
 
 @dataclass

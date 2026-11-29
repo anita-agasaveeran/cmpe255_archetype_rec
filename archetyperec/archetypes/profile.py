@@ -92,6 +92,27 @@ def describe(model: ArchetypeModel, item_factors: np.ndarray, items: pd.DataFram
     return descriptions
 
 
+def summarize(model: ArchetypeModel, item_factors: np.ndarray, top_items: int = 15) -> dict:
+    """Numbers for choosing K. Variance explained always grows with K, so it is paired with
+    how distinct the archetypes are: two archetypes whose game scores correlate highly (or
+    share most of their top games) recommend nearly the same lists and are one archetype."""
+    scores = model.archetypes.astype(np.float64) @ item_factors.T.astype(np.float64)
+    shares = np.bincount(model.weights.argmax(1), minlength=model.k) / len(model.weights)
+    out = {"k": model.k, "variance_explained": round(model.variance_explained, 4),
+           "min_share": round(float(shares.min()), 4), "max_share": round(float(shares.max()), 4)}
+    if model.k < 2:
+        return {**out, "max_score_corr": None, "max_top_overlap": None, "closest_pair": None}
+    corr = np.corrcoef(scores)
+    tops = [set(np.argsort(-row)[:top_items]) for row in scores]
+    overlap = np.array([[len(a & b) / top_items for b in tops] for a in tops])
+    np.fill_diagonal(corr, -np.inf)
+    np.fill_diagonal(overlap, -np.inf)
+    i, j = np.unravel_index(np.argmax(corr), corr.shape)
+    return {**out, "max_score_corr": round(float(corr[i, j]), 3),
+            "max_top_overlap": round(float(overlap.max()), 3),
+            "closest_pair": f"{min(i, j) + 1}-{max(i, j) + 1}"}
+
+
 def fit_archetypes(user_factors: np.ndarray, item_factors: np.ndarray, items: pd.DataFrame,
                    cfg: ArchetypeConfig) -> ArchetypeModel:
     """Fit K archetypes on (a sample of) user vectors, then weight every user."""

@@ -54,3 +54,39 @@ def test_tensorboard_never_imports_tensorflow(tmp_path):
     out = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True)
     assert out.returncode == 0, out.stderr
     assert any((tmp_path / "runs" / "tb").iterdir()), "no event file written"
+
+
+def test_refit_archetypes_without_retraining(small_cfg):
+    import json
+    from dataclasses import replace
+
+    import numpy as np
+    import pytest
+
+    from archetyperec.pipeline import refit_archetypes
+    from archetyperec.serving.artifacts import ServingModel
+
+    prepare(small_cfg, synthetic=True)
+    run_dir = train(replace(small_cfg, run_name="refit"))["run_dir"]
+    before = (np.load(f"{run_dir}/archetypes.npz")["A"].shape[0])
+    assert before == 3
+
+    table = refit_archetypes(run_dir, [2, 4], verbose=False)
+    assert list(table.k) == [2, 4]
+    assert table.variance_explained.is_monotonic_increasing
+    assert table.max_score_corr.between(-1, 1).all()
+    assert np.load(f"{run_dir}/archetypes.npz")["A"].shape[0] == 3  # a sweep leaves the run alone
+
+    with pytest.raises(ValueError):
+        refit_archetypes(run_dir, [2, 4], save=True, verbose=False)
+    with pytest.raises(ValueError):
+        refit_archetypes(run_dir, [2], overrides={"model.dim": 8}, verbose=False)
+
+    table = refit_archetypes(run_dir, [2], save=True, verbose=False)
+    assert sorted(table.k) == [2, 4]  # summary.csv keeps earlier K values
+    m = ServingModel.load(run_dir)
+    assert m.archetypes.k == 2 and len(m.archetypes.descriptions) == 2
+    assert json.loads(open(f"{run_dir}/metrics.json").read())["archetypes"]["k"] == 2
+    user = m.user_ids[0]
+    assert len(m.remix(user, [0, 1], 5)) == 5
+    assert (np.load(f"{run_dir}/archetype_sweep/backup_k3.npz")["A"].shape[0]) == 3

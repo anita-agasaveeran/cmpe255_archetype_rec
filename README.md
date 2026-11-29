@@ -44,6 +44,7 @@ python -m archetyperec download
 python -m archetyperec prepare
 python -m archetyperec train                       # LightGCN with configs/default.yaml
 python -m archetyperec compare                     # popularity, item-kNN, SVD, LightGCN on the same split
+python -m archetyperec archetypes --run-dir artifacts/lightgcn_default --k 4 5 6 7 8   # other archetype counts, no retraining
 python -m archetyperec serve --run-dir artifacts/lightgcn_default
 ```
 
@@ -133,6 +134,31 @@ gradient steps, FurthestSum / AA++ initialisation. `profile.py`:
   over-represented tags (tag share among its top 100 games divided by catalogue share);
 - **remixes** a user: moving the weights from `s` to `w` moves the user vector by
   `(w - s) @ A`, so unchanged weights return exactly the original recommendations.
+
+### Choosing K without retraining
+
+Archetypes only need the saved vectors, so
+
+```bash
+python -m archetyperec archetypes --run-dir <run> --k 4 5 6 7 8
+```
+
+refits them for each K (CPU only: about 30 s per K on the dev sample, expect a few
+minutes per K on the full data). It prints every K's archetypes and writes
+`archetype_sweep/k<K>.npz|json` and `archetype_sweep/summary.csv` in the run folder; the
+run itself is unchanged. Variance explained always rises with K, so the summary also
+reports how distinct and how real the archetypes are:
+
+| Column | Meaning |
+|---|---|
+| `min_share`, `max_share` | share of users led by the smallest / largest archetype |
+| `max_score_corr` | highest correlation between two archetypes' game scores (`closest_pair` names them) |
+| `max_top_overlap` | highest share of top-15 games two archetypes have in common |
+
+Add `--save` with a single K to make that fit the run's archetypes (the API then serves it);
+the archetypes it replaces are kept in `archetype_sweep/backup_k<K>.*`. Settings come from
+the run's `config.yaml`, and `--set archetypes.n_iter=1000 ...` changes them (other sections
+cannot change without retraining).
 
 Archetype names are placeholders (`Archetype 1` ...) until someone writes real ones.
 

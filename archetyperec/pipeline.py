@@ -2,20 +2,22 @@
 from __future__ import annotations
 
 import json
+import shutil
 import time
 from dataclasses import replace
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
-from .archetypes.profile import fit_archetypes
-from .config import Config
+from .archetypes.profile import ArchetypeModel, fit_archetypes, summarize
+from .config import Config, load_config
 from .data.clean import clean_interactions
 from .data.dataset import InteractionData, load_processed, save_processed
 from .data.split import split_per_user
 from .eval.metrics import evaluate
 from .models import EmbeddingRecommender, build_model
-from .serving.artifacts import save_run
+from .serving.artifacts import save_archetypes, save_run
 
 
 def prepare(cfg: Config, synthetic: bool = False) -> dict:
@@ -139,3 +141,83 @@ def compare(cfg: Config, model_names: list[str]) -> pd.DataFrame:
     out.parent.mkdir(parents=True, exist_ok=True)
     table.to_csv(out, index=False)
     return table
+
+
+def _print_archetypes(model: ArchetypeModel, summary: dict) -> None:
+    pair = ""
+    if summary["closest_pair"]:
+        pair = (f" | closest pair {summary['closest_pair']}: score corr {summary['max_score_corr']:.2f},"
+                f" top-game overlap {summary['max_top_overlap']:.0%}")
+    print(f"\nK={model.k}: variance explained {summary['variance_explained']:.3f} | leads for"
+          f" {summary['min_share']:.1%}-{summary['max_share']:.1%} of users{pair} | {summary['seconds']:.0f}s",
+          flush=True)
+    for d in model.descriptions:
+        tags = ", ".join(f"{t['tag']} x{t['lift']}" for t in d["top_tags"][:4])
+        games = "; ".join(t["title"] for t in d["top_items"][:4])
+        print(f"  {d['archetype'] + 1} ({d['share_dominant']:.1%})  {tags}  |  {games}", flush=True)
+
+
+def refit_archetypes(run_dir: str | Path, ks: list[int], overrides: dict | None = None,
+                     save: bool = False, verbose: bool = True) -> pd.DataFrame:
+    """Fit archetypes again from a run's saved vectors, for one or more K, without retraining.
+
+    Each K is written to ``<run>/archetype_sweep/k<K>.npz|json`` and one row per K to
+    ``archetype_sweep/summary.csv``; the run itself is unchanged. With ``save`` (one K only)
+    that fit replaces the run's archetypes, which the API then serves. The archetypes it
+    replaces are kept once as ``archetype_sweep/backup_k<K>.*``.
+    """
+    run_dir = Path(run_dir)
+    overrides = overrides or {}
+    bad = [key for key in overrides if not key.startswith("archetypes.")]
+    if bad:
+        raise ValueError(f"only archetypes.* settings can change without retraining, got {bad}")
+    if save and len(ks) != 1:
+        raise ValueError("save needs exactly one K")
+    if not (run_dir / "embeddings.npz").exists():
+        raise ValueError(f"{run_dir} has no embeddings.npz: pass the folder of an svd or lightgcn run")
+    cfg = load_config(run_dir / "config.yaml", overrides)
+    emb = np.load(run_dir / "embeddings.npz")
+    user_factors, item_factors = emb["user_factors"], emb["item_factors"]
+    items = pd.read_parquet(run_dir / "items.parquet")
+    sweep_dir = run_dir / "archetype_sweep"
+
+    rows, model, acfg = [], None, cfg.archetypes
+    if verbose:  # settings come from the run's config.yaml, so an old run keeps its old settings
+        a = cfg.archetypes
+        print(f"{len(user_factors)} users; settings from {run_dir / 'config.yaml'}: center={a.center}, "
+              f"n_iter={a.n_iter}, restarts={a.restarts}, fit_max_users={a.fit_max_users}, init={a.init}", flush=True)
+    for k in ks:
+        acfg = replace(cfg.archetypes, k=int(k))
+        t0 = time.time()
+        model = fit_archetypes(user_factors, item_factors, items, acfg)
+        summary = {**summarize(model, item_factors, acfg.top_items), "seconds": round(time.time() - t0, 1)}
+        save_archetypes(sweep_dir, model, stem=f"k{model.k}")
+        rows.append(summary)
+        if verbose:
+            _print_archetypes(model, summary)
+
+    table = pd.DataFrame(rows)
+    summary_path = sweep_dir / "summary.csv"
+    if summary_path.exists():  # keep earlier K values, replacing any that were refitted now
+        old = pd.read_csv(summary_path)
+        table = pd.concat([old[~old.k.isin(table.k)], table]).sort_values("k")
+    table.to_csv(summary_path, index=False)
+
+    if save:
+        current = run_dir / "archetypes.npz"
+        if current.exists():
+            old_k = np.load(current)["A"].shape[0]
+            for ext in ("npz", "json"):
+                backup = sweep_dir / f"backup_k{old_k}.{ext}"
+                if not backup.exists() and (run_dir / f"archetypes.{ext}").exists():
+                    shutil.copy2(run_dir / f"archetypes.{ext}", backup)
+        save_archetypes(run_dir, model)
+        metrics_path = run_dir / "metrics.json"
+        metrics = json.loads(metrics_path.read_text()) if metrics_path.exists() else {}
+        metrics["archetypes"] = {"k": model.k, "variance_explained": model.variance_explained,
+                                 "refit": rows[0]}
+        metrics_path.write_text(json.dumps(metrics, indent=2, default=float))
+        replace(cfg, archetypes=acfg).save(run_dir / "config.yaml")
+        if verbose:
+            print(f"\nsaved K={model.k} as the archetypes of {run_dir}", flush=True)
+    return table.reset_index(drop=True)

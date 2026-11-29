@@ -4,6 +4,7 @@
     python -m archetyperec prepare  [--config configs/default.yaml] [--synthetic]
     python -m archetyperec train    [--config ...] [--set model.name=svd archetypes.k=8]
     python -m archetyperec compare  --models popularity itemknn svd lightgcn
+    python -m archetyperec archetypes --run-dir artifacts/lightgcn_default --k 4 5 6 7 8 [--save]
     python -m archetyperec serve    --run-dir artifacts/lightgcn_default
 """
 from __future__ import annotations
@@ -43,6 +44,11 @@ def main(argv: list[str] | None = None) -> None:
     with_config(sub.add_parser("train", help="train, evaluate, fit archetypes, save the run"))
     p = with_config(sub.add_parser("compare", help="train several models on the same split"))
     p.add_argument("--models", nargs="+", default=["popularity", "itemknn", "svd", "lightgcn"])
+    p = sub.add_parser("archetypes", help="refit archetypes from a saved run for other K, without retraining")
+    p.add_argument("--run-dir", required=True)
+    p.add_argument("--k", type=int, nargs="+", default=[4, 5, 6, 7, 8], help="archetype counts to try")
+    p.add_argument("--save", action="store_true", help="make this fit (one K) the run's archetypes")
+    p.add_argument("--set", nargs="*", metavar="KEY=VALUE", help="archetypes.* overrides, e.g. archetypes.restarts=5")
     p = sub.add_parser("serve", help="start the recommendation API")
     p.add_argument("--run-dir", required=True)
     p.add_argument("--host", default="127.0.0.1")
@@ -55,6 +61,15 @@ def main(argv: list[str] | None = None) -> None:
         from .serving.api import create_app
 
         uvicorn.run(create_app(args.run_dir), host=args.host, port=args.port)
+        return
+    if args.command == "archetypes":
+        from .pipeline import refit_archetypes
+
+        try:
+            table = refit_archetypes(args.run_dir, args.k, _overrides(args.set), save=args.save)
+        except ValueError as e:
+            raise SystemExit(str(e))
+        print("\n" + table.to_string(index=False))
         return
 
     cfg = load_config(args.config, _overrides(args.set))
