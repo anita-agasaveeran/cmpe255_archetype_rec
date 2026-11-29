@@ -1,1 +1,206 @@
-# archetype_rec
+# ArchetypeRec
+
+Steam game recommendations explained by **player archetypes**.
+
+A graph neural network (LightGCN) learns a vector for every player and every game.
+**Archetypal analysis** then finds a few extreme, "pure" player types at the edges of
+the player vectors and describes every player as a mix of them, for example 60%
+archetype 2 and 30% archetype 5. Each archetype can be read off directly as the games
+a pure member would play and the tags those games share. Changing a player's mix
+re-ranks their recommendations.
+
+This repository is the **shared base**: data pipeline, models, evaluation, archetypes
+and a REST API. Course-specific work (reports, dashboards, cloud pipelines, agents,
+UI) is built on top of it in separate repositories.
+
+## Quick start
+
+Requires Python 3.10+ (tested on 3.12).
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[test]"
+```
+
+Run commands from the repository root as `python -m archetyperec ...`. (On macOS,
+folders synced by iCloud or similar can mark the virtual environment's `.pth` files as
+hidden, and Python 3.12+ then skips them, so the `archetyperec` shortcut and imports
+from other folders stop working. `python -m` from the repository root is not affected.
+To restore the shortcut: `chflags nohidden .venv/lib/python3.*/site-packages/*.pth`.)
+
+Smoke test on generated data (no download, under a minute):
+
+```bash
+python -m archetyperec prepare --config configs/synthetic.yaml --synthetic
+python -m archetyperec compare --config configs/synthetic.yaml
+python -m archetyperec serve --run-dir artifacts/synthetic_lightgcn
+```
+
+Real data (the two Steam files are about 77 MB together):
+
+```bash
+python -m archetyperec download
+python -m archetyperec prepare
+python -m archetyperec train                       # LightGCN with configs/default.yaml
+python -m archetyperec compare                     # popularity, item-kNN, SVD, LightGCN on the same split
+python -m archetyperec serve --run-dir artifacts/lightgcn_default
+```
+
+Use `--config configs/dev.yaml` for a 5,000-user development run. Change any setting
+without editing a file: `python -m archetyperec train --set model.dim=128 archetypes.k=8`.
+Training curves go to `runs/`: `tensorboard --logdir runs`.
+
+Run the tests with `pytest`.
+
+## Data
+
+The **UCSD Steam dataset** (Australian users), from Julian McAuley's lab:
+[dataset page](https://cseweb.ucsd.edu/~jmcauley/datasets.html#steam_data).
+
+| File | Contents |
+|---|---|
+| `australian_users_items.json.gz` | about 88k user libraries: every owned game with total and recent playtime |
+| `steam_games.json.gz` | about 32k games: title, genres, tags, developer, price, release date |
+
+Cite: W. Kang and J. McAuley, "Self-attentive sequential recommendation," ICDM 2018;
+M. Wan and J. McAuley, "Item recommendation on monotonic behavior chains," RecSys 2018;
+A. Pathak, K. Gupta and J. McAuley, "Generating and personalizing bundle recommendations on Steam," SIGIR 2017.
+
+### Cleaning (`archetyperec/data/clean.py`)
+
+Each step's user, game and interaction counts are written to `data/processed/data_report.json`.
+
+1. Drop duplicate (user, game) rows.
+2. **Remove bot-like accounts.** IsolationForest on per-user behaviour (library size,
+   total and median playtime, share of games under an hour, recent activity, how
+   concentrated playtime is), plus a hard cap on library size. Scores are saved to
+   `user_outlier_scores.parquet`. There are no ground-truth bot labels, so this step is unsupervised.
+3. Drop games with no metadata, so every recommendation can be explained.
+4. A game counts as a **positive interaction** once it has at least 30 minutes played.
+5. Repeated k-core filter: every user has at least 5 games and every game at least 10 users.
+
+### Split (`archetyperec/data/split.py`)
+
+The library data has no purchase dates, so a time-based split is not possible. Each
+user's games are split at random with a fixed seed: 70% train, 10% validation, 20%
+test, with at least one training game per user. The same seed gives the same split
+everywhere.
+
+## Models (`archetyperec/models/`)
+
+| Model | Idea | Role |
+|---|---|---|
+| `popularity` | most-owned games for everyone | floor every model must beat |
+| `itemknn` | cosine similarity of co-ownership, top 100 neighbours per game | association-style baseline |
+| `svd` | PureSVD: truncated SVD of the user x game matrix | matrix-factorization baseline |
+| `lightgcn` | LightGCN graph convolution, BPR loss, early stopping on validation nDCG@20 | main model |
+
+Only `svd` and `lightgcn` produce user and game vectors, so only they are served and
+explained with archetypes.
+
+## Evaluation (`archetyperec/eval/metrics.py`)
+
+Every game a user has not seen in training is ranked (full-catalogue ranking, no
+sampled negatives). Reported for each K: recall, precision, hit rate, nDCG, catalogue
+coverage, plus MRR.
+
+## Archetypes (`archetyperec/archetypes/`)
+
+`aa.py` is the archetypal-analysis solver from the CMPE 255 short story
+([repository](https://github.com/anita-agasaveeran/Assignment5)): alternating FISTA projected
+gradient steps, FurthestSum / AA++ initialisation. `profile.py`:
+
+- subtracts the average user vector first. Without this, the shared "mainstream"
+  direction dominates: one archetype led for 96% of dev-sample users and the fit
+  explained 16% of the variance, against 14–26% per archetype and 31% centred
+  (`archetypes.center: false` turns it off for an ablation);
+- fits K archetypes on up to 20,000 user vectors (3 restarts, best fit kept, up to
+  1,000 iterations with early stopping; 100 iterations was not enough), then computes
+  weights for every user;
+- describes each archetype by its top games (highest `a_k · v_i`) and its
+  over-represented tags (tag share among its top 100 games divided by catalogue share);
+- **remixes** a user: moving the weights from `s` to `w` moves the user vector by
+  `(w - s) @ A`, so unchanged weights return exactly the original recommendations.
+
+Archetype names are placeholders (`Archetype 1` ...) until someone writes real ones.
+
+On the synthetic data, where four archetypes are planted with two favourite genres
+each, the fitted archetypes recover all four genre pairs.
+
+## Results so far: dev sample
+
+`configs/dev.yaml`: 5,000 sampled users, which leaves 4,228 users, 1,639 games and
+157k interactions after cleaning. Test set, full-catalogue ranking:
+
+| Model | Recall@20 | nDCG@20 | Recall@50 | nDCG@50 | Train time (CPU) |
+|---|---|---|---|---|---|
+| popularity | 0.308 | 0.254 | 0.448 | 0.300 | 0 s |
+| item-kNN | 0.349 | 0.286 | 0.494 | 0.333 | 0.1 s |
+| PureSVD (8 factors) | 0.323 | 0.252 | 0.476 | 0.301 | 0.1 s |
+| **LightGCN** | **0.390** | **0.317** | **0.551** | **0.369** | 45 s |
+
+LightGCN was still improving at its 40-epoch limit. Tuning notes from this sample:
+learning rate 0.005 beat 0.001 (nDCG@20 0.317 vs 0.278 at batch 2048); PureSVD is best
+with very few factors (nDCG@20 0.278 at 4, 0.160 at 32), because this data is
+dominated by popular games.
+
+The five archetypes (names are ours, from their top games and tags):
+
+| # | Leads for | Over-represented tags | Example top games |
+|---|---|---|---|
+| 1 | 25.8% | Free to Play, MMORPG, PvP | Trove, Brick-Force, Unturned |
+| 2 | 23.7% | Shooter, FPS, Story Rich | Call of Duty: Black Ops, Crysis, Left 4 Dead |
+| 3 | 13.6% | Grand Strategy, RTS, War | Hearts of Iron IV, Total War: ROME II, Verdun |
+| 4 | 18.8% | 2D, Platformer, Puzzle, Indie | FEZ, Spelunky, Super Meat Boy |
+| 5 | 18.2% | Fantasy, Action RPG, Dark Fantasy | Pillars of Eternity, Grim Dawn, Dragon Age: Origins |
+
+Moving a shooter player fully to archetype 3 turns their list into Verdun, War
+Thunder and Empire: Total War; archetype 4 gives Hotline Miami and Super Meat Boy.
+
+Data notes from cleaning the full file (before sampling): 715 accounts flagged as
+bot-like (1%), and 17% of interactions dropped because 1,747 games have no metadata
+in `steam_games.json.gz`.
+
+The full dataset (about 67k users, 7.8k games, 2.3M interactions before k-core) has
+not been trained yet. Expect it to need a GPU or a long CPU run.
+
+## API (`archetyperec/serving/api.py`)
+
+`python -m archetyperec serve --run-dir <run>` starts FastAPI on port 8000 (docs at `/docs`).
+
+| Method | Path | Returns |
+|---|---|---|
+| GET | `/health` | status and counts |
+| GET | `/model` | run name, model and test metrics |
+| GET | `/archetypes` | every archetype with top games and tags |
+| GET | `/users/{user_id}/recommendations?k=10` | top unseen games |
+| GET | `/users/{user_id}/archetypes` | the user's archetype weights |
+| POST | `/users/{user_id}/remix` | re-ranked games for body `{"weights": [...], "k": 10}` |
+| GET | `/items/{item_id}/similar?k=10` | most similar games by vector |
+
+The server loads only NumPy files from the run folder, so it needs no GPU or PyTorch at inference time.
+
+## Layout
+
+```
+archetyperec/
+  config.py            all settings (dataclasses <-> YAML)
+  cli.py               download | prepare | train | compare | serve
+  pipeline.py          prepare -> train -> evaluate -> archetypes -> save
+  data/                download, Steam parsing, cleaning, outliers, split, sparse matrices, synthetic data
+  models/              popularity, item-kNN, PureSVD, LightGCN
+  eval/metrics.py      ranking metrics
+  archetypes/          AA solver and player profiles
+  serving/             run artifacts and the REST API
+configs/               default (full data), dev (5k users), synthetic (smoke test)
+tests/                 pytest suite on synthetic data
+```
+
+Generated folders (`data/`, `artifacts/`, `runs/`) are git-ignored and rebuilt by the CLI.
+
+## Run folder
+
+`artifacts/<run_name>/` holds `config.yaml`, `metrics.json` (validation history, test
+metrics, data report), `embeddings.npz`, `ids.npz`, `seen.npz`, `archetypes.npz`,
+`archetypes.json` and `items.parquet`.

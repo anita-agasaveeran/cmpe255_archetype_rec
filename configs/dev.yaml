@@ -1,0 +1,12 @@
+# Quick development run: 5,000 sampled users, few epochs.
+run_name: lightgcn_dev
+data:
+  processed_dir: data/processed_dev
+  sample_users: 5000
+model:
+  name: lightgcn
+  batch_size: 2048
+  epochs: 40
+  eval_every: 4
+archetypes:
+  k: 5

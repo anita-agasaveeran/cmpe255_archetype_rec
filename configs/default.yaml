@@ -1,0 +1,50 @@
+# Default run: LightGCN on the full Steam (Australian users) dataset.
+# Any key left out keeps the default in archetyperec/config.py.
+run_name: lightgcn_default
+artifacts_dir: artifacts
+tensorboard_dir: runs
+
+data:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  min_playtime_minutes: 30
+  min_user_items: 5
+  min_item_users: 10
+  sample_users: null
+  outliers:
+    enabled: true
+    contamination: 0.01
+    max_items: 5000
+
+split:
+  val_frac: 0.1
+  test_frac: 0.2
+  seed: 42
+
+model:
+  name: lightgcn
+  dim: 64
+  layers: 3
+  lr: 0.005
+  reg: 0.0001
+  epochs: 60
+  batch_size: 4096
+  eval_every: 5
+  patience: 3
+  device: auto      # auto = cuda if available, else cpu; mps also works
+  svd_dim: 8
+  knn_neighbors: 100
+
+archetypes:
+  k: 6
+  center: true      # subtract the average user first; false = ablation
+  init: furthestsum
+  n_iter: 1000      # upper bound; stops early when converged
+  restarts: 3
+  fit_max_users: 20000
+  top_items: 15
+
+eval:
+  ks: [10, 20, 50]
+  select_metric: ndcg@20
+  batch_users: 2048

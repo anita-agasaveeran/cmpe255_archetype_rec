@@ -1,0 +1,21 @@
+# Synthetic smoke test: no download needed (python -m archetyperec.cli prepare --synthetic).
+run_name: synthetic
+data:
+  raw_dir: data/synthetic_raw
+  processed_dir: data/synthetic
+  min_item_users: 3
+model:
+  name: lightgcn
+  dim: 32
+  layers: 2
+  lr: 0.01
+  epochs: 10
+  batch_size: 2048
+  eval_every: 2
+archetypes:
+  k: 4
+  n_iter: 300
+  restarts: 1
+eval:
+  ks: [5, 10, 20]
+  select_metric: ndcg@10

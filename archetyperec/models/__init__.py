@@ -1,0 +1,27 @@
+"""Model registry: build any recommender by name from a ``ModelConfig``."""
+from __future__ import annotations
+
+from ..config import ModelConfig
+from .base import EmbeddingRecommender, Recommender
+from .baselines import ItemKNN, Popularity, PureSVD
+
+MODEL_NAMES = ("popularity", "itemknn", "svd", "lightgcn")
+
+
+def build_model(cfg: ModelConfig) -> Recommender:
+    if cfg.name == "popularity":
+        return Popularity()
+    if cfg.name == "itemknn":
+        return ItemKNN(neighbors=cfg.knn_neighbors)
+    if cfg.name == "svd":
+        return PureSVD(dim=cfg.svd_dim, seed=cfg.seed)
+    if cfg.name == "lightgcn":
+        from .lightgcn import LightGCN  # imports torch only when needed
+
+        return LightGCN(dim=cfg.dim, layers=cfg.layers, lr=cfg.lr, reg=cfg.reg, epochs=cfg.epochs,
+                        batch_size=cfg.batch_size, eval_every=cfg.eval_every, patience=cfg.patience,
+                        device=cfg.device, seed=cfg.seed)
+    raise ValueError(f"Unknown model {cfg.name!r}; choose from {MODEL_NAMES}")
+
+
+__all__ = ["Recommender", "EmbeddingRecommender", "build_model", "MODEL_NAMES"]

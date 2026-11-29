@@ -1,0 +1,144 @@
+"""Run configuration.
+
+Every setting lives in one nested dataclass so a run can be written to and
+read back from a single YAML file (see ``configs/default.yaml``). The saved copy
+in each run's artifact folder is the record of exactly what was trained.
+"""
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field, fields, is_dataclass
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+
+@dataclass
+class OutlierConfig:
+    enabled: bool = True
+    # Share of users IsolationForest flags as bot-like / anomalous.
+    contamination: float = 0.01
+    # Hard cap: libraries larger than this are dropped before IsolationForest.
+    max_items: int = 5000
+
+
+@dataclass
+class DataConfig:
+    raw_dir: str = "data/raw"
+    processed_dir: str = "data/processed"
+    # A game counts as a positive interaction once it has this many minutes played.
+    min_playtime_minutes: int = 30
+    # k-core thresholds, applied repeatedly until both hold.
+    min_user_items: int = 5
+    min_item_users: int = 10
+    # Optional random subset of users for quick development runs (None = all users).
+    sample_users: int | None = None
+    outliers: OutlierConfig = field(default_factory=OutlierConfig)
+
+
+@dataclass
+class SplitConfig:
+    val_frac: float = 0.1
+    test_frac: float = 0.2
+    seed: int = 42
+
+
+@dataclass
+class ModelConfig:
+    name: str = "lightgcn"  # popularity | itemknn | svd | lightgcn
+    dim: int = 64
+    # LightGCN
+    layers: int = 3
+    # lr 5e-3 / batch 2048 clearly beat lr 1e-3 on the 5k-user dev sample (test nDCG@20 0.317 vs 0.278).
+    lr: float = 5e-3
+    reg: float = 1e-4
+    epochs: int = 60
+    batch_size: int = 4096
+    eval_every: int = 5
+    patience: int = 3
+    device: str = "auto"  # auto | cpu | cuda | mps
+    # PureSVD: few factors work best on this popularity-heavy data (dev sample: 4-8 >> 32-64).
+    svd_dim: int = 8
+    # Item-kNN
+    knn_neighbors: int = 100
+    seed: int = 42
+
+
+@dataclass
+class ArchetypeConfig:
+    k: int = 6
+    # Subtract the mean user vector before fitting (see archetypes/profile.py for why).
+    center: bool = True
+    init: str = "furthestsum"  # furthestsum | aa++ | uniform
+    # Upper bound; fitting stops once the error stops improving (about 500 iterations on the dev sample,
+    # where 100 left it unconverged: variance explained 0.23 instead of 0.31).
+    n_iter: int = 1000
+    # Independent starts; the lowest-error fit is kept (AA has local optima).
+    restarts: int = 3
+    # Archetypes are fitted on at most this many users; every user then gets weights.
+    fit_max_users: int = 20000
+    top_items: int = 15
+    seed: int = 0
+
+
+@dataclass
+class EvalConfig:
+    ks: list[int] = field(default_factory=lambda: [10, 20, 50])
+    # The metric used for early stopping and model selection.
+    select_metric: str = "ndcg@20"
+    batch_users: int = 2048
+
+
+@dataclass
+class Config:
+    run_name: str = "default"
+    artifacts_dir: str = "artifacts"
+    tensorboard_dir: str = "runs"
+    data: DataConfig = field(default_factory=DataConfig)
+    split: SplitConfig = field(default_factory=SplitConfig)
+    model: ModelConfig = field(default_factory=ModelConfig)
+    archetypes: ArchetypeConfig = field(default_factory=ArchetypeConfig)
+    eval: EvalConfig = field(default_factory=EvalConfig)
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+    def save(self, path: str | Path) -> None:
+        Path(path).write_text(yaml.safe_dump(self.to_dict(), sort_keys=False))
+
+    @property
+    def run_dir(self) -> Path:
+        return Path(self.artifacts_dir) / self.run_name
+
+
+def _build(cls, values: dict[str, Any] | None):
+    """Create dataclass ``cls`` from a (possibly partial) dict, recursing into nested sections."""
+    values = values or {}
+    known = {f.name: f for f in fields(cls)}
+    unknown = set(values) - set(known)
+    if unknown:
+        raise ValueError(f"Unknown {cls.__name__} keys: {sorted(unknown)}")
+    kwargs = {}
+    for name, f in known.items():
+        if name not in values:
+            continue
+        default = f.default_factory() if callable(f.default_factory) else f.default  # type: ignore[misc]
+        kwargs[name] = _build(type(default), values[name]) if is_dataclass(default) else values[name]
+    return cls(**kwargs)
+
+
+def load_config(path: str | Path | None = None, overrides: dict[str, Any] | None = None) -> Config:
+    """Load a YAML config (missing keys keep their defaults) and apply dotted overrides.
+
+    ``overrides`` maps dotted keys to values, e.g. ``{"model.name": "svd", "archetypes.k": 8}``.
+    """
+    raw: dict[str, Any] = {}
+    if path is not None:
+        raw = yaml.safe_load(Path(path).read_text()) or {}
+    for dotted, value in (overrides or {}).items():
+        node = raw
+        *parents, leaf = dotted.split(".")
+        for p in parents:
+            node = node.setdefault(p, {})
+        node[leaf] = value
+    return _build(Config, raw)

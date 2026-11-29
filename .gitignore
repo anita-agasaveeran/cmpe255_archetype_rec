@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Data, models and run output (rebuild with the CLI)
+/data/
+/artifacts/
+/runs/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
