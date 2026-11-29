@@ -39,7 +39,23 @@ def prepare(cfg: Config, synthetic: bool = False) -> dict:
     return report
 
 
+def _block_tensorflow_import() -> None:
+    """Make TensorBoard use its built-in TensorFlow stub instead of importing TensorFlow.
+
+    ``tensorboard.compat.tf`` imports the real TensorFlow whenever it is installed
+    (it is on Colab) unless a module named ``tensorboard.compat.notf`` can be imported.
+    Loading TensorFlow next to PyTorch's CUDA runtime is unnecessary here (the stub
+    writes event files fine) and on Colab it printed CUDA-driver errors and coincided
+    with the runtime disconnecting during training.
+    """
+    import sys
+    import types
+
+    sys.modules.setdefault("tensorboard.compat.notf", types.ModuleType("tensorboard.compat.notf"))
+
+
 def _tensorboard(cfg: Config):
+    _block_tensorflow_import()
     try:
         from torch.utils.tensorboard import SummaryWriter
     except ImportError:  # tensorboard not installed: train without dashboards
