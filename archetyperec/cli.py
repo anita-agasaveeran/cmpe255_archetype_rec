@@ -18,7 +18,8 @@ from .config import load_config
 
 def _overrides(pairs: list[str] | None) -> dict:
     out = {}
-    for pair in pairs or []:
+    # Split on whitespace too, so a quoted "a=1 b=2" works the same as a=1 b=2 in any shell.
+    for pair in (p for chunk in pairs or [] for p in chunk.split()):
         key, _, value = pair.partition("=")
         if not key or not _:
             raise SystemExit(f"--set expects key=value, got {pair!r}")

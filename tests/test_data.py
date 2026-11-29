@@ -41,3 +41,9 @@ def test_matrices_are_disjoint(small_data):
     overlap = small_data.train.multiply(small_data.test).nnz + small_data.train.multiply(small_data.val).nnz
     assert overlap == 0
     assert small_data.items.item_id.tolist() == small_data.item_ids.tolist()
+
+
+def test_cli_overrides_split_on_spaces():
+    from archetyperec.cli import _overrides
+
+    assert _overrides(["a.b=1 c=x", "d=[10,20]"]) == {"a.b": 1, "c": "x", "d": [10, 20]}

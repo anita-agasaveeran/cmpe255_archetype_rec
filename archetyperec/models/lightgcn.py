@@ -86,6 +86,9 @@ class LightGCN(EmbeddingRecommender):
         torch.manual_seed(self.seed)
         rng = np.random.default_rng(self.seed)
         n_u, n_i = train.shape
+        name = torch.cuda.get_device_name(self.device) if self.device.type == "cuda" else self.device.type
+        print(f"[lightgcn] training on {self.device} ({name}): {n_u} users, {n_i} items, {train.nnz} interactions",
+              flush=True)
         adj = normalized_adjacency(train).to(self.device)
         emb = torch.nn.Parameter(torch.empty(n_u + n_i, self.dim, device=self.device))
         torch.nn.init.normal_(emb, std=0.1)

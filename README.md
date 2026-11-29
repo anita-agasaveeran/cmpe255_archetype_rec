@@ -53,6 +53,15 @@ Training curves go to `runs/`: `tensorboard --logdir runs`.
 
 Run the tests with `pytest`.
 
+### Training on a GPU (Colab)
+
+[`notebooks/colab_train.ipynb`](notebooks/colab_train.ipynb) runs the full dataset on
+a Colab T4. It saves data, runs and TensorBoard logs to Google Drive, times five epochs
+before the full run, then shows the comparison table, the archetypes and a remix
+example. Open it in Colab with File → Open notebook → GitHub. While this repository is
+private, add a read-only GitHub token as the Colab secret `GITHUB_TOKEN`; the notebook
+explains how.
+
 ## Data
 
 The **UCSD Steam dataset** (Australian users), from Julian McAuley's lab:
@@ -194,6 +203,7 @@ archetyperec/
   archetypes/          AA solver and player profiles
   serving/             run artifacts and the REST API
 configs/               default (full data), dev (5k users), synthetic (smoke test)
+notebooks/             colab_train.ipynb: full-data GPU run on Colab
 tests/                 pytest suite on synthetic data
 ```
 

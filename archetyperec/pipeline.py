@@ -74,6 +74,7 @@ def train(cfg: Config, data: InteractionData | None = None, save: bool = True) -
         "run_name": cfg.run_name,
         "model": cfg.model.name,
         "train_seconds": round(train_seconds, 2),
+        "device": str(getattr(model, "device", "cpu")),
         "n_users": data.n_users,
         "n_items": data.n_items,
         "val": val_metrics,
