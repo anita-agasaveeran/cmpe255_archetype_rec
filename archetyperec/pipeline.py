@@ -8,9 +8,13 @@ from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 
+import copy
+
 import numpy as np
 import pandas as pd
+import scipy.sparse as sp
 
+from .archetypes import aa
 from .archetypes.profile import ArchetypeModel, fit_archetypes, summarize
 from .config import Config, load_config
 from .data.clean import clean_interactions
@@ -18,7 +22,9 @@ from .data.dataset import InteractionData, load_processed, save_processed
 from .data.split import split_per_user
 from .eval.metrics import evaluate, evaluate_per_user
 from .models import EmbeddingRecommender, build_model
-from .serving.artifacts import save_archetypes, save_run
+from .models.baselines import ItemKNN, Popularity
+from .models.fold_in import FoldInRecommender
+from .serving.artifacts import ServingModel, save_archetypes, save_run
 
 
 def prepare(cfg: Config, synthetic: bool = False) -> dict:
@@ -294,3 +300,104 @@ def refit_archetypes(run_dir: str | Path, ks: list[int], overrides: dict | None 
         if verbose:
             print(f"\nsaved K={model.k} as the archetypes of {run_dir}", flush=True)
     return table.reset_index(drop=True)
+
+
+# --------------------------------------------------------------------------- #
+# New-user fold-in evaluation
+# --------------------------------------------------------------------------- #
+class _FixedVectors(EmbeddingRecommender):
+    name = "learned"
+
+    def __init__(self, user_factors: np.ndarray, item_factors: np.ndarray):
+        self.user_factors, self.item_factors = user_factors, item_factors
+
+    def fit(self, train, val=None, **kwargs):
+        return self
+
+
+def keep_at_most(m: sp.csr_matrix, n: int, seed: int = 0) -> sp.csr_matrix:
+    """Keep a random ``n`` of each row's entries (rows with fewer keep them all)."""
+    m = sp.csr_matrix(m)
+    row = np.repeat(np.arange(m.shape[0]), np.diff(m.indptr))
+    order = np.lexsort((np.random.default_rng(seed).random(m.nnz), row))  # shuffled within each row
+    pos = np.empty(m.nnz, dtype=np.int64)
+    pos[order] = np.arange(m.nnz) - m.indptr[row[order]]
+    keep = pos < n
+    out = sp.csr_matrix((m.data[keep], (row[keep], m.indices[keep])), shape=m.shape)
+    out.sort_indices()
+    return out
+
+
+def evaluate_fold_in(run_dir: str | Path, overrides: dict | None = None, verbose: bool = True) -> pd.DataFrame:
+    """How well do new-user ("fold-in") vectors recommend, compared with the learned ones?
+
+    Warm-user stand-in for a cold-start split: every user's learned vector is ignored and
+    rebuilt from (a random ``n`` of) their training games with the run's fixed item vectors;
+    their test games are ranked exactly as in ``train`` (training and validation games
+    excluded). ``n_input="all"`` uses every training game, so ``learned`` there reproduces
+    the run's own test numbers. Item-kNN gets the same games as input; popularity ignores
+    them. For ``mean``/``bpr``, the archetype weights of the folded-in vector are compared
+    with the user's learned weights (``arch_tv``: total-variation distance, 0 = identical;
+    ``arch_same_top``: share of users whose main archetype is unchanged).
+
+    Writes ``<run>/fold_in.csv`` and ``<results_dir>/fold_in/<run_name>.csv``.
+    """
+    run_dir = Path(run_dir)
+    overrides = overrides or {}
+    bad = [key for key in overrides if not key.startswith(("fold_in.", "results_dir"))]
+    if bad:
+        raise ValueError(f"only fold_in.* and results_dir can be set here, got {bad}")
+    if not (run_dir / "embeddings.npz").exists():
+        raise ValueError(f"{run_dir} has no embeddings.npz: pass the folder of an svd or lightgcn run")
+    cfg = load_config(run_dir / "config.yaml", overrides)
+    fcfg, ks = cfg.fold_in, cfg.eval.ks
+    model = ServingModel.load(run_dir)
+    data = load_processed(cfg.data.processed_dir)
+    if len(data.user_ids) != len(model.user_ids) or not np.array_equal(data.user_ids.astype(str), model.user_ids):
+        raise ValueError(f"{cfg.data.processed_dir} is not the data {run_dir} was trained on")
+
+    truth, exclude = data.test, data.train + data.val
+    popularity = Popularity().fit(data.train)
+    knn = ItemKNN(neighbors=cfg.model.knn_neighbors).fit(data.train)
+    arche = model.archetypes
+    learned_w = None if arche is None else arche.weights
+    bpr_kwargs = {"steps": fcfg.steps, "lr": fcfg.lr, "reg": fcfg.reg, "prior": fcfg.prior, "seed": fcfg.seed}
+
+    rows = []
+    for n_input in fcfg.eval_n_input:
+        inputs = data.train if n_input == "all" else keep_at_most(data.train, int(n_input), fcfg.seed)
+        knn_in = copy.copy(knn)
+        knn_in.train = inputs  # item-kNN scores a user from whatever games they give it
+        candidates = [("popularity", lambda: popularity), ("itemknn", lambda: knn_in),
+                      ("mean", lambda: FoldInRecommender(model.item_factors, inputs, "mean")),
+                      ("bpr", lambda: FoldInRecommender(model.item_factors, inputs, "bpr", **bpr_kwargs))]
+        if n_input == "all":
+            candidates.insert(0, ("learned", lambda: _FixedVectors(model.user_factors, model.item_factors)))
+        for method, build in candidates:
+            t0 = time.time()
+            rec = build()
+            seconds = time.time() - t0
+            row = {"n_input": str(n_input), "method": method,
+                   "mean_input": round(float(inputs.getnnz(axis=1).mean()), 2),
+                   **evaluate(rec, truth, exclude, ks, cfg.eval.batch_users), "fold_in_seconds": round(seconds, 2)}
+            if learned_w is not None and method in ("mean", "bpr"):
+                x = rec.user_factors.astype(np.float64)
+                if arche.center is not None:
+                    x = x - arche.center
+                w = aa.solve_weights(x, arche.archetypes.astype(np.float64), iters=200)
+                row["arch_tv"] = float(0.5 * np.abs(w - learned_w).sum(1).mean())
+                row["arch_same_top"] = float((w.argmax(1) == learned_w.argmax(1)).mean())
+            rows.append(row)
+            if verbose:
+                sel = cfg.eval.select_metric
+                extra = f" | archetype TV {row['arch_tv']:.3f}, same top {row['arch_same_top']:.1%}" \
+                    if "arch_tv" in row else ""
+                print(f"[fold-in] n_input={n_input!s:>3} {method:10s} {sel} {row[sel]:.4f}{extra}", flush=True)
+
+    table = pd.DataFrame(rows)
+    table.insert(0, "run_name", cfg.run_name)
+    out = Path(cfg.results_dir) / "fold_in" / f"{cfg.run_name}.csv"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    table.to_csv(out, index=False)
+    table.to_csv(run_dir / "fold_in.csv", index=False)
+    return table

@@ -90,6 +90,25 @@ class EvalConfig:
 
 
 @dataclass
+class FoldInConfig:
+    """Vectors for new users built from games they list (see models/fold_in.py)."""
+    method: str = "bpr"  # mean | bpr
+    # bpr settings, chosen on the dev validation split. From every training game, bpr is within
+    # noise of the learned user vectors (nDCG@20 0.229 vs 0.227; mean 0.200); from 3 games it
+    # matches mean thanks to `prior` (0.198 vs 0.197; 0.179 without it).
+    steps: int = 200
+    lr: float = 0.01
+    reg: float = 0.03
+    # Pull toward the mean vector with strength prior / n_games^2 (see models/fold_in.py).
+    prior: float = 3.0
+    seed: int = 0
+    # Fewer games than this still get recommendations, with a warning that they are less reliable.
+    min_items: int = 3
+    # Input sizes for `fold-in` evaluation; "all" uses every training game of each user.
+    eval_n_input: list = field(default_factory=lambda: ["all", 3, 5, 10])
+
+
+@dataclass
 class Config:
     run_name: str = "default"
     artifacts_dir: str = "artifacts"
@@ -101,6 +120,7 @@ class Config:
     model: ModelConfig = field(default_factory=ModelConfig)
     archetypes: ArchetypeConfig = field(default_factory=ArchetypeConfig)
     eval: EvalConfig = field(default_factory=EvalConfig)
+    fold_in: FoldInConfig = field(default_factory=FoldInConfig)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

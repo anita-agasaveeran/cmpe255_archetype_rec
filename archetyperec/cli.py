@@ -5,6 +5,7 @@
     python -m archetyperec train    [--config ...] [--set model.name=svd archetypes.k=8]
     python -m archetyperec compare  --models popularity itemknn svd lightgcn
     python -m archetyperec archetypes --run-dir artifacts/lightgcn_default --k 4 5 6 7 8 [--save]
+    python -m archetyperec fold-in  --run-dir artifacts/lightgcn_default [--set fold_in.eval_n_input=[3,10]]
     python -m archetyperec serve    --run-dir artifacts/lightgcn_default
 """
 from __future__ import annotations
@@ -49,6 +50,9 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--k", type=int, nargs="+", default=[4, 5, 6, 7, 8], help="archetype counts to try")
     p.add_argument("--save", action="store_true", help="make this fit (one K) the run's archetypes")
     p.add_argument("--set", nargs="*", metavar="KEY=VALUE", help="archetypes.* overrides, e.g. archetypes.restarts=5")
+    p = sub.add_parser("fold-in", help="evaluate recommendations for new users built from the games they list")
+    p.add_argument("--run-dir", required=True)
+    p.add_argument("--set", nargs="*", metavar="KEY=VALUE", help="fold_in.* overrides, e.g. fold_in.steps=400")
     p = sub.add_parser("serve", help="start the recommendation API")
     p.add_argument("--run-dir", required=True)
     p.add_argument("--host", default="127.0.0.1")
@@ -70,6 +74,17 @@ def main(argv: list[str] | None = None) -> None:
         except ValueError as e:
             raise SystemExit(str(e))
         print("\n" + table.to_string(index=False))
+        return
+
+    if args.command == "fold-in":
+        from .pipeline import evaluate_fold_in
+
+        try:
+            table = evaluate_fold_in(args.run_dir, _overrides(args.set))
+        except ValueError as e:
+            raise SystemExit(str(e))
+        cols = ["n_input", "method"] + [c for c in table.columns if c.startswith(("recall@", "ndcg@", "arch_"))]
+        print("\n" + table[cols].to_string(index=False, float_format="%.4f"))
         return
 
     cfg = load_config(args.config, _overrides(args.set))

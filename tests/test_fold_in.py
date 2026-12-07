@@ -1,0 +1,131 @@
+from dataclasses import replace
+
+import numpy as np
+import pandas as pd
+import pytest
+import scipy.sparse as sp
+
+from archetyperec.archetypes.profile import fit_archetypes
+from archetyperec.eval.metrics import evaluate
+from archetyperec.models.baselines import PureSVD
+from archetyperec.models.base import Recommender
+from archetyperec.models.fold_in import FoldInRecommender, fold_in, fold_in_bpr, fold_in_mean
+from archetyperec.pipeline import evaluate_fold_in, keep_at_most, prepare, train
+from archetyperec.serving.artifacts import ServingModel, UnknownItemsError
+
+
+@pytest.fixture(scope="module")
+def svd(small_data):
+    return PureSVD(dim=16, seed=0).fit(small_data.train)
+
+
+@pytest.fixture(scope="module")
+def serving(small_data, small_cfg, svd):
+    arche = fit_archetypes(svd.user_factors, svd.item_factors, small_data.items, small_cfg.archetypes)
+    return ServingModel(svd.user_factors, svd.item_factors, small_data.user_ids.astype(str),
+                        small_data.item_ids.astype(str), small_data.all_seen, small_data.items, arche, {})
+
+
+class _Random(Recommender):
+    def __init__(self, n_items):
+        self.n_items, self.rng = n_items, np.random.default_rng(0)
+
+    def fit(self, train, val=None, **kwargs):
+        return self
+
+    def score(self, users):
+        return self.rng.random((len(users), self.n_items))
+
+
+def test_mean_is_the_average_of_chosen_items():
+    V = np.arange(12, dtype=np.float32).reshape(4, 3)
+    inputs = sp.csr_matrix(np.array([[1, 0, 1, 0], [0, 0, 0, 0], [0, 1, 1, 1]], dtype=np.float32))
+    U = fold_in_mean(V, inputs)
+    np.testing.assert_allclose(U[0], (V[0] + V[2]) / 2)
+    np.testing.assert_allclose(U[1], 0)
+    np.testing.assert_allclose(U[2], V[1:].mean(0))
+
+
+def test_bpr_is_deterministic_and_leaves_empty_rows_at_zero(svd, small_data):
+    inputs = small_data.train[:20].tolil()
+    inputs[3, :] = 0
+    inputs = inputs.tocsr()
+    a = fold_in_bpr(svd.item_factors, inputs, steps=30, seed=1)
+    b = fold_in_bpr(svd.item_factors, inputs, steps=30, seed=1)
+    np.testing.assert_array_equal(a, b)
+    np.testing.assert_array_equal(a[3], 0)
+    np.testing.assert_allclose(fold_in_bpr(svd.item_factors, inputs, steps=0), fold_in_mean(svd.item_factors, inputs))
+    with pytest.raises(ValueError):
+        fold_in(svd.item_factors, inputs, method="magic")
+
+
+@pytest.mark.parametrize("method", ["mean", "bpr"])
+def test_fold_in_ranks_held_out_games_above_random(svd, small_data, method):
+    folded = FoldInRecommender(svd.item_factors, small_data.train, method)
+    excl = small_data.train + small_data.val
+    got = evaluate(folded, small_data.test, excl, [10])["ndcg@10"]
+    rand = evaluate(_Random(small_data.n_items), small_data.test, excl, [10])["ndcg@10"]
+    assert got > 2 * rand
+
+
+def test_keep_at_most():
+    m = sp.random(30, 40, density=0.3, format="csr", random_state=0)
+    out = keep_at_most(m, 3, seed=0)
+    assert (out.getnnz(axis=1) == np.minimum(m.getnnz(axis=1), 3)).all()
+    assert ((out - out.multiply(m > 0)).nnz == 0)  # only original entries are kept
+    assert (keep_at_most(m, 3, seed=0) != out).nnz == 0
+
+
+def test_recommend_for_new_visitor(serving, small_data):
+    chosen = [str(i) for i in small_data.item_ids[[0, 5, 9]]]
+    out = serving.recommend_for_items(chosen + [chosen[0]], k=10)  # duplicate is ignored
+    assert out["n_input"] == 3 and out["warning"] is None
+    assert len(out["items"]) == 10 and not {d["item_id"] for d in out["items"]} & set(chosen)
+    weights = np.array([d["weight"] for d in out["archetypes"]])
+    assert (weights >= 0).all() and abs(weights.sum() - 1) < 1e-6
+    assert serving.recommend_for_items(chosen, method="mean")["n_input"] == 3
+    assert serving.recommend_for_items(chosen[:1])["warning"]
+
+    with pytest.raises(UnknownItemsError) as err:
+        serving.recommend_for_items(chosen + ["nope", "also-nope"])
+    assert isinstance(err.value, KeyError) and err.value.item_ids == ["nope", "also-nope"]
+    with pytest.raises(ValueError):
+        serving.recommend_for_items([])
+    with pytest.raises(ValueError):
+        serving.recommend_for_items(chosen, method="magic")
+
+
+def test_remix_for_new_visitor(serving, small_data):
+    chosen = [str(i) for i in small_data.item_ids[[0, 5, 9]]]
+    base = [d["item_id"] for d in serving.recommend_for_items(chosen, k=10)["items"]]
+    out = serving.remix_for_items(chosen, [0, 0, 2], k=10)
+    assert [d["item_id"] for d in out["items"]] != base
+    assert out["archetypes"][0] == {"archetype": 2, "label": serving.archetypes.descriptions[2]["label"],
+                                    "weight": 1.0}
+    with pytest.raises(ValueError):
+        serving.remix_for_items(chosen, [1, 0])
+    no_arche = replace(serving, archetypes=None)
+    assert no_arche.recommend_for_items(chosen)["archetypes"] is None
+    with pytest.raises(RuntimeError):
+        no_arche.remix_for_items(chosen, [1, 0, 0])
+
+
+def test_evaluate_fold_in(small_cfg):
+    prepare(small_cfg, synthetic=True)
+    cfg = replace(small_cfg, run_name="fold_in_svd", model=replace(small_cfg.model, name="svd"))
+    res = train(cfg)
+    table = evaluate_fold_in(res["run_dir"], {"fold_in.eval_n_input": ["all", 3], "fold_in.steps": 20},
+                             verbose=False)
+    assert set(zip(table.n_input, table.method)) == {
+        ("all", "learned"), ("all", "popularity"), ("all", "itemknn"), ("all", "mean"), ("all", "bpr"),
+        ("3", "popularity"), ("3", "itemknn"), ("3", "mean"), ("3", "bpr")}
+    learned = table[table.method == "learned"].iloc[0]
+    for key, value in res["test"].items():
+        assert learned[key] == pytest.approx(value)
+    folded = table[table.method.isin(["mean", "bpr"])]
+    assert folded.arch_tv.between(0, 1).all() and folded.arch_same_top.between(0, 1).all()
+    assert (table[table.n_input == "3"].mean_input <= 3).all()
+    saved = pd.read_csv(f"{cfg.results_dir}/fold_in/fold_in_svd.csv")
+    assert len(saved) == len(table)
+    with pytest.raises(ValueError):
+        evaluate_fold_in(res["run_dir"], {"model.dim": 8})
