@@ -94,6 +94,8 @@ class Config:
     run_name: str = "default"
     artifacts_dir: str = "artifacts"
     tensorboard_dir: str = "runs"
+    # Shared results across runs: runs.csv, per_user/<run>.parquet, history/<run>.csv.
+    results_dir: str = "results"
     data: DataConfig = field(default_factory=DataConfig)
     split: SplitConfig = field(default_factory=SplitConfig)
     model: ModelConfig = field(default_factory=ModelConfig)
