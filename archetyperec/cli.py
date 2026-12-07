@@ -74,6 +74,12 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--seeds", nargs="+", type=int, help="override the spec's seeds")
     p.add_argument("--dry-run", action="store_true", help="list the runs without training")
     p.add_argument("--set", nargs="*", metavar="KEY=VALUE", help="overrides for every run, e.g. model.device=cuda")
+    p = with_config(sub.add_parser("tune", help="tune hyperparameters with Optuna on the validation split"))
+    p.add_argument("--model", default="lightgcn", choices=["lightgcn", "svd", "itemknn"])
+    p.add_argument("--trials", type=int, default=60, help="total trials; a resumed study runs the difference")
+    p.add_argument("--study", help="study name (default: <model>_<config name>)")
+    p.add_argument("--timeout", type=float, help="stop starting new trials after this many seconds")
+    p.add_argument("--seed", type=int, default=0, help="sampler seed")
     p = sub.add_parser("fold-in", help="evaluate recommendations for new users built from the games they list")
     p.add_argument("--run-dir", required=True)
     p.add_argument("--set", nargs="*", metavar="KEY=VALUE", help="fold_in.* overrides, e.g. fold_in.steps=400")
@@ -111,6 +117,18 @@ def main(argv: list[str] | None = None) -> None:
             print(table.to_string(index=False))
             return
         print("\n" + format_ablations(table).to_string(index=False))
+        return
+    if args.command == "tune":
+        from .tune import tune
+
+        try:
+            table = tune(args.config, args.model, args.trials, _overrides(args.set), args.study, args.timeout,
+                         args.seed)
+        except ValueError as e:
+            raise SystemExit(str(e))
+        cols = [c for c in table.columns if c in ("number", "state", "value", "seconds", "best_epoch")
+                or c.startswith("model.")]
+        print("\n" + table.sort_values("value", ascending=False)[cols].head(10).to_string(index=False))
         return
     if args.command == "fold-in":
         from .pipeline import evaluate_fold_in

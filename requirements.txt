@@ -11,6 +11,9 @@ tqdm>=4.66
 torch>=2.2
 tensorboard>=2.15
 
+# Hyperparameter tuning (the `tune` command)
+optuna>=3.6
+
 # Serving
 fastapi>=0.110
 uvicorn>=0.27

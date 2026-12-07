@@ -47,6 +47,7 @@ python -m archetyperec compare                     # popularity, item-kNN, SVD, 
 python -m archetyperec archetypes --run-dir artifacts/lightgcn_default --k 4 5 6 7 8   # other archetype counts, no retraining
 python -m archetyperec fold-in --run-dir artifacts/lightgcn_default   # how well new users are served
 python -m archetyperec ablate --spec configs/ablations.yaml           # ablation study, 3 seeds per variant
+python -m archetyperec tune --model lightgcn --trials 60              # Optuna, selected on validation
 python -m archetyperec serve --run-dir artifacts/lightgcn_default
 ```
 
@@ -380,6 +381,82 @@ Archetypes (K = 5, refitted on the `default` vectors): variance explained 0.306 
 centred and 0.306 ± 0.010 uncentred; the largest score correlation between two archetypes is
 0.05 centred and 0.54 uncentred (see Archetypes above).
 
+## Hyperparameter tuning (`archetyperec/tune.py`)
+
+```bash
+python -m archetyperec tune --config configs/dev.yaml --model lightgcn --trials 60 --set model.epochs=120
+python -m archetyperec tune --config configs/dev.yaml --model svd          # every svd_dim, 2-64
+python -m archetyperec tune --config configs/dev.yaml --model itemknn      # every knn_neighbors value
+python -m archetyperec ablate --spec results/tuning/lightgcn_dev/confirm.yaml   # tuned vs. default on test
+```
+
+Each trial trains one model on the prepared split and is scored on **validation** nDCG@20
+(`eval.select_metric`); tuning never reads the test split. Search spaces (`SPACES` in
+`tune.py`):
+
+| Model | Parameters | Sampler |
+|---|---|---|
+| LightGCN | `dim` ∈ {32, 64, 128, 256}, `layers` 1-4, `lr` 1e-4-1e-2 (log), `reg` 1e-6-1e-2 (log), `batch_size` ∈ {1024, 2048, 4096}, `edge_dropout` 0-0.3 | TPE (multivariate, 10 random start-up trials) with a median pruner |
+| PureSVD | `svd_dim` ∈ {2, 4, ..., 64} | grid: every value once |
+| item-kNN | `knn_neighbors` ∈ {20, 50, 100, 200, 400} | grid: every value once |
+
+LightGCN reports its validation score at every evaluation epoch, and the median pruner
+stops a trial that is below the median of earlier trials at the same epoch (after 5
+trials and the first 3 evaluations). Early stopping (`model.patience`) still applies within
+a trial. The baselines are tuned too, so the comparison with LightGCN is fair.
+
+The study lives in SQLite (`results/tuning/<study>/study.db`), so an interrupted study
+resumes, and `--trials` is a total: rerunning with a larger number adds the difference.
+Resuming with different fixed settings (`--config`, `--set`) is refused. Output, next to
+the database:
+
+- `trials.csv`: one row per trial: state (complete or pruned), parameters, every
+  validation metric, seconds, epochs run and best epoch;
+- `intermediate.csv`: validation score per trial and evaluation epoch (pruning curves);
+- `history.csv`: score and best-so-far per finished trial (optimization history);
+- `importance.csv`: fANOVA parameter importance (LightGCN);
+- `best.yaml`: the best settings as dotted keys for `--set`;
+- `confirm.yaml`: an ablation spec with `default` and `tuned` variants, so the tuned
+  settings are checked on test with paired seeds after selection.
+
+Optuna's own plots work on the database: `optuna.visualization.plot_param_importances(
+optuna.load_study(study_name="lightgcn_dev", storage="sqlite:///results/tuning/lightgcn_dev/study.db"))`.
+Every trial is also logged to TensorBoard's HParams tab: `tensorboard --logdir runs/tuning`.
+
+### Results: dev sample
+
+Studies on `configs/dev.yaml` (LightGCN with `--set model.epochs=120`), CPU. LightGCN: 60
+trials, 21 finished and 39 pruned, 20 minutes in all (7 of them on pruned trials); the
+baselines took seconds. Then each study's `confirm.yaml` compared the best setting with the current default on
+**test**, 3 seeds, paired (default and tuned share every split).
+
+| Model | Best setting (validation) | Val nDCG@20, default → tuned | Test nDCG@20, default → tuned | Δ test nDCG@20 (paired) | Δ test coverage@20 |
+|---|---|---|---|---|---|
+| LightGCN | `dim` 128, `layers` 2, `lr` 7.9e-3, `reg` 3.6e-3, `batch_size` 4096, `edge_dropout` 0.16 | 0.233 → 0.245 | 0.318 ± 0.007 → 0.329 ± 0.006 | +0.011 ± 0.001 | −0.054 |
+| PureSVD | `svd_dim` 4 (default 8) | 0.186 → 0.206 | 0.249 ± 0.003 → 0.275 ± 0.004 | +0.027 ± 0.002 | −0.029 |
+| item-kNN | `knn_neighbors` 400 (default 100) | 0.211 → 0.214 | 0.287 ± 0.005 → 0.292 ± 0.005 | +0.004 ± 0.001 | +0.008 |
+
+- Tuning helps every model and the order is unchanged: tuned LightGCN (0.329) is still
+  ahead of tuned item-kNN (0.292), tuned SVD (0.275) and popularity (0.254). The lead over
+  the best baseline grows slightly, from +0.031 (both at default) to +0.037 (both tuned).
+- LightGCN's gain comes mainly from **much stronger regularization** with a higher learning
+  rate: fANOVA importance is `reg` 0.41, `lr` 0.25, `layers` 0.19, `edge_dropout` 0.12,
+  `dim` 0.02, `batch_size` 0.01. This matches the ablation lead (`reg_1e-3` was the only
+  variant above default and still improving at 80 epochs). Edge dropout made no
+  difference in the ablation at the default `reg`, yet the top 5 trials all use 0.15-0.25.
+- The top trials agree: all of the best 5 use `dim` 128, `layers` 2, `batch_size` 4096,
+  `lr` 7.9-9.5e-3 and `reg` 2.0-3.9e-3 (val 0.2367-0.2381), so the optimum is a broad
+  region, not a lucky point.
+- Both tuned SVD and tuned LightGCN cover fewer games in their top 20 (coverage −0.03 and
+  −0.05): tuning for nDCG trades some catalogue coverage. Item-kNN with more neighbours
+  covers slightly more.
+- Caveat on the pruner: it compares trials at the same epoch, so slow starters (low `lr`)
+  are stopped early (39 of 60 trials, 27 of them at epoch 12). The study is therefore biased
+  toward fast-learning settings; that is the intended trade-off for the time budget, but
+  low-`lr`/long-training settings are under-explored.
+- The defaults in `configs/` are unchanged for now: these settings come from 5,000 users,
+  and the full-data runs (on GPU) should confirm them before they become the defaults.
+
 ## API (`archetyperec/serving/api.py`)
 
 `python -m archetyperec serve --run-dir <run>` starts FastAPI on port 8000 (docs at `/docs`).
@@ -401,9 +478,10 @@ The server loads only NumPy files from the run folder, so it needs no GPU or PyT
 ```
 archetyperec/
   config.py            all settings (dataclasses <-> YAML)
-  cli.py               download | prepare | train | compare | archetypes | fold-in | ablate | serve
+  cli.py               download | prepare | train | compare | archetypes | fold-in | ablate | tune | serve
   pipeline.py          prepare -> train -> evaluate -> archetypes -> save
   ablate.py            ablation study: config variants x seeds, mean ± std and paired deltas
+  tune.py              Optuna studies on the validation split (LightGCN, SVD, item-kNN)
   data/                download, Steam parsing, cleaning, outliers, split, sparse matrices, synthetic data
   models/              popularity, item-kNN, PureSVD, LightGCN, new-user fold-in
   eval/metrics.py      ranking metrics
@@ -434,6 +512,7 @@ the config), which collects all runs in one place for analysis and plotting:
 | `runs.csv` | one row per run: run name, model, finish time, device, train seconds, epochs run, best epoch, every config setting as a dotted column (`model.dim`, `data.min_playtime_minutes`, ...), and every validation (`val_`) and test (`test_`) metric. Rerunning a run name replaces its row |
 | `per_user/<run>.parquet` | test metrics for every evaluated user (see below) |
 | `fold_in/<run>.csv` | written by `fold-in`: one row per input size and method, with the test metrics, `mean_input` (games given on average), `fold_in_seconds`, `arch_tv` and `arch_same_top` |
+| `tuning/<study>/` | written by `tune`: `study.db`, `trials.csv`, `intermediate.csv`, `history.csv`, `importance.csv`, `best.yaml`, `confirm.yaml` (see Hyperparameter tuning) |
 | `history/<run>.csv` | one row per epoch: `epoch`, `bpr_loss`, `seconds`, and `val_` metrics on evaluation epochs (LightGCN only) |
 
 Per-user columns: `user_index`, `user_id`, `n_seen` (games already known: train +
