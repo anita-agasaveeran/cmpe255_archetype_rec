@@ -45,7 +45,7 @@ class SplitConfig:
 
 @dataclass
 class ModelConfig:
-    name: str = "lightgcn"  # popularity | itemknn | svd | lightgcn
+    name: str = "lightgcn"  # popularity | itemknn | svd | lightgcn | assoc
     dim: int = 64
     # LightGCN
     layers: int = 3
@@ -72,6 +72,17 @@ class ModelConfig:
     svd_dim: int = 8
     # Item-kNN
     knn_neighbors: int = 100
+    # Association rules (models/assoc.py): FP-Growth on training libraries. Tuned on the dev
+    # validation split (README "Association rules"); length 3 and sum were both worse.
+    assoc_min_support: float = 0.005
+    assoc_min_confidence: float = 0.1
+    assoc_max_len: int = 2  # 2: one game => one game; 3: also two games => one game
+    assoc_metric: str = "confidence"  # confidence | lift: what a rule adds to a game's score
+    assoc_agg: str = "max"  # sum | max over the rules that apply
+    # Per-archetype rules: a trained run whose archetypes split the users into segments
+    # ("{seed}" in the path is replaced by model.seed). It must use the same data and split.
+    assoc_segment_run: str | None = None
+    assoc_segment_k: int = 5  # archetypes fitted on the run's vectors if it has none saved
     seed: int = 42
 
 

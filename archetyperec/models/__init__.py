@@ -5,7 +5,7 @@ from ..config import ModelConfig
 from .base import EmbeddingRecommender, Recommender
 from .baselines import ItemKNN, Popularity, PureSVD
 
-MODEL_NAMES = ("popularity", "itemknn", "svd", "lightgcn")
+MODEL_NAMES = ("popularity", "itemknn", "svd", "lightgcn", "assoc")
 
 
 def build_model(cfg: ModelConfig) -> Recommender:
@@ -15,6 +15,13 @@ def build_model(cfg: ModelConfig) -> Recommender:
         return ItemKNN(neighbors=cfg.knn_neighbors)
     if cfg.name == "svd":
         return PureSVD(dim=cfg.svd_dim, seed=cfg.seed)
+    if cfg.name == "assoc":
+        from .assoc import AssociationRules
+
+        run = cfg.assoc_segment_run.format(seed=cfg.seed) if cfg.assoc_segment_run else None
+        return AssociationRules(min_support=cfg.assoc_min_support, min_confidence=cfg.assoc_min_confidence,
+                                max_len=cfg.assoc_max_len, metric=cfg.assoc_metric, agg=cfg.assoc_agg,
+                                segment_run=run, segment_k=cfg.assoc_segment_k)
     if cfg.name == "lightgcn":
         from .lightgcn import LightGCN  # imports torch only when needed
 
