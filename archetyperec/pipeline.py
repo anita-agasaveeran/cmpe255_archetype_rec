@@ -84,7 +84,8 @@ def train(cfg: Config, data: InteractionData | None = None, save: bool = True) -
 
     def on_epoch(epoch, record):
         # One line per epoch so long runs (and their log files) show progress.
-        parts = [f"epoch {epoch:3d}", f"loss {record['bpr_loss']:.4f}", f"{record['seconds']:.1f}s"]
+        loss_key = next(k for k in record if k.endswith("_loss"))  # bpr_loss or bce_loss
+        parts = [f"epoch {epoch:3d}", f"{loss_key[:-5]} {record[loss_key]:.4f}", f"{record['seconds']:.1f}s"]
         sel = f"val_{cfg.eval.select_metric}"
         if sel in record:
             parts.append(f"{sel} {record[sel]:.4f}")
@@ -93,7 +94,8 @@ def train(cfg: Config, data: InteractionData | None = None, save: bool = True) -
             return
         for key, value in record.items():
             if key != "epoch" and isinstance(value, (int, float)):
-                writer.add_scalar(key.replace("val_", "val/").replace("bpr_loss", "train/bpr_loss"), value, epoch)
+                name = f"train/{key}" if key.endswith("_loss") else key.replace("val_", "val/")
+                writer.add_scalar(name, value, epoch)
 
     t0 = time.time()
     model.fit(data.train, data.val, evaluate=val_eval, on_epoch=on_epoch, select_metric=cfg.eval.select_metric)

@@ -132,6 +132,21 @@ LightGCN augments the graph and the sampled negatives instead:
 With both off, training gives exactly the same vectors as before they existed. Their
 effect is measured in the ablation study below.
 
+### Design options (LightGCN, for ablations)
+
+LightGCN is defined by what it leaves out of graph convolution. Each choice can be undone
+on its own, so the ablation study measures it instead of citing it:
+
+| Setting | Default (LightGCN) | Alternative |
+|---|---|---|
+| `model.loss` | `bpr`: pairwise, -log σ(e_u·e_i − e_u·e_j) | `bce`: pointwise, -log σ(e_u·e_i) − log(1 − σ(e_u·e_j)) on the same triples |
+| `model.layer_transform` | `false` | `true`: a learned dim × dim matrix W_l per layer, as in NGCF/GCN (not regularised) |
+| `model.activation` | `none` | `leaky_relu` (slope 0.2, as in NGCF) after each layer |
+| `model.norm` | `symmetric`: D^-1/2 A D^-1/2 | `left`: D^-1 A, the plain average of a node's neighbours |
+| `model.layer_combine` | `mean` over layers 0..L | `last`: layer L only |
+
+With the defaults, training gives the same vectors as before these options existed.
+
 ## Evaluation (`archetyperec/eval/metrics.py`)
 
 Every game a user has not seen in training is ranked (full-catalogue ranking, no
@@ -345,7 +360,7 @@ paired difference from `default`), plus the usual `runs.csv`, `per_user/` and `h
 
 ### Results: dev sample, 3 seeds
 
-`configs/ablations.yaml`: 57 runs, 80 epochs each, about an hour on a laptop CPU. Test
+`configs/ablations.yaml`: 75 runs, 80 epochs each, about 1.5 hours on a laptop CPU. Test
 metrics, mean ± std over seeds. Δ is the paired difference from `default` (seed by seed),
 mean ± std.
 
@@ -375,6 +390,39 @@ mean ± std.
 - **Popularity negatives hurt** (-0.041), and lower coverage too: validation nDCG peaks
   at epoch 8 and early stopping keeps that model.
 - Embedding size: 32 is slightly worse, 128 slightly better than 64.
+
+LightGCN's design choices, each undone on its own (see Design options above):
+
+| Variant | nDCG@20 | Δ vs default (paired) | Recall@20 | Coverage@20 | Best epoch |
+|---|---|---|---|---|---|
+| `default` | 0.318 ± 0.007 | — | 0.389 | 0.529 | 41 |
+| `loss_bce` | 0.314 ± 0.005 | -0.004 ± 0.002 | 0.386 | 0.448 | 63 |
+| `transform` | 0.295 ± 0.009 | -0.023 ± 0.007 | 0.362 | 0.423 | 29 |
+| `leaky_relu` | 0.319 ± 0.008 | +0.001 ± 0.001 | 0.390 | 0.467 | 44 |
+| `ngcf_style` (transform + LeakyReLU) | 0.294 ± 0.012 | -0.024 ± 0.008 | 0.362 | 0.392 | 33 |
+| `norm_left` | 0.313 ± 0.007 | -0.005 ± 0.001 | 0.388 | 0.643 | 41 |
+| `combine_last` | 0.286 ± 0.006 | -0.032 ± 0.001 | 0.350 | 0.167 | 79 |
+
+- **The per-layer weight matrices are what hurts** (-0.023, worse on every seed), alone or
+  with LeakyReLU (NGCF-style, -0.024). They also stop improving sooner (best epoch 29 vs 41):
+  with ID embeddings as the only input they add parameters to fit, not information. This
+  is LightGCN's argument, measured.
+- **LeakyReLU alone changes nothing** in accuracy (+0.001 ± 0.001) but lowers coverage
+  (0.47 vs 0.53), so leaving it out, as LightGCN does, costs nothing and keeps the model
+  simpler.
+- **Using only the last layer is the worst choice** (-0.032) and collapses coverage to 0.17:
+  deep-layer embeddings are over-smoothed toward popular games, and averaging in layer 0
+  keeps each user's own signal. Its best epoch, 79 of 80, means it was still improving, so
+  part of the gap is slower training, but its coverage shows the smoothing.
+- **BPR beats BCE slightly** (-0.004 ± 0.002, worse on every seed) and BCE learns more
+  slowly (best epoch 63) with lower coverage: the ranking metrics reward the pairwise
+  objective.
+- **Symmetric normalization is slightly more accurate** (left: -0.005 ± 0.001, worse on
+  every seed), but left normalization covers far more of the catalogue (0.64 vs 0.53). With
+  D^-1/2 A D^-1/2 a game's propagated vector is a sum over its owners divided by
+  sqrt(degree), so its length grows with popularity and popular games score higher; with
+  D^-1 A it is the plain average of its owners, whatever their number. Popularity is
+  predictive on this data, so the symmetric form wins on nDCG and loses on coverage.
 
 Data variants change the users, games or positives, so their numbers are on **different test
 sets** and are not comparable with `default` or with each other:
