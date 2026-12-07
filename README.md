@@ -141,10 +141,14 @@ coverage, plus MRR.
 ([repository](https://github.com/anita-agasaveeran/Assignment5)): alternating FISTA projected
 gradient steps, FurthestSum / AA++ initialisation. `profile.py`:
 
-- subtracts the average user vector first. Without this, the shared "mainstream"
-  direction dominates: one archetype led for 96% of dev-sample users and the fit
-  explained 16% of the variance, against 14–26% per archetype and 31% centred
-  (`archetypes.center: false` turns it off for an ablation);
+- subtracts the average user vector first (`archetypes.center: false` turns it off). The
+  fit itself barely changes: archetypes are convex mixes of users and every user's weights
+  sum to 1, so shifting all vectors shifts the archetypes with them, and the weights and
+  remixes stay the same (ablation, 3 seeds: variance explained 0.306 either way). What
+  changes is how archetypes are described. Uncentred, every archetype also carries the
+  average player, so their game scores correlate at 0.54 and their top-15 lists share
+  about 30% of games; centred, 0.05 and none. Centring makes each archetype's top
+  games what sets it apart from the average player;
 - fits K archetypes on up to 20,000 user vectors (3 restarts, best fit kept, up to
   1,000 iterations with early stopping; 100 iterations was not enough), then computes
   weights for every user;
@@ -318,6 +322,63 @@ Output goes to `results/ablations/<name>/`: `seeds.csv` (one row per variant and
 finished rows are skipped on a rerun, so an interrupted study resumes), `summary.csv` (per
 variant: mean and std over seeds of every metric, and `delta_<metric>_mean`/`_std`, the
 paired difference from `default`), plus the usual `runs.csv`, `per_user/` and `history/`.
+
+### Results: dev sample, 3 seeds
+
+`configs/ablations.yaml`: 57 runs, 80 epochs each, about an hour on a laptop CPU. Test
+metrics, mean ± std over seeds. Δ is the paired difference from `default` (seed by seed),
+mean ± std.
+
+| Variant | nDCG@20 | Δ vs default (paired) | Recall@20 | Coverage@20 | Best epoch |
+|---|---|---|---|---|---|
+| `default` | 0.318 ± 0.007 | — | 0.389 | 0.529 | 41 |
+| `layers_0` | 0.274 ± 0.005 | -0.044 ± 0.001 | 0.337 | 0.369 | 8 |
+| `layers_1` | 0.307 ± 0.006 | -0.011 ± 0.001 | 0.377 | 0.472 | 16 |
+| `layers_2` | 0.314 ± 0.006 | -0.004 ± 0.001 | 0.386 | 0.484 | 25 |
+| `layers_4` | 0.320 ± 0.006 | +0.002 ± 0.001 | 0.392 | 0.578 | 68 |
+| `edge_dropout_0.1` | 0.318 ± 0.007 | -0.000 ± 0.001 | 0.389 | 0.526 | 41 |
+| `edge_dropout_0.2` | 0.319 ± 0.007 | +0.001 ± 0.001 | 0.391 | 0.543 | 47 |
+| `neg_popularity` | 0.277 ± 0.004 | -0.041 ± 0.004 | 0.343 | 0.372 | 8 |
+| `dim_32` | 0.313 ± 0.006 | -0.005 ± 0.001 | 0.384 | 0.556 | 68 |
+| `dim_128` | 0.320 ± 0.007 | +0.002 ± 0.000 | 0.392 | 0.538 | 32 |
+| `reg_1e-5` | 0.314 ± 0.009 | -0.004 ± 0.003 | 0.386 | 0.466 | 33 |
+| `reg_1e-3` | 0.326 ± 0.007 | +0.008 ± 0.002 | 0.396 | 0.523 | 73 |
+
+- **Graph propagation is what makes LightGCN work.** With 0 layers (plain matrix
+  factorization with BPR) nDCG@20 drops by 0.044 and coverage by 0.16. Each layer helps
+  less than the one before. A 4th layer adds only 0.002 and needs 68 epochs instead of 41.
+- **Stronger regularization is the one clear win** (+0.008, better on every seed). Its best
+  epoch, 73 of 80, means it was still improving: tuning should try `reg` above 1e-3 with
+  more epochs.
+- **Edge dropout does nothing measurable on dev** (within ±0.001). It may matter more on the
+  full data, where the base model overfits after epoch 25.
+- **Popularity negatives hurt** (-0.041), and lower coverage too: validation nDCG peaks
+  at epoch 8 and early stopping keeps that model.
+- Embedding size: 32 is slightly worse, 128 slightly better than 64.
+
+Data variants change the users, games or positives, so their numbers are on **different test
+sets** and are not comparable with `default` or with each other:
+
+| Variant (own test set) | Users | Games | nDCG@20 | Recall@20 | Coverage@20 |
+|---|---|---|---|---|---|
+| `default` | 4,228 | 1,639 | 0.318 ± 0.007 | 0.389 | 0.529 |
+| `outliers_off` | 4,163 | 1,624 | 0.320 ± 0.003 | 0.392 | 0.526 |
+| `min_playtime_0` | 4,443 | 2,962 | 0.351 ± 0.001 | 0.364 | 0.538 |
+| `min_playtime_120` | 4,024 | 1,120 | 0.324 ± 0.001 | 0.425 | 0.619 |
+| `kcore_3_5` | 4,540 | 2,448 | 0.314 ± 0.005 | 0.382 | 0.404 |
+| `kcore_10_20` | 3,604 | 1,082 | 0.331 ± 0.002 | 0.379 | 0.742 |
+
+- Counting every owned game (`min_playtime_0`) raises nDCG but lowers recall: users hold
+  more test games, and unplayed purchases are noisier positives.
+- A smaller catalogue (`kcore_10_20`, `min_playtime_120`) makes coverage easy, so coverage
+  is not comparable across these rows.
+- `outliers_off` on dev mostly measures a different sample. The 5,000 users are drawn after
+  outlier removal, so turning it off draws other users, only about 50 of whom are outliers
+  (1% of all users). The outlier ablation needs the full data to mean anything.
+
+Archetypes (K = 5, refitted on the `default` vectors): variance explained 0.306 ± 0.010
+centred and 0.306 ± 0.010 uncentred; the largest score correlation between two archetypes is
+0.05 centred and 0.54 uncentred (see Archetypes above).
 
 ## API (`archetyperec/serving/api.py`)
 

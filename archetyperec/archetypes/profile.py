@@ -1,12 +1,13 @@
 """Player archetypes on top of a trained embedding model.
 
 Archetypal analysis is run on the *centred* user vectors (the average user is
-subtracted first). Without centring, the shared "mainstream" direction in the
-embeddings dominates: on the 5k-user dev sample one archetype was the main type
-for 96% of users and the fit explained 16% of the variance; centred, the five
-archetypes each lead for 12-30% of users and explain 30%. Each archetype is a convex mix
-of real users that sits on the edge of the data cloud (an extreme "pure" taste),
-and each user is described by weights over the archetypes that sum to 1:
+subtracted first). The fit is unaffected by the shift (archetypes are convex mixes
+of users and weights sum to 1, so A moves with the data; the dev ablation gives
+variance explained 0.306 either way), but the descriptions are: uncentred, every
+archetype also contains the average player, so their game scores correlate at 0.54
+and their top-15 lists overlap by about 30% (centred: 0.05 and none). Each archetype is a
+convex mix of real users that sits on the edge of the data cloud (an extreme "pure"
+taste), and each user is described by weights over the archetypes that sum to 1:
 
     u - mean  ~=  s_u @ A        (s_u >= 0, sum(s_u) = 1)
 
