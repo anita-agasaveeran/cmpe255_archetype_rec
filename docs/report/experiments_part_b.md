@@ -1,0 +1,224 @@
+# Ablations and tuning: narrative and figures for Experiments and Results
+
+*Part B's results, written up for Part C's Experiments and Results section. Each subsection
+states the takeaway, the numbers behind it, and the figure that would show it, with the file
+the figure should be drawn from. All numbers are from the dev sample (4,228 players, 1,639
+games), test metrics, 3 seeds, unless marked otherwise. Δ is the paired difference from the
+reference model, computed seed by seed on identical splits (mean ± std over seeds). The
+full-data runs (`configs/final.yaml`) will add a headline table; see the last section.*
+
+**Where the data is.** Everything below is under `results/` (git-ignored, so it lives on the
+machine or Drive that ran it). Ask Part B for a copy, or regenerate it with the commands
+listed. Per-study files: `seeds.csv` (one row per run), `summary.csv` (mean, std and paired Δ
+per variant), `per_user/<run>.parquet` (per-player metrics, paired across variants by seed),
+and `history/<run>.csv` (per-epoch loss and validation metrics).
+
+---
+
+## 1. Model comparison (after tuning every model)
+
+**Takeaway.** Tuned LightGCN beats every tuned baseline. Its lead over the best baseline is
++0.037 nDCG@20, and the 95% interval of the per-player paired difference excludes zero by a
+wide margin.
+
+| Model | nDCG@20 | Recall@20 | Coverage@20 |
+|---|---|---|---|
+| LightGCN (tuned) | 0.329 ± 0.006 | 0.401 | 0.47 |
+| LightGCN (before tuning) | 0.318 ± 0.007 | 0.389 | 0.53 |
+| item-kNN (tuned) | 0.292 ± 0.005 | 0.354 | 0.20 |
+| association rules (tuned) | 0.292 ± 0.004 | 0.355 | 0.09 |
+| PureSVD (tuned) | 0.275 ± 0.004 | 0.340 | 0.08 |
+| popularity | 0.255 ± 0.005 | 0.309 | 0.04 |
+
+Paired per-player differences, seed 0, 95% bootstrap interval: LightGCN minus item-kNN +0.038
+(+0.035 to +0.042); minus popularity +0.076 (+0.071 to +0.081); tuned minus untuned LightGCN
++0.010 (+0.007 to +0.013).
+
+- **Figure:** a bar chart of nDCG@20 with error bars (seed std, or a bootstrap CI per model),
+  plus a second panel for coverage@20. The two panels show the accuracy/popularity-bias
+  trade-off: popularity is a strong baseline on accuracy but covers 3.5% of the catalogue.
+- **Significance:** run a paired Wilcoxon test or bootstrap on `per_user/` tables of the same
+  seed (rows match by `user_index`).
+- **Source:** `results/ablations/tuned_{lightgcn,itemknn,svd}_dev/` and
+  `results/ablations/assoc_dev/`. Popularity was computed separately with the same seeds; the
+  full-data study includes it.
+
+## 2. What makes LightGCN work: graph propagation
+
+**Takeaway.** Propagation is the core of the model. Without it (0 layers, i.e. matrix
+factorization with BPR) nDCG@20 falls by 0.044 and coverage by 0.16. Each extra layer helps
+less than the previous one.
+
+| Layers | Δ nDCG@20 | Coverage@20 | Best epoch |
+|---|---|---|---|
+| 0 (MF + BPR) | −0.044 ± 0.001 | 0.37 | 8 |
+| 1 | −0.011 ± 0.001 | 0.47 | 16 |
+| 2 | −0.004 ± 0.001 | 0.48 | 25 |
+| 3 (default) | — (0.318) | 0.53 | 41 |
+| 4 | +0.002 ± 0.001 | 0.58 | 68 |
+
+- **Figure:** Δ nDCG@20 against the number of layers (a line with error bars), with
+  best epoch on a secondary axis to show the cost of depth.
+- **Source:** `results/ablations/dev/summary.csv`, rows `layers_*`.
+
+## 3. LightGCN's design choices, tested one at a time
+
+**Takeaway.** Each of LightGCN's simplifications holds up on this data. The only one with a
+real trade-off is normalization.
+
+| Variant (undoes one choice) | Δ nDCG@20 | Coverage@20 | What it shows |
+|---|---|---|---|
+| BCE loss instead of BPR | −0.004 ± 0.002 | 0.45 | pairwise loss fits implicit feedback better |
+| weight matrix per layer | −0.023 ± 0.007 | 0.42 | extra parameters on ID embeddings hurt |
+| LeakyReLU per layer | +0.001 ± 0.001 | 0.47 | non-linearity adds nothing |
+| both (NGCF-style) | −0.024 ± 0.008 | 0.39 | the weight matrices are the harmful part |
+| left normalization D⁻¹A | −0.005 ± 0.001 | **0.64** | slightly less accurate, far broader |
+| last layer instead of mean | −0.032 ± 0.001 | 0.17 | over-smoothing collapses lists onto popular games |
+
+- BCE, the weight matrices and left normalization are worse on every seed.
+- Symmetric normalization makes a popular game's propagated vector grow with its degree, so
+  it scores higher. Popularity is predictive here, so the symmetric form wins on nDCG and
+  loses on coverage.
+- **Figure:** a horizontal bar chart of Δ nDCG@20 with error bars, one bar per variant, and
+  coverage@20 as dots on a second axis. It reads well next to the layers figure.
+- **Source:** `results/ablations/dev/summary.csv`, rows `loss_bce`, `transform`,
+  `leaky_relu`, `ngcf_style`, `norm_left`, `combine_last`.
+
+## 4. Augmentation, regularization and size
+
+| Variant | Δ nDCG@20 | Note |
+|---|---|---|
+| edge dropout 0.1 | −0.000 ± 0.001 | no effect at the original regularization |
+| edge dropout 0.2 | +0.001 ± 0.001 | |
+| popularity-weighted negatives | −0.041 ± 0.004 | peaks at epoch 8; fights a real popularity signal |
+| reg 1e-5 | −0.004 ± 0.003 | |
+| reg 1e-3 | **+0.008 ± 0.002** | the one clear win; still improving at 80 epochs |
+| dim 32 | −0.005 ± 0.001 | |
+| dim 128 | +0.002 ± 0.000 | |
+
+**Takeaway.** Regularization was the lever, as the full-data overfitting suggested, and
+tuning confirmed it. Edge dropout had no effect on its own. It did appear in every top tuned
+trial, alongside much stronger regularization.
+
+- **Figure:** the same Δ bar chart style as section 3, or one combined chart for all model
+  ablations grouped by theme (depth, design, augmentation, regularization, size).
+- **Source:** `results/ablations/dev/summary.csv`.
+
+## 5. Hyperparameter tuning
+
+**Setup.** Optuna TPE with a median pruner, 60 LightGCN trials selected on **validation**
+nDCG@20 (39 were pruned early), plus exhaustive grids for the baselines. The test set was
+used only afterwards, to confirm the winner against the old default with 3 paired seeds.
+
+**Takeaway.** Tuning added +0.011 nDCG@20 to LightGCN, +0.027 to PureSVD and +0.004 to
+item-kNN, and the ranking of the models did not change. The best LightGCN region is broad:
+the five best trials all used dim 128, 2 layers, batch 4096, lr 7.9e-3 to 9.5e-3 and reg
+2.0e-3 to 3.9e-3.
+
+| Parameter | fANOVA importance |
+|---|---|
+| reg | 0.41 |
+| lr | 0.25 |
+| layers | 0.19 |
+| edge_dropout | 0.12 |
+| dim | 0.02 |
+| batch_size | 0.01 |
+
+| Model | Validation nDCG@20, default → tuned | Test nDCG@20, default → tuned | Δ test (paired) |
+|---|---|---|---|
+| LightGCN | 0.233 → 0.245 | 0.318 → 0.329 | +0.011 ± 0.001 |
+| PureSVD (rank 8 → 4) | 0.186 → 0.206 | 0.249 → 0.275 | +0.027 ± 0.002 |
+| item-kNN (100 → 400 neighbours) | 0.211 → 0.214 | 0.287 → 0.292 | +0.004 ± 0.001 |
+
+- **Caveats to state:** the pruner compares trials at the same epoch, so slow-learning
+  settings (low learning rate) were cut early (27 of the 39 pruned at epoch 12) and are
+  under-explored. Tuning for nDCG lowered LightGCN's coverage from 0.53 to 0.47.
+- **Figures** (Optuna's plots work directly on the study database:
+  `optuna.load_study(study_name="lightgcn_dev", storage="sqlite:///results/tuning/lightgcn_dev/study.db")`):
+  - optimization history (`history.csv`: value and best-so-far per trial);
+  - parameter importance (`importance.csv`);
+  - parallel coordinates or a reg × lr scatter coloured by value (`trials.csv`);
+  - pruning curves: validation nDCG per epoch per trial, pruned trials greyed
+    (`intermediate.csv`);
+  - the TensorBoard HParams dashboard (`tensorboard --logdir runs/tuning`) for a screenshot.
+- **Source:** `results/tuning/{lightgcn,svd,itemknn,assoc}_dev/` and
+  `results/ablations/tuned_*_dev/summary.csv`.
+
+## 6. Association rules: the frequent-pattern baseline
+
+**Takeaway.** Tuned rules (one game ⇒ one game, scored by maximum confidence) tie with
+item-kNN, as expected: such a rule is a directional co-ownership similarity. Two-game rules
+did not help. Mining rules per archetype trades accuracy for a large gain in coverage.
+
+| Variant | nDCG@20 | Δ (paired) | Coverage@20 |
+|---|---|---|---|
+| tuned global rules | 0.292 ± 0.004 | — | 0.09 |
+| + two-game antecedents | 0.287 ± 0.004 | −0.005 ± 0.000 | 0.09 |
+| untuned (support 0.02, length 3, sum) | 0.273 ± 0.004 | −0.019 ± 0.001 | 0.04 |
+| per archetype, tuned settings | 0.278 ± 0.005 | −0.014 ± 0.001 | **0.36** |
+| per archetype, untuned settings | 0.285 ± 0.005 | −0.006 ± 0.001 | 0.09 |
+| item-kNN (reference) | 0.292 ± 0.005 | +0.000 ± 0.001 | 0.20 |
+
+- Segmenting helps the untuned configuration (+0.012 over the same settings mined
+  globally) but hurts the tuned one. The settings were tuned for global rules only.
+- **Figure:** a small table, or a scatter of nDCG@20 against coverage@20 for all models and
+  rule variants. That scatter shows the accuracy/breadth frontier, with LightGCN top right
+  and the rule and popularity models bottom left.
+- **Example explanation for the qualitative part:** "Left 4 Dead 2, because you play
+  Counter-Strike (confidence 0.53)".
+- **Source:** `results/ablations/assoc_dev/summary.csv`; rules with titles in each run's
+  `rules.parquet`.
+
+## 7. New players (fold-in)
+
+**Takeaway.** A visitor who lists 3 games already beats popularity, and from 10 games the
+BPR fold-in is close to a fully trained player. The pull toward the mean vector is what makes
+the 3-game case work.
+
+| Games given | popularity | item-kNN | mean | BPR fold-in | learned vectors |
+|---|---|---|---|---|---|
+| 3 | 0.254 | 0.246 | 0.277 | **0.278** | |
+| 5 | 0.254 | 0.266 | 0.280 | **0.288** | |
+| 10 | 0.254 | 0.279 | 0.281 | **0.300** | |
+| all (median 19) | 0.254 | 0.286 | 0.281 | **0.318** | 0.317 |
+
+The folded-in player's main archetype matches the learned one for 87% of players from all
+their games and 55% from 3 games. This evaluation is optimistic, because the game vectors saw
+these players during training. Part A's held-out-player split will give the true cold-start
+number.
+
+- **Figure:** nDCG@20 against games given, one line per method.
+- **Source:** `results/fold_in/<run>.csv` (from the split-42 dev comparison run).
+
+## 8. Failure modes: players with small libraries
+
+| Known games | Players per seed | LightGCN nDCG@20 | item-kNN | No hit in top 20 (LightGCN) |
+|---|---|---|---|---|
+| ≤ 5 | 261 | 0.307 | 0.295 | 45% |
+| 6-10 | 714 | 0.293 | 0.271 | 39% |
+| 11-20 | 1,130 | 0.329 | 0.291 | 17% |
+| 21-50 | 1,454 | 0.336 | 0.295 | 5% |
+| > 50 | 669 | 0.360 | 0.308 | 1% |
+
+**Takeaway.** Quality rises with library size, and LightGCN's lead over item-kNN grows from
++0.012 for the lightest players to +0.052 for the heaviest. Light players also hold fewer test
+games, so a miss is likelier.
+
+- **Figure:** nDCG@20 by library-size bucket, one line per model; or a box plot of per-player
+  nDCG by bucket.
+- **Source:** `per_user/` tables, column `n_seen` (training + validation games).
+
+## 9. Data-cleaning variants (different test sets)
+
+These change which players, games or positives exist, so their test sets differ and they
+cannot be compared directly with the default. Report them as context, not as wins or losses.
+Counting every owned game raises nDCG (0.351) but lowers recall (0.364 vs 0.389). Stricter
+thresholds shrink the catalogue, which makes coverage easy. The outlier-removal ablation is
+only meaningful on the full data and is part of `configs/final.yaml`.
+
+## 10. Still to come: full data
+
+`configs/final.yaml` trains, with 3 seeds and paired splits on the full data: tuned LightGCN,
+the tuned baselines, the pre-tuning defaults (to check that the dev tuning carries over), and
+cleaning without outlier removal. Its `summary.csv` becomes the headline table of the report,
+and its `per_user/` tables are the input for the significance tests.

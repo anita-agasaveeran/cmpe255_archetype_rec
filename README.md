@@ -618,6 +618,8 @@ archetyperec/
 configs/               default (full data), dev (5k users), synthetic (smoke test), ablations (study spec),
                        final (full-data final runs), assoc (association-rule study); the last two are ablation specs
 notebooks/             colab_train.ipynb: full-data GPU run on Colab
+docs/                  design_choices.md (why each loss, layer, augmentation... with evidence), model_card.md,
+                       report/ (Methods section; ablation and tuning results write-up)
 tests/                 pytest suite on synthetic data
 ```
 
