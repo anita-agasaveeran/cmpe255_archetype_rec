@@ -59,12 +59,14 @@ Run the tests with `pytest`.
 
 ### Training on a GPU (Colab)
 
-[`notebooks/colab_train.ipynb`](notebooks/colab_train.ipynb) runs the full dataset on
-a Colab T4. It saves data, runs and TensorBoard logs to Google Drive, times five epochs
-before the full run, then shows the comparison table, the archetypes and a remix
-example. Training runs as a background process that logs to Drive, so a dropped
+[`notebooks/colab_train.ipynb`](notebooks/colab_train.ipynb) runs the final study on the
+full dataset on a Colab T4. It saves data, runs and TensorBoard logs to Google Drive,
+times five epochs of tuned LightGCN, runs `ablate --spec configs/final.yaml` (seed 0 of
+everything first, then seeds 1 and 2), then shows the results table, the archetypes,
+fold-in results and a remix example. Training runs as a background process that logs to Drive, so a dropped
 browser connection does not stop it: reconnect and rerun the cell to pick up the log.
-Open it in Colab with File → Open notebook → GitHub. While this repository is
+Open it in Colab with File → Open notebook → GitHub. Cell 3 checks out
+`BRANCH` (`part-b/tuning` until Part B is merged, then `main`); push that branch first. While this repository is
 private, add a read-only GitHub token as the Colab secret `GITHUB_TOKEN`; the notebook
 explains how.
 
@@ -209,7 +211,9 @@ optimistic, since the item vectors were trained on these users' games. It compar
 `learned` (the run's own vectors), `popularity`, `itemknn` (scored from the same games),
 `mean` and `bpr`, and for folded-in vectors reports how far their archetype weights are from
 the learned ones (`arch_tv`, total-variation distance) and how often the main archetype
-matches (`arch_same_top`). Output: `<run>/fold_in.csv` and `results/fold_in/<run>.csv`.
+matches (`arch_same_top`). It uses the run's own split (`split` in its `config.yaml`), so
+ablation and final runs, which re-split the data per seed, are scored on their own test
+games. Output: `<run>/fold_in.csv` and `results/fold_in/<run>.csv`.
 Dev sample, test nDCG@20 (the item-vector run is `lightgcn` from the table below):
 
 | Games given | popularity | item-kNN | mean | bpr | learned |
@@ -228,6 +232,21 @@ On the synthetic data, where four archetypes are planted with two favourite genr
 each, the fitted archetypes recover all four genre pairs.
 
 ## Results
+
+[`configs/final.yaml`](configs/final.yaml) is an ablation spec (see Ablation study) for
+the final runs, 3 seeds each, every model on the same split per seed:
+
+| Variant | What |
+|---|---|
+| `default` | tuned LightGCN (see Hyperparameter tuning); `final_default_s0` is the run to serve |
+| `popularity`, `itemknn`, `svd` | the baselines, tuned (`knn_neighbors` 400, `svd_dim` 4) |
+| `lightgcn_untuned`, `itemknn_untuned`, `svd_untuned` | the previous defaults, to check that the dev-sample tuning carries over |
+| `outliers_off` | cleaning without outlier removal (a data variant: different test set) |
+
+The summary's Δ columns are each variant minus tuned LightGCN, seed by seed, and
+`per_user/` holds every run's per-user test metrics for paired significance tests. A free
+Colab session may not fit all 3 seeds (each LightGCN run is roughly 30-60 minutes on a T4,
+three per seed); the study resumes where it stopped.
 
 ### Full dataset
 
@@ -487,7 +506,8 @@ archetyperec/
   eval/metrics.py      ranking metrics
   archetypes/          AA solver and player profiles
   serving/             run artifacts and the REST API
-configs/               default (full data), dev (5k users), synthetic (smoke test), ablations (study spec)
+configs/               default (full data), dev (5k users), synthetic (smoke test), ablations (study spec),
+                       final (full-data final runs, an ablation spec)
 notebooks/             colab_train.ipynb: full-data GPU run on Colab
 tests/                 pytest suite on synthetic data
 ```

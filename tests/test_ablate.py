@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pandas as pd
 import pytest
 import yaml
@@ -93,3 +95,35 @@ def test_rerun_skips_finished_runs(study, monkeypatch):
     monkeypatch.setattr(ablate_mod, "train", fail)
     again = ablate(path, overrides=overrides, verbose=False)
     pd.testing.assert_frame_equal(again, summary)
+
+
+@pytest.mark.parametrize("path", ["configs/ablations.yaml", "configs/final.yaml"])
+def test_shipped_specs_build_every_config(path):
+    runner = AblationRunner(Spec.load(path), verbose=False)
+    for variant, seed in runner.plan(seeds=[0]):
+        cfg = runner.config(variant, seed)  # unknown keys would raise here
+        assert cfg.run_name == runner.run_name(variant, seed)
+
+
+def test_fold_in_on_an_ablation_run_uses_its_split(study):
+    from archetyperec.pipeline import evaluate_fold_in
+
+    _, overrides, _, out = study
+    seeds = pd.read_csv(out / "seeds.csv").set_index(["variant", "seed"])
+    run_dir = Path(overrides["artifacts_dir"]) / "ablations" / "t" / "t_default_s1"
+    table = evaluate_fold_in(run_dir, {"fold_in.eval_n_input": ["all"], "results_dir": str(out)}, verbose=False)
+    learned = table[table.method == "learned"].iloc[0]
+    # The learned vectors, ranked on seed 1's split, give back the run's own test numbers.
+    assert learned["ndcg@10"] == pytest.approx(seeds.loc[("default", 1), "test_ndcg@10"], abs=1e-6)
+
+
+def test_load_processed_resplit_matches_prepare(study, small_cfg):
+    from dataclasses import replace
+
+    from archetyperec.data.dataset import load_processed
+
+    saved = load_processed(small_cfg.data.processed_dir)
+    again = load_processed(small_cfg.data.processed_dir, small_cfg.split)
+    assert (saved.test != again.test).nnz == 0 and (saved.train != again.train).nnz == 0
+    other = load_processed(small_cfg.data.processed_dir, replace(small_cfg.split, seed=small_cfg.split.seed + 1))
+    assert (saved.test != other.test).nnz > 0
