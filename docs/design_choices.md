@@ -18,8 +18,12 @@ reg 1e-4), whose nDCG@20 is 0.318 ± 0.007. Full tables:
 Reproduce with `python -m archetyperec ablate --spec configs/ablations.yaml` and
 `python -m archetyperec tune --config configs/dev.yaml --model <name>`.
 
-Full-data confirmation of the tuned settings is pending (`configs/final.yaml`, step 6); this
-page will be updated with those numbers.
+**Full-data confirmation.** The tuned settings were then checked on the full data
+(56,391 users, 4,800 games; `configs/final.yaml`, 3 seeds): tuned LightGCN scores
+0.330 ± 0.001 against 0.319 ± 0.001 before tuning (Δ +0.011 ± 0.001, the same gain as on
+dev) and leads tuned item-kNN by +0.040 ± 0.001, at the cost of catalogue coverage (36%
+against 53%). They are now the defaults in `configs/default.yaml`. Full table:
+[README › Results](../README.md#full-dataset).
 
 ---
 
@@ -27,18 +31,18 @@ page will be updated with those numbers.
 
 | Choice | Decision | Strongest evidence |
 |---|---|---|
-| Model | LightGCN (graph propagation over the user-game graph) | 0 layers (plain MF): Δ −0.044; tuned LightGCN beats tuned item-kNN by +0.037 |
+| Model | LightGCN (graph propagation over the user-game graph) | 0 layers (plain MF): Δ −0.044; tuned LightGCN beats tuned item-kNN by +0.037 (full data: +0.040) |
 | Loss | BPR (pairwise) | BCE: Δ −0.004 ± 0.002, worse on every seed |
 | Activation | none | LeakyReLU: Δ +0.001 ± 0.001 (no gain), lower coverage |
 | Per-layer weights | none | weight matrices: Δ −0.023 ± 0.007; with LeakyReLU (NGCF-style) −0.024 |
 | Normalization | symmetric D^-1/2 A D^-1/2 | left D^-1 A: Δ −0.005 ± 0.001, but coverage 0.64 vs 0.53 |
 | Layer combination | mean over layers 0..L | last layer only: Δ −0.032 ± 0.001, coverage 0.17 |
 | Depth | 2-3 layers | 1 layer −0.011, 2 −0.004, 4 +0.002 at 68 epochs instead of 41 |
-| Regularization | L2 on the batch's layer-0 embeddings, tuned to 3.6e-3 | most important parameter (fANOVA 0.41); reg 1e-3: Δ +0.008 ± 0.002 |
+| Regularization | L2 on the batch's layer-0 embeddings, tuned to 3.6e-3 | most important parameter (fANOVA 0.41); reg 1e-3: Δ +0.008 ± 0.002; on the full data the tuned model trains to epoch 73 instead of overfitting after 28 |
 | Optimizer, learning rate | Adam, tuned to 7.9e-3 | second most important parameter (fANOVA 0.25) |
 | Embedding size | 128 after tuning (64 before) | dim 32 −0.005, dim 128 +0.002; fANOVA 0.02 |
 | Initialization | normal, σ = 0.1 | not ablated (standard LightGCN practice) |
-| Early stopping | on validation nDCG@20, every 5 epochs, patience 3 | the full-data run peaked at epoch 25 and then overfitted |
+| Early stopping | on validation nDCG@20, every 5 epochs, patience 3 | the pre-tuning model peaks at epoch 25-30 on the full data and then overfits |
 | Augmentation | edge dropout 0.15 (tuned); uniform negatives | edge dropout alone: Δ ±0.001; popularity negatives: Δ −0.041 |
 | Positive threshold | at least 30 minutes played | trade-off between noisy positives and data size (see below) |
 | Split and evaluation | random 70/10/20 per user; full-catalogue ranking | no timestamps in the data; sampled metrics are unreliable |
@@ -149,7 +153,9 @@ ranked third in importance (fANOVA 0.19), and all five best trials used 2 layers
 Only the parameters actually used in a batch are penalized, as in LightGCN.
 
 **Why.** On the full data the untuned model overfitted: validation nDCG@20 peaked at epoch 25
-and then fell while the training loss kept falling.
+and then fell while the training loss kept falling. With the tuned penalty (36 times
+stronger) it keeps improving until epoch 73 on average (65-85, 3 seeds) and scores +0.011
+higher on test.
 
 **Evidence.** In the ablations, reg 1e-3 was the only variant clearly better than the default
 (Δ +0.008 ± 0.002, best on every seed) and was still improving at the 80-epoch cap; reg 1e-5
@@ -196,8 +202,10 @@ choice.
 and handles users with different numbers of held-out games; recall@20 ignores the order
 within the list. K = 20 matches a page of recommendations.
 
-**Evidence.** On the full data the untuned model peaked at epoch 25 and degraded afterwards;
-early stopping kept the epoch-25 model.
+**Evidence.** On the full data the untuned model peaked at epoch 25-30 (3 seeds) and degraded
+afterwards; early stopping kept the best epoch. The tuned model stops around epoch 90 with
+its best at 65-85, so its 120-epoch cap is rarely reached (once in 6 full-data runs of the
+tuned settings, the `outliers_off` variant).
 
 ## Augmentation
 
@@ -275,6 +283,12 @@ either way, 3 seeds). What changes is the description: uncentred, every archetyp
 carries the average player, so their game scores correlate at 0.54 and their top lists
 overlap; centred, the largest correlation is 0.05 and each archetype's top games are what
 sets it apart.
+
+**Caveat on the tuned model.** On the tuned full-data model, K = 6 archetypes explain 15.7%
+of the variance (28.6% before tuning) and are unbalanced: two broad archetypes lead for 93%
+of players, three sharp niches (WWII tactics, VR, classic shooters) for under 0.1% each.
+The niches still make clear remix targets. Choosing K for the tuned model (`archetypes
+--k 4 5 6 7 8`, no retraining) is still open.
 
 ## New users: BPR fold-in
 

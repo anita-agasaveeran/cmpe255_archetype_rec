@@ -7,11 +7,11 @@
   vector per player and per game; a game's score for a player is the dot product. Archetypal
   analysis on the player vectors finds K extreme player types ("archetypes"); every player is
   a weighted mix of them, which explains their recommendations and lets them be remixed.
-- **Version.** Tuned configuration from the dev-sample study: dim 128, 2 layers, Adam with lr
-  7.9e-3, L2 reg 3.6e-3, batch 4096, edge dropout 0.15, early stopping on validation nDCG@20
-  (`configs/final.yaml`). The served run is `final_default_s0` once the full-data runs
-  finish; until then `configs/default.yaml` (dim 64, 3 layers, lr 5e-3, reg 1e-4) is the
-  trained full-data model.
+- **Version.** Tuned configuration (selected on the dev sample, confirmed on the full data):
+  dim 128, 2 layers, Adam with lr 7.9e-3, L2 reg 3.6e-3, batch 4096, edge dropout 0.15, up to
+  120 epochs with early stopping on validation nDCG@20 (`configs/default.yaml`). The served
+  run is `artifacts/ablations/final/final_default_s0` (full data, split seed 0, K = 6
+  archetypes), trained on an Apple M4 Pro GPU in 40 minutes.
 - **Code.** `archetyperec/models/lightgcn.py`, `archetyperec/archetypes/`,
   `archetyperec/models/fold_in.py`. Design rationale: [design_choices.md](design_choices.md).
 - **Baselines shipped alongside.** Popularity, item-kNN, PureSVD and association rules
@@ -60,7 +60,22 @@ Ranking over the full catalogue (every game the player has not seen in training)
 sampled negatives. Main metric nDCG@20; also recall@20 and catalogue coverage@20 (share of
 games that appear in anyone's top 20).
 
-**Dev sample** (4,228 users, 1,639 games), tuned models, mean over 3 seeds (each seed a
+**Full data** (56,391 players, 4,800 games; `configs/final.yaml`), mean over 3 seeds (each
+seed a different split, all models sharing it) with the seed-to-seed std, and the 95%
+bootstrap interval over players of the paired difference from tuned LightGCN on seed 0:
+
+| Model | nDCG@20 (3 seeds) | Recall@20 | Coverage@20 | Paired Δ nDCG@20, seed 0 (95% CI) |
+|---|---|---|---|---|
+| **LightGCN (tuned)** | **0.330 ± 0.001** | **0.397** | 0.36 | |
+| LightGCN (pre-tuning) | 0.319 ± 0.001 | 0.385 | 0.53 | −0.012 (−0.013 to −0.011) |
+| item-kNN (tuned) | 0.290 ± 0.001 | 0.348 | 0.19 | −0.040 (−0.042 to −0.039) |
+| PureSVD (tuned) | 0.276 ± 0.001 | 0.335 | 0.03 | −0.054 (−0.056 to −0.053) |
+| popularity | 0.250 ± 0.001 | 0.301 | 0.01 | −0.080 (−0.081 to −0.078) |
+
+The differences hold in every seed. Seed 0's own interval for tuned LightGCN's nDCG@20 is
+0.328-0.332.
+
+**Dev sample** (4,228 users, 1,639 games; used for tuning), tuned models, mean over 3 seeds (each seed a
 different split), with the seed-to-seed std and a 95% bootstrap confidence interval over
 users for seed 0:
 
@@ -77,41 +92,46 @@ Paired per-user differences on seed 0 (95% bootstrap interval): tuned LightGCN m
 +0.038 (+0.035 to +0.042); minus popularity +0.076 (+0.071 to +0.081); minus pre-tuning
 LightGCN +0.010 (+0.007 to +0.013).
 
-**Full data** (pre-tuning configuration, one split, Colab T4): LightGCN nDCG@20 0.319, recall@20
-0.385, coverage@20 48%; item-kNN 0.285; PureSVD 0.249; popularity 0.251. The tuned full-data
-results with 3 seeds (`configs/final.yaml`, trained on an Apple M4 Pro GPU) will replace this
-paragraph.
 
 **New visitors** (dev, existing users re-folded from a subset of their games, test
 nDCG@20): from 3 games 0.278 (popularity 0.254), from 10 games 0.300, from all their games
 0.318 (the learned vectors: 0.317). This is optimistic, since the game vectors were trained
 with these users' data; a held-out-user split (Part A) will give the true cold-start figure.
 
-**Archetypes** (full data, K = 6): 28.6% of the variance of the centred player vectors; each
-archetype leads for 7.7-22.6% of players.
+**Archetypes** (served run, K = 6): 15.7% of the variance of the centred player vectors.
+Two broad archetypes (free-to-play/MMO and mainstream shooters/open world) lead for 42% and
+51% of players, an action-RPG archetype for 7%, and three sharp niches (WWII tactics, VR,
+classic 1990s shooters) for under 0.1% each. The pre-tuning model's six archetypes each led
+for 8-23% of players (28.6% of variance).
 
 ## Known failure modes
 
-- **Players with small libraries.** Quality rises with library size. Tuned LightGCN, dev, 3
-  seeds, by number of known games:
+- **Players with small libraries.** Quality rises with library size. Tuned LightGCN, full
+  data, 3 seeds, by number of known (training) games:
 
-  | Known games | Players (per seed) | nDCG@20 | No hit in the top 20 |
-  |---|---|---|---|
-  | ≤ 5 | 261 | 0.307 | 45% |
-  | 6-10 | 714 | 0.293 | 39% |
-  | 11-20 | 1,130 | 0.329 | 17% |
-  | 21-50 | 1,454 | 0.336 | 5% |
-  | > 50 | 669 | 0.360 | 1% |
+  | Known games | Players (per seed) | nDCG@20 | No hit in the top 20 | Lead over item-kNN |
+  |---|---|---|---|---|
+  | ≤ 5 | 3,608 | 0.286 | 49% | +0.002 |
+  | 6-10 | 9,126 | 0.301 | 38% | +0.025 |
+  | 11-20 | 14,418 | 0.329 | 17% | +0.038 |
+  | 21-50 | 19,200 | 0.340 | 5% | +0.046 |
+  | > 50 | 10,039 | 0.355 | 1% | +0.057 |
 
-  Light players also hold fewer test games, so a miss is likelier; LightGCN's lead over
-  item-kNN shrinks from +0.052 (> 50 games) to +0.012 (≤ 5 games).
-- **Popularity bias.** All models lean toward popular games, the baselines much more:
-  popularity covers 3.5% of the catalogue in its top-20 lists on the dev sample (1.5% on the
-  full data), PureSVD 8%, item-kNN 20%, LightGCN 47-53%. Tuning for nDCG lowered LightGCN's coverage (0.53 to 0.47), and symmetric
-  normalization favours popular games (left normalization covers 0.64 at −0.005 nDCG).
-- **Junk or mixed archetypes.** With K = 6 on the full data, one archetype is mostly
-  little-played bundle games (weak tag lifts) and another is a mixed bag whose remixes are
-  close to a third's; K = 6 is probably one too many. Archetype names are placeholders.
+  Light players also hold fewer test games, so a miss is likelier. For players with 5 or
+  fewer known games, LightGCN is no better than item-kNN. Overall, 15% of players get no
+  test game in their top 20.
+- **Popularity bias.** All models lean toward popular games, the baselines much more. On
+  the full data, popularity covers 1.4% of the catalogue in its top-20 lists, PureSVD 3%,
+  item-kNN 19% and tuned LightGCN 36%. Tuning for nDCG cost LightGCN a third of its
+  coverage (53% to 36%; on the dev sample 53% to 47%), so the accuracy gain partly comes
+  from recommending a narrower set of games. Symmetric normalization also favours popular
+  games (on dev, left normalization covers 0.64 at −0.005 nDCG).
+- **Unbalanced archetypes.** With the tuned model and K = 6, two broad archetypes lead for
+  93% of players and three niche ones (WWII tactics, VR, classic shooters) lead for almost
+  nobody. The niche ones are clearly defined and work as remix targets, but most players'
+  mixes say little beyond "free-to-play" or "mainstream". A sweep over K (without
+  retraining) is the next step. The broad archetypes' top games include little-played
+  free-to-play titles. Archetype names are placeholders.
 - **New games.** A game with no training interactions has no vector and is never
   recommended until the model is retrained.
 
@@ -126,8 +146,9 @@ archetype leads for 7.7-22.6% of players.
   catalogue have moved on since.
 - **Unsupervised cleaning.** The outlier removal has no ground-truth bot labels; some
   genuine heavy players may be dropped.
-- **Tuned on a sample.** Hyperparameters were selected on the 5,000-user dev sample; the
-  full-data confirmation (`configs/final.yaml`) is pending.
+- **Tuned on a sample.** Hyperparameters were selected on the 5,000-user dev sample and then
+  confirmed on the full data (same gains, 3 seeds), but not re-tuned there; a full-data
+  search might find a better setting. The tuning pruner favoured fast-learning settings.
 
 ## Ethical considerations
 

@@ -21,19 +21,23 @@ split:
   test_frac: 0.2
   seed: 42
 
+# Tuned settings (README "Hyperparameter tuning"), confirmed on the full data with 3 seeds
+# (configs/final.yaml). Before tuning: dim 64, layers 3, lr 0.005, reg 1e-4, no edge
+# dropout, svd_dim 8, knn_neighbors 100.
 model:
   name: lightgcn
-  dim: 64
-  layers: 3
-  lr: 0.005
-  reg: 0.0001
-  epochs: 60
+  dim: 128
+  layers: 2
+  lr: 0.0079
+  reg: 0.0036
+  epochs: 120       # upper bound; early stopping ends the tuned model at about epoch 90
   batch_size: 4096
+  edge_dropout: 0.15
   eval_every: 5
   patience: 3
-  device: auto      # auto = cuda if available, else cpu; mps also works
-  svd_dim: 8
-  knn_neighbors: 100
+  device: auto      # auto = cuda if available, else cpu; mps (Apple GPU) must be asked for
+  svd_dim: 4
+  knn_neighbors: 400
 
 archetypes:
   k: 6

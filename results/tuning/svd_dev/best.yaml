@@ -1,0 +1,5 @@
+study: svd_dev
+trial: 17
+val_ndcg@20: 0.1996505451850917
+set:
+  model.svd_dim: 4

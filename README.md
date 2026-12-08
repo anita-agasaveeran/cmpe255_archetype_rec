@@ -42,7 +42,7 @@ Real data (the two Steam files are about 77 MB together):
 ```bash
 python -m archetyperec download
 python -m archetyperec prepare
-python -m archetyperec train                       # LightGCN with configs/default.yaml
+python -m archetyperec train                       # tuned LightGCN, configs/default.yaml (GPU advised; --set model.device=mps on a Mac)
 python -m archetyperec compare                     # popularity, item-kNN, SVD, LightGCN on the same split
 python -m archetyperec archetypes --run-dir artifacts/lightgcn_default --k 4 5 6 7 8   # other archetype counts, no retraining
 python -m archetyperec fold-in --run-dir artifacts/lightgcn_default   # how well new users are served
@@ -68,7 +68,7 @@ same Mac's CPU. `device: auto` picks CUDA or the CPU, never MPS, so ask for it e
 caffeinate -i python -m archetyperec ablate --spec configs/final.yaml --seeds 0 --set model.device=mps
 ```
 
-`caffeinate` keeps the Mac awake for the roughly 2-2.5 hours a seed takes; keep it plugged in.
+`caffeinate` keeps the Mac awake for the 2 hours 10 minutes a seed took; keep it plugged in.
 Evaluation, archetype fitting and saving run on the CPU, as on Colab. MPS and CPU draw
 different random numbers, so their runs are not bit-identical: on the dev sample, the same
 split gave test nDCG@20 0.329 on MPS and 0.333 on the CPU, within the ±0.006 seed-to-seed
@@ -337,14 +337,15 @@ the final runs, 3 seeds each, every model on the same split per seed:
 
 The summary's Δ columns are each variant minus tuned LightGCN, seed by seed, and
 `per_user/` holds every run's per-user test metrics for paired significance tests. The
-runs were trained on an Apple M4 Pro GPU (see Training on a GPU); at 27 s per epoch, each
-LightGCN run should take roughly 35-45 minutes (three per seed), about 2-2.5 hours per seed
-in all. On a free Colab T4 each LightGCN run takes roughly 30-60 minutes, and a session may
-not fit all 3 seeds. Either way the study resumes where it stopped.
+runs were trained on an Apple M4 Pro GPU (see Training on a GPU): tuned LightGCN took
+about 40 minutes (27 s per epoch), pre-tuning LightGCN about 26 minutes, and each seed
+about 2 hours 10 minutes in all. On a free Colab T4 each LightGCN run takes roughly 30-60
+minutes, and a session may not fit all 3 seeds. Either way the study resumes where it
+stopped.
 
 ### Full dataset
 
-`configs/default.yaml`, trained on a Colab T4 with `notebooks/colab_train.ipynb`.
+`configs/default.yaml` (the tuned settings), `configs/final.yaml` for the 3-seed study.
 
 | Cleaning step | Users | Games | Interactions |
 |---|---|---|---|
@@ -354,43 +355,70 @@ not fit all 3 seeds. Either way the study resumes where it stopped.
 | at least 30 minutes played | 66,797 | 7,786 | 2,268,483 |
 | k-core (5 games per user, 10 users per game) | **56,391** | **4,800** | **2,234,249** |
 
-Density is 0.83%. Split: 1,611,806 train, 197,306 validation and 425,137 test interactions.
+Density is 0.83%. Split: about 1.61M train, 197k validation and 425k test interactions
+(each seed draws its own split of every user's games).
 
-Test set, full-catalogue ranking:
+Test set, full-catalogue ranking, mean over 3 seeds (± std over seeds for nDCG@20). Δ is
+the paired difference from tuned LightGCN, seed by seed (mean ± std):
 
-| Model | Recall@20 | nDCG@20 | Recall@50 | nDCG@50 | Coverage@20 | Train time |
-|---|---|---|---|---|---|---|
-| popularity | 0.301 | 0.251 | 0.434 | 0.294 | 1.5% | 0 s |
-| item-kNN | 0.339 | 0.285 | 0.476 | 0.330 | 18.4% | 0.9 s (CPU) |
-| PureSVD (8 factors) | 0.315 | 0.249 | 0.465 | 0.298 | 4.7% | 0.6 s (CPU) |
-| **LightGCN** | **0.385** | **0.319** | **0.539** | **0.370** | **48.4%** | 33 min (T4) |
+| Model | Recall@20 | nDCG@20 | Recall@50 | nDCG@50 | Coverage@20 | Δ nDCG@20 | Train time |
+|---|---|---|---|---|---|---|---|
+| **LightGCN, tuned** | **0.397** | **0.330 ± 0.001** | **0.554** | **0.381** | 36.3% | | 40 min (M4 Pro GPU) |
+| LightGCN, pre-tuning | 0.385 | 0.319 ± 0.001 | 0.539 | 0.370 | 52.6% | −0.011 ± 0.001 | 26 min |
+| item-kNN, tuned (400 neighbours) | 0.348 | 0.290 ± 0.001 | 0.490 | 0.336 | 18.7% | −0.040 ± 0.001 | 0.5 s (CPU) |
+| item-kNN, pre-tuning (100) | 0.340 | 0.286 ± 0.001 | 0.478 | 0.331 | 18.5% | −0.044 ± 0.001 | 0.4 s |
+| PureSVD, tuned (4 factors) | 0.335 | 0.276 ± 0.001 | 0.482 | 0.323 | 2.9% | −0.054 ± 0.000 | 0.2 s |
+| PureSVD, pre-tuning (8) | 0.315 | 0.250 ± 0.001 | 0.467 | 0.299 | 4.6% | −0.080 ± 0.001 | 0.1 s |
+| popularity | 0.301 | 0.250 ± 0.001 | 0.436 | 0.294 | 1.4% | −0.080 ± 0.000 | 0 s |
 
-- LightGCN's nDCG@20 is 12% above item-kNN and 27% above popularity, and its top-20
-  lists use 48% of the catalogue against 1.5% for popularity.
-- LightGCN took about 49 s per epoch. Validation nDCG@20 peaked at 0.231 at epoch 25,
-  then fell while the training loss kept dropping (mild overfitting); early stopping
-  ended training at epoch 40 and kept the epoch-25 model. A stronger `model.reg` is the
-  first thing to try.
-- PureSVD is no better than popularity here either (see the dev-sample notes).
+- Tuned LightGCN's nDCG@20 is 14% above tuned item-kNN and 32% above popularity. The
+  paired per-user differences are clear in every seed: 95% bootstrap intervals over
+  players of +0.039 to +0.042 against item-kNN and +0.078 to +0.081 against popularity
+  (seed 0). Against item-kNN, LightGCN ranks better for 54% of players and worse for 28%
+  (the rest tie).
+- **The dev-sample tuning carries over.** The gains on the full data match the dev
+  sample's: LightGCN +0.011 (dev +0.011), PureSVD +0.026 (dev +0.027), item-kNN +0.004
+  (dev +0.004). Tuned LightGCN beats pre-tuning LightGCN in every seed (paired intervals
+  +0.009 to +0.013) and for 43% of players against 35% for whom it is worse.
+- **Tuning traded catalogue coverage for accuracy.** Tuned LightGCN's top-20 lists use
+  36% of the catalogue against 53% before tuning; on the dev sample the drop was smaller
+  (53% to 47%). It is still far broader than the baselines.
+- **Tuning also cured the overfitting.** Pre-tuning LightGCN peaks at epoch 28 on average
+  (25-30) and then degrades while the training loss keeps falling; tuned LightGCN, with
+  36 times the L2 penalty, keeps improving until epoch 73 (65-85).
+- **Outlier removal makes no measurable difference** to accuracy: without it nDCG@20 is
+  0.329 ± 0.002 and coverage 34.5%. These runs keep 56,480 players and 5,001 games, so
+  their test set differs and the comparison is approximate. One of them stopped at the
+  120-epoch cap while still improving slightly.
+- By library size (tuned LightGCN, 3 seeds): nDCG@20 0.286 for players with 5 or fewer
+  known games, 0.301 for 6-10, 0.329 for 11-20, 0.340 for 21-50 and 0.355 above 50. The
+  lead over item-kNN grows from +0.002 to +0.057 across these groups. 15% of players get
+  no test game in their top 20, 49% of those with 5 or fewer games.
+- The earlier single run of the pre-tuning settings on a Colab T4 (split seed 42, 33
+  minutes) scored 0.319, the same as `lightgcn_untuned` here.
 
-Six archetypes (`archetypes.k: 6`) explain 28.6% of the variance of the centred user vectors:
+Six archetypes (`archetypes.k: 6`, served run `final_default_s0`) explain 15.7% of the
+variance of the centred user vectors:
 
-| # | Leads for | Over-represented tags | Example top games |
-|---|---|---|---|
-| 1 | 19.9% | Rogue-lite, Rogue-like, Dungeon Crawler | Darkest Dungeon, Rogue Legacy, FTL: Faster Than Light |
-| 2 | 16.8% | Military, War, World War II, RTS | Empire: Total War, Wargame: Airland Battle, Company of Heroes |
-| 3 | 22.6% | Free to Play, Massively Multiplayer, Survival | BLOCKADE 3D, Unturned, Brick-Force |
-| 4 | 7.7% | Touch-Friendly, 2D, Puzzle (weak lifts) | Anomaly: Warzone Earth, Really Big Sky, Dead Bits |
-| 5 | 21.5% | MOBA, Massively Multiplayer, Free to Play (weak lifts) | S.K.I.L.L. - Special Force 2, Counter-Strike: Global Offensive, Soccer Manager |
-| 6 | 11.5% | Third-Person Shooter, Stealth, Story Rich | DmC: Devil May Cry, Batman: Arkham Knight, Rise of the Tomb Raider |
+| # | Leads for | Mean weight | Over-represented tags | Example top games |
+|---|---|---|---|---|
+| 1 | 42.2% | 0.37 | Free to Play, Massively Multiplayer, Casual | Heroes of SoulCraft, Soccer Manager 2015, S.K.I.L.L. - Special Force 2 |
+| 2 | 0.01% | 0.03 | World War II, Military, Historical | Commandos: Behind Enemy Lines, Men of War |
+| 3 | 51.1% | 0.38 | Shooter, Open World, FPS | Just Cause 2, Mount & Blade: Warband, Fallout: New Vegas |
+| 4 | 6.6% | 0.16 | Action RPG, Story Rich, Atmospheric | Undertale, Dark Souls, BioShock Infinite |
+| 5 | 0.05% | 0.03 | VR, Driving, Sports | The Lab, Job Simulator, Space Pirate Trainer |
+| 6 | 0.05% | 0.04 | 1990's, Classic, FPS | DOOM II, Ultimate Doom, Quake II |
 
-Archetypes 1, 2, 3 and 6 are clear. Archetype 4 is mostly little-played bundle-style
-games, and archetype 5 is a mixed bag whose remixed lists are close to archetype 3's, so
-K = 6 is probably one too many; `python -m archetyperec archetypes --k 4 5 6 7 8` (notebook
-cell 12) compares other values. Remix example: a player led 64% by archetype 3 gets
-Company of Heroes, Chivalry: Medieval Warfare and Red Orchestra 2 when moved fully to
-archetype 2, and Naruto Shippuden: Ultimate Ninja Storm 3, DmC and Saints Row IV when
-moved to archetype 6.
+The tuned vectors give a different picture from the pre-tuning model's, whose six
+archetypes each led for 8-23% of players (variance explained 28.6%). Now two broad
+archetypes (free-to-play and mainstream action) lead for 93% of players, and three are
+sharply defined niches (WWII tactics, VR, classic shooters) that almost nobody leads with
+but that still make clear remix targets. A player led about 70% by archetype 3 gets
+Garry's Mod, Half-Life 2 and Counter-Strike: Global Offensive; moved fully to archetype 2
+they get the Commandos games, to archetype 4 Fallout 4, Dark Souls and The Witcher 2, and
+to archetype 5 The Lab and Job Simulator. Whether another K gives more balanced archetypes
+is open: `python -m archetyperec archetypes --run-dir artifacts/ablations/final/final_default_s0 --k 4 5 6 7 8`
+compares them without retraining.
 
 ### Dev sample
 
@@ -601,8 +629,9 @@ baselines took seconds. Then each study's `confirm.yaml` compared the best setti
   are stopped early (39 of 60 trials, 27 of them at epoch 12). The study is therefore biased
   toward fast-learning settings; that is the intended trade-off for the time budget, but
   low-`lr`/long-training settings are under-explored.
-- The defaults in `configs/` are unchanged for now: these settings come from 5,000 users,
-  and the full-data runs (on GPU) should confirm them before they become the defaults.
+- The full-data runs confirmed these settings (3 seeds: LightGCN +0.011 ± 0.001, PureSVD
+  +0.026, item-kNN +0.004; see Results), so `configs/default.yaml` now uses them, with
+  `epochs` 120 because the tuned model trains longer.
 
 ## API (`archetyperec/serving/api.py`)
 

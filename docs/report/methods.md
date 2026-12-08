@@ -71,7 +71,8 @@ graph for every batch. Every few epochs the model ranks the validation split. Tr
 after three evaluations without improvement in validation nDCG@20, and the best checkpoint is
 kept. On the full data, before tuning, validation nDCG peaked at epoch 25 and then fell while
 the training loss kept dropping. This overfitting is why regularization became the first
-target for tuning.
+target for tuning; with the tuned settings, the full-data model keeps improving until about
+epoch 73.
 
 **Design alternatives.** To test LightGCN's design rather than take it on trust, each
 simplification can be undone individually through configuration:

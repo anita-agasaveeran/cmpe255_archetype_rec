@@ -5,7 +5,7 @@ states the takeaway, the numbers behind it, and the figure that would show it, w
 the figure should be drawn from. All numbers are from the dev sample (4,228 players, 1,639
 games), test metrics, 3 seeds, unless marked otherwise. Δ is the paired difference from the
 reference model, computed seed by seed on identical splits (mean ± std over seeds). The
-full-data runs (`configs/final.yaml`) will add a headline table; see the last section.*
+full-data headline table (`configs/final.yaml`, 3 seeds) is in the last section.*
 
 **Where the data is.** Everything below is under `results/`, which is committed except for the
 per-player tables (`per_user/`, about 90 MB) and the Optuna databases (`study.db`). Ask Part B
@@ -41,7 +41,7 @@ Paired per-player differences, seed 0, 95% bootstrap interval: LightGCN minus it
   seed (rows match by `user_index`).
 - **Source:** `results/ablations/tuned_{lightgcn,itemknn,svd}_dev/` and
   `results/ablations/assoc_dev/`. Popularity was computed separately with the same seeds; the
-  full-data study includes it.
+  full-data study (section 10) includes it.
 
 ## 2. What makes LightGCN work: graph propagation
 
@@ -216,11 +216,54 @@ Counting every owned game raises nDCG (0.351) but lowers recall (0.364 vs 0.389)
 thresholds shrink the catalogue, which makes coverage easy. The outlier-removal ablation is
 only meaningful on the full data and is part of `configs/final.yaml`.
 
-## 10. Still to come: full data
+## 10. Full data: the headline results
 
-`configs/final.yaml` trains, with 3 seeds and paired splits on the full data: tuned LightGCN,
-the tuned baselines, the pre-tuning defaults (to check that the dev tuning carries over), and
-cleaning without outlier removal. Its `summary.csv` becomes the headline table of the report,
-and its `per_user/` tables are the input for the significance tests. These runs are trained
-on an Apple M4 Pro GPU (PyTorch MPS) rather than Colab, at about 27 s per epoch; all models
-of a seed run on the same machine, so the paired differences are unaffected.
+`configs/final.yaml`: tuned LightGCN, the tuned baselines, the pre-tuning settings (to check
+that the dev tuning carries over) and cleaning without outlier removal, on the full data
+(56,391 players, 4,800 games), 3 seeds with paired splits. Trained on an Apple M4 Pro GPU
+(PyTorch MPS, 27 s per epoch, about 2 hours per seed); all models of a seed ran on the same
+machine.
+
+| Model | nDCG@20 | Recall@20 | Coverage@20 | Δ nDCG@20 (paired, 3 seeds) | Seed-0 paired 95% CI |
+|---|---|---|---|---|---|
+| **LightGCN, tuned** | **0.330 ± 0.001** | **0.397** | 36.3% | | |
+| LightGCN, pre-tuning | 0.319 ± 0.001 | 0.385 | 52.6% | −0.011 ± 0.001 | −0.013 to −0.011 |
+| item-kNN, tuned | 0.290 ± 0.001 | 0.348 | 18.7% | −0.040 ± 0.001 | −0.042 to −0.039 |
+| item-kNN, pre-tuning | 0.286 ± 0.001 | 0.340 | 18.5% | −0.044 ± 0.001 | |
+| PureSVD, tuned | 0.276 ± 0.001 | 0.335 | 2.9% | −0.054 ± 0.000 | −0.056 to −0.053 |
+| PureSVD, pre-tuning | 0.250 ± 0.001 | 0.315 | 4.6% | −0.080 ± 0.001 | |
+| popularity | 0.250 ± 0.001 | 0.301 | 1.4% | −0.080 ± 0.000 | −0.081 to −0.078 |
+| *no outlier removal (different test set)* | 0.329 ± 0.002 | 0.396 | 34.5% | *−0.001 ± 0.002, approximate* | |
+
+**Takeaways.**
+
+- **The model ranking holds at full scale.** Tuned LightGCN leads tuned item-kNN by +0.040
+  (14%) and popularity by +0.080 (32%), with paired intervals that exclude zero in every
+  seed. Per player, LightGCN beats item-kNN for 54% and loses for 28%.
+- **The dev-sample tuning transfers.** Full-data gains match the dev gains almost exactly:
+  LightGCN +0.011 (dev +0.011), PureSVD +0.026 (dev +0.027), item-kNN +0.004 (dev +0.004).
+  So does the lead over item-kNN (+0.040 against +0.037 on dev). The dev sample was a fair
+  place to tune.
+- **Accuracy came at the cost of coverage.** Tuning cut LightGCN's catalogue coverage from 53%
+  to 36% (dev: 53% to 47%). The report should state this trade-off next to the accuracy
+  gain.
+- **Regularization fixed the overfitting.** Pre-tuning LightGCN peaks at epoch 28 on average
+  and then degrades; tuned LightGCN keeps improving until epoch 73.
+- **Outlier removal does not matter for accuracy.** −0.001 ± 0.002 on its own, slightly
+  larger test set (56,480 players, 5,001 games), so the comparison is approximate.
+- **Library size.** nDCG@20 rises from 0.286 (≤ 5 known games) to 0.355 (> 50). LightGCN's
+  lead over item-kNN rises from +0.002 to +0.057 across the same groups (section 8 has the
+  dev version).
+- **Archetypes change with the tuned vectors.** K = 6 now explains 15.7% of variance (28.6%
+  before tuning), and two broad archetypes lead for 93% of players while three niche ones
+  (WWII tactics, VR, classic shooters) lead for almost nobody. This needs a K sweep before
+  the archetypes are presented as the app's player types.
+
+- **Figure:** the headline bar chart, nDCG@20 with seed-std error bars and a coverage@20
+  panel, from `summary.csv`. Training curves (validation nDCG@20 per epoch, tuned against
+  pre-tuning) from `history/final_default_s0.csv` and `history/final_lightgcn_untuned_s0.csv`
+  show the overfitting and its fix.
+- **Significance:** paired bootstrap or Wilcoxon on `per_user/final_<variant>_s<seed>.parquet`
+  (rows match by `user_index` within a seed).
+- **Source:** `results/ablations/final/` (`summary.csv`, `seeds.csv`, `history/`,
+  `per_user/`).
