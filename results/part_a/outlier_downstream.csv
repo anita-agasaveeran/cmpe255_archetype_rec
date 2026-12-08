@@ -1,0 +1,5 @@
+detector,flagged_users,remaining_users,remaining_interactions,itemknn_ndcg@20,itemknn_recall@20,itemknn_coverage@20
+none,0,618,15260,0.4316,0.5776,0.9933
+iforest,19,599,13616,0.448,0.5941,0.9933
+lof,19,599,13748,0.4211,0.5809,0.9867
+ecod,19,599,13616,0.448,0.5941,0.9933
