@@ -1,0 +1,4 @@
+pair,overlap_users,jaccard,spearman_r
+iforest_vs_lof,17,0.8095,0.7865
+iforest_vs_ecod,19,1.0,0.917
+lof_vs_ecod,17,0.8095,0.6608

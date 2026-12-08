@@ -1,0 +1,7 @@
+cluster,n_games,top_terms,sample_games
+0,22,"sports, singleplayer, multiplayer",Game 2 (Sports); Game 7 (Sports); Game 12 (Sports); Game 14 (Sports)
+1,48,"simulation, strategy, racing, singleplayer, multiplayer",Game 3 (Simulation); Game 4 (Simulation); Game 11 (Racing); Game 19 (Simulation)
+2,29,"horror, singleplayer, multiplayer",Game 1 (Horror); Game 5 (Horror); Game 13 (Horror); Game 15 (Horror)
+3,17,"action, singleplayer, multiplayer",Game 0 (Action); Game 6 (Action); Game 9 (Action); Game 32 (Action)
+4,18,"rpg, singleplayer, multiplayer",Game 8 (RPG); Game 17 (RPG); Game 22 (RPG); Game 31 (RPG)
+5,16,"puzzle, singleplayer, multiplayer",Game 10 (Puzzle); Game 16 (Puzzle); Game 20 (Puzzle); Game 28 (Puzzle)

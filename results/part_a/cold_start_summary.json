@@ -1,0 +1,11 @@
+{
+  "warm_users": 556,
+  "cold_users": 62,
+  "rows_by_split": {
+    "train": 10186,
+    "test": 2567,
+    "val": 1139,
+    "cold_target": 701,
+    "cold_query": 667
+  }
+}
