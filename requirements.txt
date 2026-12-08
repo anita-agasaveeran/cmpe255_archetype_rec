@@ -7,9 +7,14 @@ scikit-learn>=1.4
 pyyaml>=6.0
 tqdm>=4.66
 
-# Neural model + training dashboards
+# Neural model and training dashboards
 torch>=2.2
 tensorboard>=2.15
+
+# Evaluation and visualization
+matplotlib>=3.8
+seaborn>=0.13
+umap-learn>=0.5.5
 
 # Serving
 fastapi>=0.110

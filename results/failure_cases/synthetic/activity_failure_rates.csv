@@ -1,0 +1,4 @@
+model,segment_type,segment,k,n_users,n_failures,n_successes,failure_rate
+lightgcn,activity_segment,heavy,20,391,23,368,0.058823529411764705
+lightgcn,activity_segment,light,20,408,189,219,0.4632352941176471
+lightgcn,activity_segment,moderate,20,700,123,577,0.1757142857142857

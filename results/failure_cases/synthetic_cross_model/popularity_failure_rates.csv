@@ -1,0 +1,13 @@
+model,segment_type,segment,k,n_users,n_failures,n_successes,failure_rate
+itemknn,popularity_segment,mainstream,20,375,154,221,0.4106666666666667
+itemknn,popularity_segment,mixed,20,748,107,641,0.14304812834224598
+itemknn,popularity_segment,niche,20,376,75,301,0.19946808510638298
+lightgcn,popularity_segment,mainstream,20,375,157,218,0.4186666666666667
+lightgcn,popularity_segment,mixed,20,748,108,640,0.1443850267379679
+lightgcn,popularity_segment,niche,20,376,70,306,0.18617021276595744
+popularity,popularity_segment,mainstream,20,375,189,186,0.504
+popularity,popularity_segment,mixed,20,748,210,538,0.2807486631016043
+popularity,popularity_segment,niche,20,376,103,273,0.27393617021276595
+svd,popularity_segment,mainstream,20,375,202,173,0.5386666666666666
+svd,popularity_segment,mixed,20,748,180,568,0.24064171122994651
+svd,popularity_segment,niche,20,376,112,264,0.2978723404255319
