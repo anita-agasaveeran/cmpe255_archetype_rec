@@ -643,6 +643,8 @@ tests/                 pytest suite on synthetic data
 ```
 
 Generated folders (`data/`, `artifacts/`, `runs/`) are git-ignored and rebuilt by the CLI.
+`results/` is committed, except the per-player tables (`per_user/`, Parquet) and the Optuna
+databases (`study.db`), which are large or rebuildable.
 
 ## Run folder
 

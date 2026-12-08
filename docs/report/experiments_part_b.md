@@ -7,9 +7,9 @@ games), test metrics, 3 seeds, unless marked otherwise. Δ is the paired differe
 reference model, computed seed by seed on identical splits (mean ± std over seeds). The
 full-data runs (`configs/final.yaml`) will add a headline table; see the last section.*
 
-**Where the data is.** Everything below is under `results/` (git-ignored, so it lives on the
-machine or Drive that ran it). Ask Part B for a copy, or regenerate it with the commands
-listed. Per-study files: `seeds.csv` (one row per run), `summary.csv` (mean, std and paired Δ
+**Where the data is.** Everything below is under `results/`, which is committed except for the
+per-player tables (`per_user/`, about 90 MB) and the Optuna databases (`study.db`). Ask Part B
+for those, or regenerate them with the commands listed. Per-study files: `seeds.csv` (one row per run), `summary.csv` (mean, std and paired Δ
 per variant), `per_user/<run>.parquet` (per-player metrics, paired across variants by seed),
 and `history/<run>.csv` (per-epoch loss and validation metrics).
 
