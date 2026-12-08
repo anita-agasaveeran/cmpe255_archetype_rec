@@ -221,4 +221,6 @@ only meaningful on the full data and is part of `configs/final.yaml`.
 `configs/final.yaml` trains, with 3 seeds and paired splits on the full data: tuned LightGCN,
 the tuned baselines, the pre-tuning defaults (to check that the dev tuning carries over), and
 cleaning without outlier removal. Its `summary.csv` becomes the headline table of the report,
-and its `per_user/` tables are the input for the significance tests.
+and its `per_user/` tables are the input for the significance tests. These runs are trained
+on an Apple M4 Pro GPU (PyTorch MPS) rather than Colab, at about 27 s per epoch; all models
+of a seed run on the same machine, so the paired differences are unaffected.

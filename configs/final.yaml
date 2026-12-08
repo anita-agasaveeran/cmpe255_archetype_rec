@@ -4,8 +4,10 @@
 #   python -m archetyperec ablate --spec configs/final.yaml --seeds 0    # one seed of everything first
 #   python -m archetyperec ablate --spec configs/final.yaml              # then the other seeds
 #
-# notebooks/colab_train.ipynb runs it on a Colab GPU. An interrupted study resumes: finished
-# runs are skipped. In the summary, Δ is each model minus tuned LightGCN, seed by seed.
+# The final runs were trained on an Apple-silicon GPU: add `--set model.device=mps` (auto picks
+# CUDA or the CPU, never MPS) and wrap the command in `caffeinate -i` to keep the Mac awake.
+# notebooks/colab_train.ipynb runs the same study on a Colab T4. An interrupted study resumes:
+# finished runs are skipped. In the summary, Δ is each model minus tuned LightGCN, seed by seed.
 #
 # Tuned values: README "Hyperparameter tuning" (dev sample, selected on validation, then
 # confirmed on test with 3 seeds). `default` is tuned LightGCN; it is the run to serve:

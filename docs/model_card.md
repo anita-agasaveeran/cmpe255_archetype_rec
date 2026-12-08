@@ -79,7 +79,8 @@ LightGCN +0.010 (+0.007 to +0.013).
 
 **Full data** (pre-tuning configuration, one split, Colab T4): LightGCN nDCG@20 0.319, recall@20
 0.385, coverage@20 48%; item-kNN 0.285; PureSVD 0.249; popularity 0.251. The tuned full-data
-results with 3 seeds (`configs/final.yaml`) will replace this paragraph.
+results with 3 seeds (`configs/final.yaml`, trained on an Apple M4 Pro GPU) will replace this
+paragraph.
 
 **New visitors** (dev, existing users re-folded from a subset of their games, test
 nDCG@20): from 3 games 0.278 (popularity 0.254), from 10 games 0.300, from all their games

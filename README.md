@@ -57,10 +57,27 @@ Training curves go to `runs/`: `tensorboard --logdir runs`.
 
 Run the tests with `pytest`.
 
-### Training on a GPU (Colab)
+### Training on a GPU
 
-[`notebooks/colab_train.ipynb`](notebooks/colab_train.ipynb) runs the final study on the
-full dataset on a Colab T4. It saves data, runs and TensorBoard logs to Google Drive,
+**Apple-silicon Mac (used for the final runs).** PyTorch's MPS backend runs LightGCN on the
+Mac's GPU. The final study ran on an M4 Pro: 27 s per full-data epoch with the tuned
+settings. The graph propagation, the bulk of each step, is about 13 times slower on the
+same Mac's CPU. `device: auto` picks CUDA or the CPU, never MPS, so ask for it explicitly:
+
+```bash
+caffeinate -i python -m archetyperec ablate --spec configs/final.yaml --seeds 0 --set model.device=mps
+```
+
+`caffeinate` keeps the Mac awake for the roughly 2-2.5 hours a seed takes; keep it plugged in.
+Evaluation, archetype fitting and saving run on the CPU, as on Colab. MPS and CPU draw
+different random numbers, so their runs are not bit-identical: on the dev sample, the same
+split gave test nDCG@20 0.329 on MPS and 0.333 on the CPU, within the ±0.006 seed-to-seed
+spread. Within a study every model of a seed runs on the same machine, so the paired
+comparisons are unaffected.
+
+**Colab.** [`notebooks/colab_train.ipynb`](notebooks/colab_train.ipynb) runs the same study
+on a Colab T4, for when no local GPU is available; the free tier sometimes has no GPU to
+assign. It saves data, runs and TensorBoard logs to Google Drive,
 times five epochs of tuned LightGCN, runs `ablate --spec configs/final.yaml` (seed 0 of
 everything first, then seeds 1 and 2), then shows the results table, the archetypes,
 fold-in results and a remix example. Training runs as a background process that logs to Drive, so a dropped
@@ -319,9 +336,11 @@ the final runs, 3 seeds each, every model on the same split per seed:
 | `outliers_off` | cleaning without outlier removal (a data variant: different test set) |
 
 The summary's Δ columns are each variant minus tuned LightGCN, seed by seed, and
-`per_user/` holds every run's per-user test metrics for paired significance tests. A free
-Colab session may not fit all 3 seeds (each LightGCN run is roughly 30-60 minutes on a T4,
-three per seed); the study resumes where it stopped.
+`per_user/` holds every run's per-user test metrics for paired significance tests. The
+runs were trained on an Apple M4 Pro GPU (see Training on a GPU); at 27 s per epoch, each
+LightGCN run should take roughly 35-45 minutes (three per seed), about 2-2.5 hours per seed
+in all. On a free Colab T4 each LightGCN run takes roughly 30-60 minutes, and a session may
+not fit all 3 seeds. Either way the study resumes where it stopped.
 
 ### Full dataset
 
@@ -617,7 +636,7 @@ archetyperec/
   serving/             run artifacts and the REST API
 configs/               default (full data), dev (5k users), synthetic (smoke test), ablations (study spec),
                        final (full-data final runs), assoc (association-rule study); the last two are ablation specs
-notebooks/             colab_train.ipynb: full-data GPU run on Colab
+notebooks/             colab_train.ipynb: full-data GPU run on Colab (the final runs used a Mac GPU instead)
 docs/                  design_choices.md (why each loss, layer, augmentation... with evidence), model_card.md,
                        report/ (Methods section; ablation and tuning results write-up)
 tests/                 pytest suite on synthetic data
