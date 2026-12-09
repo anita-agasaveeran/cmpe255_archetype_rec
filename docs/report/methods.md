@@ -162,9 +162,11 @@ of the listed games' vectors. It is then refined with 200 Adam steps of the mode
 loss on that vector alone, using the listed games as positives, plus a pull toward the mean
 with weight prior/n² for n listed games. The pull keeps a three-game input from overfitting
 and fades as more games are listed. The visitor then gets recommendations, archetype weights
-(by solving the same convex weight problem) and remixes like any training player. Until a
-split with whole players held out is available, we evaluate fold-in by rebuilding the vectors
-of existing players from 3, 5, 10 or all of their training games.
+(by solving the same convex weight problem) and remixes like any training player. We
+evaluate fold-in on Part A's cold-start split: 10% of players are left out of training
+entirely, and each is folded in from 3, 5, 10 or all of a random half of their games while
+the other half is ranked. As a second check that needs no extra training run, we also
+rebuild the vectors of training players from their training games.
 
 ## References
 

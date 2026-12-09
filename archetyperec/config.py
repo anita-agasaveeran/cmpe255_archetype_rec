@@ -41,6 +41,11 @@ class SplitConfig:
     val_frac: float = 0.1
     test_frac: float = 0.2
     seed: int = 42
+    # Part A's cold-start split (data/cold_start.py): this share of players is left out of
+    # training entirely, and `fold-in` rebuilds each of them from `cold_query_frac` of their
+    # games and ranks the rest. 0 = off: every player trains (per-user split only).
+    cold_user_frac: float = 0.0
+    cold_query_frac: float = 0.5
 
 
 @dataclass

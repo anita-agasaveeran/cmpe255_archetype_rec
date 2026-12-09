@@ -301,17 +301,48 @@ visitor's weights, as `user_archetypes`), `n_input` (distinct games used) and `w
 empty list raises `ValueError`, and unknown IDs raise `UnknownItemsError` (a `KeyError`
 whose `item_ids` lists all of them).
 
-`python -m archetyperec fold-in --run-dir <run>` measures it. Until a split with whole
-users held out exists, it ignores every user's learned vector, rebuilds it from (a random 3,
-5, 10 or all of) their training games, and ranks their test games as in `train`. This is
-optimistic, since the item vectors were trained on these users' games. It compares
-`learned` (the run's own vectors), `popularity`, `itemknn` (scored from the same games),
-`mean` and `bpr`, and for folded-in vectors reports how far their archetype weights are from
-the learned ones (`arch_tv`, total-variation distance) and how often the main archetype
-matches (`arch_same_top`). It uses the run's own split (`split` in its `config.yaml`), so
-ablation and final runs, which re-split the data per seed, are scored on their own test
-games. Output: `<run>/fold_in.csv` and `results/fold_in/<run>.csv`.
-Dev sample, test nDCG@20 (the item-vector run is `lightgcn` from the table below):
+`python -m archetyperec fold-in --run-dir <run>` measures it on two groups of players
+(the `players` column). It compares `popularity`, `itemknn` (scored from the same games),
+`mean` and `bpr`, from a random 3, 5, 10 or all of each player's games. It uses the run's own
+split (`split` in its `config.yaml`), so ablation and final runs, which re-split the data per
+seed, are scored on their own test games. Output: `<run>/fold_in.csv` and
+`results/fold_in/<run>.csv`.
+
+- **`cold`: players the model never saw.** Train with `--set split.cold_user_frac=0.1` to
+  use Part A's cold-start split (`archetyperec/data/cold_start.py`): 10% of players are
+  left out of training entirely, and each one's games are split into `cold_query` (what
+  they tell the model, `split.cold_query_frac` = half) and `cold_target` (what it should
+  recommend, with every query game excluded). This is how a real new visitor is served.
+- **`warm`: a stand-in that works on any run.** Every training player's learned vector is
+  ignored and rebuilt from their training games, and their test games are ranked as in
+  `train`. This is optimistic, since the game vectors were trained on these players' games.
+  It adds `learned` (the run's own vectors) and, for folded-in vectors, how far their
+  archetype weights are from the learned ones (`arch_tv`, total-variation distance) and how
+  often the main archetype matches (`arch_same_top`).
+
+Full data, tuned LightGCN (`lightgcn_cold`), 5,639 held-out players (median 13 games given,
+13 hidden), test nDCG@20:
+
+| Games given | popularity | item-kNN | mean | bpr | bpr − item-kNN (95% CI) |
+|---|---|---|---|---|---|
+| 3 | 0.352 | 0.371 | 0.383 | **0.384** | +0.014 (+0.011 to +0.016) |
+| 5 | 0.352 | 0.387 | 0.386 | **0.391** | |
+| 10 | 0.352 | 0.397 | 0.387 | **0.400** | +0.004 (+0.002 to +0.006) |
+| all (median 13) | 0.352 | 0.401 | 0.386 | **0.414** | +0.014 (+0.012 to +0.016) |
+
+`bpr` beats popularity at every size (+0.033 from 3 games, +0.063 from all) and item-kNN by
+a small, significant margin; from 3 games it ties `mean` (+0.001). These numbers are higher
+than the usual test nDCG because half of each library is hidden (13 games per player rather
+than about 20% of it), so compare methods within the table, not with other tables. CIs are
+a paired bootstrap over players. Holding out 10% of players costs the model nothing on the
+rest (nDCG@20 0.330, as in the served run).
+
+The warm stand-in on the same run is less flattering: from all training games `bpr` gives
+0.306 against 0.330 for the learned vectors, and 0.277 from 3 games (popularity 0.250). The
+`fold_in` settings were chosen on the dev sample with the pre-tuning model, where `bpr`
+matched the learned vectors:
+
+Dev sample, warm stand-in, test nDCG@20 (the item-vector run is `lightgcn` from the table below):
 
 | Games given | popularity | item-kNN | mean | bpr | learned |
 |---|---|---|---|---|---|
@@ -321,7 +352,7 @@ Dev sample, test nDCG@20 (the item-vector run is `lightgcn` from the table below
 | all (median 19) | 0.254 | 0.286 | 0.281 | **0.318** | 0.317 |
 
 With every training game, `bpr` gives the same main archetype as the learned vector for
-87% of users (`mean`: 76%); from 3 games, 55%.
+87% of users on dev (`mean`: 76%) and 63% on the full data; from 3 games, 55% and 42%.
 
 Archetype names are placeholders (`Archetype 1` ...) until someone writes real ones.
 

@@ -6,6 +6,7 @@ import pytest
 import scipy.sparse as sp
 
 from archetyperec.archetypes.profile import fit_archetypes
+from archetyperec.data.dataset import load_processed
 from archetyperec.eval.metrics import evaluate
 from archetyperec.models.baselines import PureSVD
 from archetyperec.models.base import Recommender
@@ -129,3 +130,42 @@ def test_evaluate_fold_in(small_cfg):
     assert len(saved) == len(table)
     with pytest.raises(ValueError):
         evaluate_fold_in(res["run_dir"], {"model.dim": 8})
+
+
+def test_cold_start_split_leaves_players_out_of_training(small_cfg):
+    prepare(small_cfg, synthetic=True)
+    assert load_processed(small_cfg.data.processed_dir, small_cfg.split).cold is None
+    split = replace(small_cfg.split, cold_user_frac=0.2)
+    data = load_processed(small_cfg.data.processed_dir, split)
+    cold = data.cold
+    assert not set(cold.user_ids) & set(data.user_ids)
+    n_players = len(cold.user_ids) + len(data.user_ids)
+    assert len(cold.user_ids) == round(0.2 * n_players)
+    assert cold.query.shape == cold.target.shape == (len(cold.user_ids), data.n_items)
+    assert cold.query.multiply(cold.target).nnz == 0  # a game is either told or hidden
+    assert (cold.query.getnnz(axis=1) >= 1).all()
+    # Deterministic: the same settings give the same players and games.
+    again = load_processed(small_cfg.data.processed_dir, split).cold
+    assert np.array_equal(again.user_ids, cold.user_ids) and (again.query != cold.query).nnz == 0
+
+
+def test_evaluate_fold_in_on_cold_start_players(small_cfg):
+    prepare(small_cfg, synthetic=True)
+    cfg = replace(small_cfg, run_name="fold_in_cold", model=replace(small_cfg.model, name="svd"),
+                  split=replace(small_cfg.split, cold_user_frac=0.2))
+    res = train(cfg)
+    run_ids = np.load(f"{res['run_dir']}/ids.npz", allow_pickle=True)["user_ids"].astype(str)
+    cold_ids = load_processed(cfg.data.processed_dir, cfg.split).cold.user_ids.astype(str)
+    assert not set(cold_ids) & set(run_ids)  # the held-out players got no vector
+
+    table = evaluate_fold_in(res["run_dir"], {"fold_in.eval_n_input": ["all", 3], "fold_in.steps": 20},
+                             verbose=False)
+    cold = table[table.players == "cold"]
+    assert set(zip(cold.n_input, cold.method)) == {
+        (n, m) for n in ("all", "3") for m in ("popularity", "itemknn", "mean", "bpr")}
+    assert (cold.n_users > 0).all() and (cold.n_users <= len(cold_ids)).all()
+    assert "arch_tv" not in cold or cold.arch_tv.isna().all()  # no learned weights to compare with
+    assert (cold[cold.n_input == "3"].mean_input <= 3).all()
+    # The warm stand-in still runs, and `learned` still reproduces the run's test numbers.
+    learned = table[(table.players == "warm") & (table.method == "learned")].iloc[0]
+    assert learned["ndcg@20"] == pytest.approx(res["test"]["ndcg@20"])
