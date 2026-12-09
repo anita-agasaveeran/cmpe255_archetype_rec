@@ -46,6 +46,7 @@ archetypes:
   n_iter: 1000      # upper bound; stops early when converged
   restarts: 3
   fit_max_users: 20000
+  trim: 0.01        # leave the 1% of users furthest from the average out of the fit; 0 = ablation
   top_items: 15
 
 eval:

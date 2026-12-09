@@ -247,6 +247,11 @@ gradient steps, FurthestSum / AA++ initialisation. `profile.py`:
 - fits K archetypes on up to 20,000 user vectors (3 restarts, best fit kept, up to
   1,000 iterations with early stopping; 100 iterations was not enough), then computes
   weights for every user;
+- leaves the 1% of users furthest from the average user out of the fit
+  (`archetypes.trim: 0.01`; 0 turns it off). FurthestSum starts each archetype at an
+  outermost point, so without it a few dozen very distinctive players (WWII tactics, VR,
+  classic DOOM) each claimed an archetype that led for under 0.1% of players. The users
+  left out still get weights and remixes, and variance explained is measured on everyone;
 - describes each archetype by its top games (highest `a_k · v_i`) and its
   over-represented tags (tag share among its top 100 games divided by catalogue share);
 - **remixes** a user: moving the weights from `s` to `w` moves the user vector by
@@ -397,28 +402,41 @@ the paired difference from tuned LightGCN, seed by seed (mean ± std):
 - The earlier single run of the pre-tuning settings on a Colab T4 (split seed 42, 33
   minutes) scored 0.319, the same as `lightgcn_untuned` here.
 
-Six archetypes (`archetypes.k: 6`, served run `final_default_s0`) explain 15.7% of the
-variance of the centred user vectors:
+Six archetypes (`archetypes.k: 6`, `archetypes.trim: 0.01`, served run `final_default_s0`)
+explain 22.4% of the variance of the centred user vectors:
 
 | # | Leads for | Mean weight | Over-represented tags | Example top games |
 |---|---|---|---|---|
-| 1 | 42.2% | 0.37 | Free to Play, Massively Multiplayer, Casual | Heroes of SoulCraft, Soccer Manager 2015, S.K.I.L.L. - Special Force 2 |
-| 2 | 0.01% | 0.03 | World War II, Military, Historical | Commandos: Behind Enemy Lines, Men of War |
-| 3 | 51.1% | 0.38 | Shooter, Open World, FPS | Just Cause 2, Mount & Blade: Warband, Fallout: New Vegas |
-| 4 | 6.6% | 0.16 | Action RPG, Story Rich, Atmospheric | Undertale, Dark Souls, BioShock Infinite |
-| 5 | 0.05% | 0.03 | VR, Driving, Sports | The Lab, Job Simulator, Space Pirate Trainer |
-| 6 | 0.05% | 0.04 | 1990's, Classic, FPS | DOOM II, Ultimate Doom, Quake II |
+| 1 | 17.0% | 0.17 | 2D, Great Soundtrack, Difficult | Super Meat Boy, The Binding of Isaac, FEZ, Bastion |
+| 2 | 16.6% | 0.16 | Massively Multiplayer, Free to Play, PvP | Trove, Unturned, Brawlhalla, Robocraft |
+| 3 | 19.8% | 0.18 | Hidden Object, Point & Click, Casual | Heroes of SoulCraft, Pyramid Raid, Soccer Manager |
+| 4 | 21.6% | 0.19 | Atmospheric, Shooter, Third-Person Shooter | Tomb Raider, Max Payne 3, BioShock Infinite, Hitman: Absolution |
+| 5 | 15.1% | 0.16 | Realistic, Sandbox, Simulation | Kerbal Space Program, Cities: Skylines, Prison Architect, Arma 3 |
+| 6 | 9.9% | 0.14 | Warhammer 40K, Magic, Fantasy | Torchlight II, XCOM: Enemy Unknown, Dawn of War II, Divinity: Original Sin |
 
-The tuned vectors give a different picture from the pre-tuning model's, whose six
-archetypes each led for 8-23% of players (variance explained 28.6%). Now two broad
-archetypes (free-to-play and mainstream action) lead for 93% of players, and three are
-sharply defined niches (WWII tactics, VR, classic shooters) that almost nobody leads with
-but that still make clear remix targets. A player led about 70% by archetype 3 gets
-Garry's Mod, Half-Life 2 and Counter-Strike: Global Offensive; moved fully to archetype 2
-they get the Commandos games, to archetype 4 Fallout 4, Dark Souls and The Witcher 2, and
-to archetype 5 The Lab and Job Simulator. Whether another K gives more balanced archetypes
-is open: `python -m archetyperec archetypes --run-dir artifacts/ablations/final/final_default_s0 --k 4 5 6 7 8`
-compares them without retraining.
+Fitted on every player, the tuned vectors gave unbalanced archetypes: 15.7% of variance,
+two broad archetypes leading for 93% of players and three niches (WWII tactics, VR, classic
+1990s shooters) for under 0.1% each, at every K from 3 to 10. A few dozen very distinctive
+players were enough to hold an archetype each. Leaving the 1% furthest from the average out
+of the fit (see Archetypes above) fixes this at every K tried:
+
+| K | Variance explained, untrimmed | Variance explained, 1% left out | Smallest share led, 1% left out | Largest score corr., 1% left out |
+|---|---|---|---|---|
+| 4 | 13.2% | 16.7% | 20.0% | 0.16 |
+| 5 | 14.3% | 19.8% | 12.9% | 0.25 |
+| 6 | 15.7% | 22.4% | 9.9% | 0.31 |
+| 7 | 17.1% | 24.7% | 8.9% | 0.35 |
+| 8 | 20.1% | 27.0% | 4.1% | 0.32 |
+
+At K = 6 the players kept are fitted better (22.9% vs 15.8%), and the 1% left out lose
+little (14.0% vs 14.7%). Leaving out 5% gave about the same (22.1%). K = 7 adds an
+action-RPG/Dark Souls archetype. Archetype 3 is the weakest: its top games are little-played
+free-to-play and bundle titles, probably players with few real games. A player with 21 games,
+led 68% by archetype 4 and 27% by archetype 3, gets Garry's Mod, PAYDAY 2 and Half-Life 2;
+moved fully to archetype 1 they get The Binding of Isaac, Super Meat Boy and Terraria, to
+archetype 5 Kerbal Space Program and Rust, and to archetype 6 Civilization V, XCOM and
+Torchlight II. To compare settings without retraining:
+`python -m archetyperec archetypes --run-dir artifacts/ablations/final/final_default_s0 --k 4 5 6 7 8 --set archetypes.trim=0.05`.
 
 ### Dev sample
 

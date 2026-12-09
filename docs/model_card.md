@@ -11,7 +11,7 @@
   dim 128, 2 layers, Adam with lr 7.9e-3, L2 reg 3.6e-3, batch 4096, edge dropout 0.15, up to
   120 epochs with early stopping on validation nDCG@20 (`configs/default.yaml`). The served
   run is `artifacts/ablations/final/final_default_s0` (full data, split seed 0, K = 6
-  archetypes), trained on an Apple M4 Pro GPU in 40 minutes.
+  archetypes with `archetypes.trim: 0.01`, refitted without retraining), trained on an Apple M4 Pro GPU in 40 minutes.
 - **Code.** `archetyperec/models/lightgcn.py`, `archetyperec/archetypes/`,
   `archetyperec/models/fold_in.py`. Design rationale: [design_choices.md](design_choices.md).
 - **Baselines shipped alongside.** Popularity, item-kNN, PureSVD and association rules
@@ -98,11 +98,15 @@ nDCG@20): from 3 games 0.278 (popularity 0.254), from 10 games 0.300, from all t
 0.318 (the learned vectors: 0.317). This is optimistic, since the game vectors were trained
 with these users' data; a held-out-user split (Part A) will give the true cold-start figure.
 
-**Archetypes** (served run, K = 6): 15.7% of the variance of the centred player vectors.
-Two broad archetypes (free-to-play/MMO and mainstream shooters/open world) lead for 42% and
-51% of players, an action-RPG archetype for 7%, and three sharp niches (WWII tactics, VR,
-classic 1990s shooters) for under 0.1% each. The pre-tuning model's six archetypes each led
-for 8-23% of players (28.6% of variance).
+**Archetypes** (served run, K = 6, the 1% most distinctive players left out of the fit):
+22.4% of the variance of the centred player vectors. Each archetype leads for 10-22% of
+players: 2D indie (Super Meat Boy, FEZ), free-to-play MMO/PvP (Trove, Unturned), casual and
+hidden-object games, third-person shooters (Tomb Raider, Max Payne 3), simulation and
+sandbox (Kerbal Space Program, Cities: Skylines) and Warhammer/fantasy strategy (XCOM, Dawn
+of War II). Without leaving anyone out, the same model gave 15.7%, two archetypes leading
+for 93% of players and three niches (WWII tactics, VR, classic shooters) leading for under
+0.1% each. The pre-tuning model's six archetypes each led for 8-23% of players (28.6% of
+variance).
 
 ## Known failure modes
 
@@ -126,12 +130,11 @@ for 8-23% of players (28.6% of variance).
   coverage (53% to 36%; on the dev sample 53% to 47%), so the accuracy gain partly comes
   from recommending a narrower set of games. Symmetric normalization also favours popular
   games (on dev, left normalization covers 0.64 at −0.005 nDCG).
-- **Unbalanced archetypes.** With the tuned model and K = 6, two broad archetypes lead for
-  93% of players and three niche ones (WWII tactics, VR, classic shooters) lead for almost
-  nobody. The niche ones are clearly defined and work as remix targets, but most players'
-  mixes say little beyond "free-to-play" or "mainstream". A sweep over K (without
-  retraining) is the next step. The broad archetypes' top games include little-played
-  free-to-play titles. Archetype names are placeholders.
+- **Weak or extreme archetypes.** The casual/hidden-object archetype's top games are
+  little-played free-to-play and bundle titles, likely players with few real games. The 1%
+  of players left out of the fit (the most distinctive ones) still get weights, but their
+  vectors are explained less well (14.0% of variance vs 22.9% for everyone else).
+  Archetype names are placeholders.
 - **New games.** A game with no training interactions has no vector and is never
   recommended until the model is retrained.
 

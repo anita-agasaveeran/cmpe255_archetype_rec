@@ -1,4 +1,5 @@
 import numpy as np
+import pandas as pd
 
 from archetyperec.archetypes import aa
 from archetyperec.archetypes.profile import fit_archetypes
@@ -27,3 +28,24 @@ def test_profile_and_remix(small_data):
     assert np.allclose(same, model.user_factors[u], atol=1e-5), "unchanged weights must keep the user vector"
     pure = arch.remix(model.user_factors[u], arch.weights[u], np.eye(3)[1])
     assert not np.allclose(pure, model.user_factors[u])
+
+
+def test_trim_leaves_a_few_extreme_users_out_of_the_fit():
+    # 3 broad groups of 300 users each, plus 5 users far out in a fourth direction: untrimmed,
+    # archetypes are spent on those 5; trimmed, none is, but they still get weights.
+    rng = np.random.default_rng(0)
+    corners = np.array([[1.0, 0, 0, 0], [0, 1.0, 0, 0], [0, 0, 1.0, 0]])
+    broad = rng.dirichlet([0.3] * 3, size=900) @ corners + rng.normal(0, 0.02, (900, 4))
+    far = np.array([0, 0, 0, 6.0]) + rng.normal(0, 0.05, (5, 4))
+    users = np.vstack([broad, far])
+    items, item_factors = pd.DataFrame({"item_id": ["a"], "title": ["a"], "tags": [[]]}), np.ones((1, 4))
+
+    def niche_share(trim):
+        arch = fit_archetypes(users, item_factors, items, ArchetypeConfig(k=4, n_iter=300, trim=trim, top_items=1))
+        assert arch.weights.shape == (905, 4)
+        return float((arch.archetypes[:, 3] > 3).mean())  # share of archetypes out at the far users
+
+    assert niche_share(0.0) > 0
+    assert niche_share(0.01) == 0.0
+    with np.testing.assert_raises(ValueError):
+        fit_archetypes(users, item_factors, items, ArchetypeConfig(k=4, trim=1.0))
