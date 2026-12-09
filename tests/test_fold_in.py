@@ -194,3 +194,39 @@ def test_tune_fold_in_on_validation(small_cfg):
         "fold_in.steps", "fold_in.lr", "fold_in.reg", "fold_in.prior"}
     # Resuming with the same total runs nothing new.
     assert len(tune_fold_in(res["run_dir"], trials=3, n_input=("all", 3), max_users=60, verbose=False)) == 3
+
+
+def _check_explained(items, k_arch):
+    for d in items:
+        e = d["explanation"]
+        parts = [p["contribution"] for p in e["archetypes"]]
+        assert len(parts) == k_arch and parts == sorted(parts, reverse=True)
+        assert abs(e["average_player"] + sum(parts) + e["other"] - d["score"]) < 1e-3 * max(1, abs(d["score"]))
+        assert e["main_archetype"] == (e["archetypes"][0]["archetype"] if parts[0] > 0 else None)
+
+
+def test_explanations_add_up_to_the_score(serving, small_data):
+    k_arch = serving.archetypes.k
+    user = str(small_data.user_ids[0])
+    plain = serving.recommend(user, k=5)
+    explained = serving.recommend(user, k=5, explain=True)
+    assert "explanation" not in plain[0]
+    assert [d["item_id"] for d in explained] == [d["item_id"] for d in plain]
+    _check_explained(explained, k_arch)
+    weights = {w["archetype"]: w["weight"] for w in serving.user_archetypes(user)}
+    assert all(abs(p["weight"] - weights[p["archetype"]]) < 1e-6 for p in explained[0]["explanation"]["archetypes"])
+
+    remixed = serving.remix(user, [0, 0, 1], k=5, explain=True)
+    _check_explained(remixed, k_arch)
+    assert {p["archetype"]: p["weight"] for p in remixed[0]["explanation"]["archetypes"]} == {0: 0.0, 1: 0.0, 2: 1.0}
+
+    chosen = [str(i) for i in small_data.item_ids[[0, 5, 9]]]
+    _check_explained(serving.recommend_for_items(chosen, k=5, explain=True)["items"], k_arch)
+    _check_explained(serving.remix_for_items(chosen, [1, 1, 0], k=5, explain=True)["items"], k_arch)
+
+    no_arche = replace(serving, archetypes=None)
+    assert len(no_arche.recommend(user, k=5)) == 5
+    with pytest.raises(RuntimeError):
+        no_arche.recommend(user, k=5, explain=True)
+    with pytest.raises(RuntimeError):
+        no_arche.recommend_for_items(chosen, explain=True)

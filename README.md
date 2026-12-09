@@ -257,7 +257,16 @@ gradient steps, FurthestSum / AA++ initialisation. `profile.py`:
 - describes each archetype by its top games (highest `a_k · v_i`) and its
   over-represented tags (tag share among its top 100 games divided by catalogue share);
 - **remixes** a user: moving the weights from `s` to `w` moves the user vector by
-  `(w - s) @ A`, so unchanged weights return exactly the original recommendations.
+  `(w - s) @ A`, so unchanged weights return exactly the original recommendations;
+- **explains each recommendation** (`explain=True`, or `?explain=true` in the API). A user
+  vector is `c + s @ A + r`: the average user, the archetype mix, and what the mix leaves
+  out. A game's score `v · x` is linear in that, so it splits exactly into
+  `average_player` (`v · c`), one `contribution` per archetype (`s_k (a_k · v)`, largest
+  first, with its weight) and `other` (`v · r`); the parts add up to the score, and
+  `main_archetype` is the one adding most. On the served model (top 10 of 2,000 players)
+  the average player gives about three quarters of a score, and the archetypes a median
+  39% of the rest, so most of what makes a list personal is shared with an archetype.
+  Remixes are explained with the new weights, and new visitors with their folded-in ones.
 
 ### Choosing K without retraining
 
@@ -297,7 +306,7 @@ and remixes like any training user. NumPy only; one visitor takes a few millisec
 
 Settings live in the `fold_in` config section. `ServingModel` exposes it as
 `recommend_for_items(item_ids, k, method)` and `remix_for_items(item_ids, weights, k, method)`,
-which return `items` (as `recommend`, never one of the given games), `archetypes` (the
+and both take `explain=True`. They return `items` (as `recommend`, never one of the given games), `archetypes` (the
 visitor's weights, as `user_archetypes`), `n_input` (distinct games used) and `warning`
 (set when fewer than `fold_in.min_items` = 3 games were given). Duplicates are ignored, an
 empty list raises `ValueError`, and unknown IDs raise `UnknownItemsError` (a `KeyError`
@@ -738,9 +747,9 @@ run are read. On `lightgcn_cold` (tuned LightGCN, full data), 40 trials took 32 
 | GET | `/health` | status and counts |
 | GET | `/model` | run name, model and test metrics |
 | GET | `/archetypes` | every archetype with top games and tags |
-| GET | `/users/{user_id}/recommendations?k=10` | top unseen games |
+| GET | `/users/{user_id}/recommendations?k=10&explain=false` | top unseen games; `explain=true` adds each score's split by archetype |
 | GET | `/users/{user_id}/archetypes` | the user's archetype weights |
-| POST | `/users/{user_id}/remix` | re-ranked games for body `{"weights": [...], "k": 10}` |
+| POST | `/users/{user_id}/remix` | re-ranked games for body `{"weights": [...], "k": 10, "explain": false}` |
 | GET | `/items/{item_id}/similar?k=10` | most similar games by vector |
 
 The server loads only NumPy files from the run folder, so it needs no GPU or PyTorch at inference time.

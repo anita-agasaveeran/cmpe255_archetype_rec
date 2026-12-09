@@ -32,7 +32,7 @@
 
 | Interface | Input | Output |
 |---|---|---|
-| Known player (`GET /users/{id}/recommendations?k=10`) | Steam user ID from the training data | top-K unseen games with scores, titles and tags |
+| Known player (`GET /users/{id}/recommendations?k=10`) | Steam user ID from the training data | top-K unseen games with scores, titles and tags; with `explain=true`, each score split into the average player, each archetype and the rest |
 | New visitor (`ServingModel.recommend_for_items`, Part D's `POST /recommend`) | a list of game IDs they play (3 or more recommended) | top-K games, the visitor's archetype weights, a warning if fewer than 3 games |
 | Archetypes (`GET /users/{id}/archetypes`) | user ID | weight per archetype (sums to 1) |
 | Remix (`POST /users/{id}/remix`) | user ID and target archetype weights | re-ranked top-K games |

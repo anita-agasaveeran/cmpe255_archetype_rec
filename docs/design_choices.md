@@ -288,7 +288,11 @@ k-means (compared by Part C).
 **Why archetypal analysis.** Archetypes are extreme, interpretable player types at the
 corners of the data, and every user is a mix of them with weights that sum to 1, so a user
 can be explained ("60% strategy, 30% shooter") and remixed (move the weights, recompute the
-vector).
+vector). Because scores are dot products, each recommendation's score also splits exactly
+into the average player, one part per archetype and a remainder, so the app can say which
+archetype a game comes from. On the served model the average player is about three quarters
+of a score and the archetypes a median 39% of the rest: popular games carry most of every
+score, and the archetypes carry much of what is personal.
 
 **Why centring.** Archetypal analysis is translation-equivariant: archetypes are convex
 combinations of users and weights sum to 1, so shifting every vector shifts the archetypes

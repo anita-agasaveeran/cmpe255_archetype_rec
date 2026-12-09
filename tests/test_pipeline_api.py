@@ -26,6 +26,11 @@ def test_end_to_end(small_cfg):
     assert remixed.status_code == 200 and len(remixed.json()["items"]) == 5
     assert client.post(f"/users/{user}/remix", json={"weights": [1, 0]}).status_code == 422
     assert client.get("/users/nobody/recommendations").status_code == 404
+    explained = client.get(f"/users/{user}/recommendations", params={"k": 5, "explain": True}).json()["items"]
+    assert [d["item_id"] for d in explained] == [d["item_id"] for d in recs] and "explanation" not in recs[0]
+    assert len(explained[0]["explanation"]["archetypes"]) == 3
+    remix_explained = client.post(f"/users/{user}/remix", json={"weights": [1, 0, 0], "k": 5, "explain": True})
+    assert "explanation" in remix_explained.json()["items"][0]
 
     item = recs[0]["item_id"]
     assert len(client.get(f"/items/{item}/similar", params={"k": 3}).json()["items"]) == 3
