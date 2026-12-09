@@ -154,17 +154,36 @@ def prepare_tuning_trials(
             "No completed tuning trials"
         )
 
-    completed["value"] = validate_metric_values(
-        completed["value"],
-        "validation score",
-    )
-
     validation_metric = f"val_{metric}"
 
-    rename_columns = {
-        "number": "trial",
-        "value": validation_metric,
-    }
+    # Part B's trials.csv already holds every validation metric
+    # by name (val_ndcg@20, val_recall@10, ...); Optuna's
+    # "value" is the objective, equal to val_ndcg@20. Use the
+    # named column when it exists and keep "value" as
+    # "objective"; otherwise "value" is the score.
+
+    if validation_metric in completed.columns:
+
+        score_column = validation_metric
+
+        rename_columns = {
+            "number": "trial",
+            "value": "objective",
+        }
+
+    else:
+
+        score_column = "value"
+
+        rename_columns = {
+            "number": "trial",
+            "value": validation_metric,
+        }
+
+    completed[score_column] = validate_metric_values(
+        completed[score_column],
+        "validation score",
+    )
 
     for column in completed.columns:
 

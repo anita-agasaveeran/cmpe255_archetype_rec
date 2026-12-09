@@ -482,6 +482,7 @@ def plot_hyperparameter_comparison(
                 "learning_rate",
                 "weight_decay",
                 "regularization",
+                "reg",
             }
             and (numeric > 0).all()
         ):

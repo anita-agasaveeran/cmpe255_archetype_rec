@@ -390,6 +390,45 @@ def test_tuning_custom_metric(tuning_trials):
     assert "val_recall@10" in result.columns
 
 
+def test_tuning_part_b_named_metrics(tuning_trials):
+
+    # Part B's trials.csv also has the metrics by name;
+    # val_ndcg@20 equals Optuna's value.
+
+    trials = tuning_trials.copy()
+    trials["val_ndcg@20"] = trials["value"]
+    trials["val_recall@10"] = [
+        0.40, 0.10, 0.30, np.nan, 0.50,
+    ]
+
+    result = prepare_tuning_trials(trials)
+
+    assert result["val_ndcg@20"].tolist() == (
+        pytest.approx([0.20, 0.25, 0.23])
+    )
+    assert result["objective"].tolist() == (
+        pytest.approx([0.20, 0.25, 0.23])
+    )
+
+    recall = prepare_tuning_trials(
+        trials,
+        metric="recall@10",
+    )
+
+    # The named column is used, not the objective.
+
+    assert recall["best_so_far"].tolist() == (
+        pytest.approx([0.40, 0.40, 0.50])
+    )
+
+    summary = summarize_tuning_trials(
+        trials,
+        metric="recall@10",
+    )
+
+    assert summary["best_trial"] == 4
+
+
 def test_load_tuning_trials(tuning_trials, tmp_path):
 
     path = tmp_path / "trials.csv"

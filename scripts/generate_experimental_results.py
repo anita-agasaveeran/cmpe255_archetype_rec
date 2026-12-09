@@ -47,6 +47,11 @@ TUNING_PARAMETERS = (
     "edge_dropout",
     "svd_dim",
     "knn_neighbors",
+    "assoc_min_support",
+    "assoc_min_confidence",
+    "assoc_max_len",
+    "assoc_metric",
+    "assoc_agg",
     "weight_decay",
 )
 
