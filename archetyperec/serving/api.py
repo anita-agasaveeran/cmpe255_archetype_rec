@@ -19,6 +19,7 @@ from .artifacts import ServingModel
 class RemixRequest(BaseModel):
     weights: list[float] = Field(..., description="one non-negative weight per archetype; rescaled to sum to 1")
     k: int = Field(10, ge=1, le=100)
+    explain: bool = Field(False, description="add each score's split into average player, archetypes and other")
 
 
 def create_app(run_dir: str, model: ServingModel | None = None) -> FastAPI:
@@ -54,8 +55,9 @@ def create_app(run_dir: str, model: ServingModel | None = None) -> FastAPI:
                 "archetypes": model.archetypes.descriptions}
 
     @app.get("/users/{user_id}/recommendations")
-    def recommendations(user_id: str, k: int = Query(10, ge=1, le=100)):
-        return {"user_id": user_id, "items": lookup(model.recommend, user_id, k)}
+    def recommendations(user_id: str, k: int = Query(10, ge=1, le=100),
+                        explain: bool = Query(False, description="add each score's archetype breakdown")):
+        return {"user_id": user_id, "items": lookup(model.recommend, user_id, k, explain)}
 
     @app.get("/users/{user_id}/archetypes")
     def user_archetypes(user_id: str):
@@ -63,7 +65,7 @@ def create_app(run_dir: str, model: ServingModel | None = None) -> FastAPI:
 
     @app.post("/users/{user_id}/remix")
     def remix(user_id: str, body: RemixRequest):
-        return {"user_id": user_id, "items": lookup(model.remix, user_id, body.weights, body.k)}
+        return {"user_id": user_id, "items": lookup(model.remix, user_id, body.weights, body.k, body.explain)}
 
     @app.get("/items/{item_id}/similar")
     def similar(item_id: str, k: int = Query(10, ge=1, le=100)):
