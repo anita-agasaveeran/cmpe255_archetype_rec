@@ -76,7 +76,7 @@ def load_configuration():
     )
 
     # Prevent unverified real-data execution.
-    if args.dataset != "synthetic":
+    if args.dataset not in ("synthetic", "full"):
         raise ValueError(
             "Real-data embedding analysis requires "
             "verified model artifacts and evaluation splits."

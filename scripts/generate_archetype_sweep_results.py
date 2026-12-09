@@ -802,13 +802,10 @@ def export_sweep_results(
         dpi,
     )
 
-
 # ============================================================
 # VERIFY GENERATED OUTPUTS
 # ============================================================
-
 def validate_output_files(output_dir):
-
     expected_files = (
         "archetype_variance.csv",
         "archetype_sweep_summary.csv",
@@ -822,7 +819,6 @@ def validate_output_files(output_dir):
     )
 
     for filename in expected_files:
-
         path = output_dir / filename
 
         if not path.is_file():
@@ -839,22 +835,17 @@ def validate_output_files(output_dir):
 
     return len(expected_files)
 
-
 # ============================================================
 # MAIN EXECUTION
 # ============================================================
-
 def main():
-
     # Load dataset-specific configuration.
-
     args, config, paths = parse_dataset_arguments(
         "Generate dataset-specific archetype sweep results."
     )
 
     # Prevent unverified real-data execution.
-
-    if args.dataset != "synthetic":
+    if args.dataset not in ("synthetic", "full"):
         raise ValueError(
             "Real-data archetype sweep results require "
             "verified model artifacts and evaluation splits."
@@ -882,28 +873,24 @@ def main():
     print("Figure DPI:", dpi)
 
     # Verify all required sweep inputs.
-
     validate_input_files(
         paths,
         k_values,
     )
 
     # Load and validate full-precision results.
-
     results = load_sweep_results(
         paths,
         k_values,
     )
 
     # Compare against the original fitted archetypes.
-
     verify_reference_variance(
         results,
         paths["model_dir"],
     )
 
     # Export tables and visualizations.
-
     export_sweep_results(
         results,
         output_dir,
@@ -930,7 +917,6 @@ def main():
     print_heading(
         "ARCHETYPE SWEEP RESULTS COMPLETE"
     )
-
 
 # ============================================================
 # EXECUTE THE SCRIPT

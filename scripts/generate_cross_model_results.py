@@ -641,6 +641,21 @@ def load_inputs(paths, settings):
         paths["interactions_path"]
     )
 
+    # Recreate the original training split for full-data analysis.
+    if paths["dataset"] == "full":
+        import yaml
+        from archetyperec.data.split import split_per_user
+        with (paths["model_dir"] / "config.yaml").open() as file:
+            run_config = yaml.safe_load(file)
+
+        split = run_config["split"]
+        interactions = split_per_user(
+            interactions.drop(columns="split"),
+            split["val_frac"],
+            split["test_frac"],
+            split["seed"],
+        )
+
     items = pd.read_parquet(
         paths["items_path"]
     )
@@ -1382,12 +1397,11 @@ def main():
         )
     )
 
-    # Prevent unverified real-data analysis.
-    if args.dataset != "synthetic":
+    # Allow verified synthetic and final full-data evaluations.
+    if args.dataset not in ("synthetic", "full"):
         raise ValueError(
-            "Real-data cross-model analysis requires "
-            "verified model evaluation inputs and "
-            "matching evaluation splits."
+            "Only synthetic and verified full-data "
+            "evaluations are supported."
         )
 
     settings = load_evaluation_settings(
