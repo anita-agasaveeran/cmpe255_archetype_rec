@@ -97,7 +97,7 @@ def test_rerun_skips_finished_runs(study, monkeypatch):
     pd.testing.assert_frame_equal(again, summary)
 
 
-@pytest.mark.parametrize("path", ["configs/ablations.yaml", "configs/final.yaml"])
+@pytest.mark.parametrize("path", ["configs/ablations.yaml", "configs/final.yaml", "configs/assoc.yaml"])
 def test_shipped_specs_build_every_config(path):
     runner = AblationRunner(Spec.load(path), verbose=False)
     for variant, seed in runner.plan(seeds=[0]):

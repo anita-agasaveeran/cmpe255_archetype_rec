@@ -112,6 +112,7 @@ everywhere.
 | `itemknn` | cosine similarity of co-ownership, top 100 neighbours per game | association-style baseline |
 | `svd` | PureSVD: truncated SVD of the user x game matrix | matrix-factorization baseline |
 | `lightgcn` | LightGCN graph convolution, BPR loss, early stopping on validation nDCG@20 | main model |
+| `assoc` | association rules mined with FP-Growth, globally or per archetype | frequent-pattern baseline with built-in explanations |
 
 Only `svd` and `lightgcn` produce user and game vectors, so only they are served and
 explained with archetypes.
@@ -146,6 +147,65 @@ on its own, so the ablation study measures it instead of citing it:
 | `model.layer_combine` | `mean` over layers 0..L | `last`: layer L only |
 
 With the defaults, training gives the same vectors as before these options existed.
+
+### Association rules (`archetyperec/models/assoc.py`)
+
+The frequent-pattern mining approach: each user's training library is a transaction, and
+FP-Growth (mlxtend) mines the game sets owned by at least `assoc_min_support` of users (up to
+`assoc_max_len` games). Every rule A ⇒ b with confidence ≥ `assoc_min_confidence` is kept:
+support is the share of users owning A and b, confidence the share of A's owners who also own
+b, lift the confidence over b's base rate. A game is scored by the rules whose left side the
+user owns, by their maximum or sum (`assoc_agg`) of confidence or lift (`assoc_metric`);
+games no rule reaches are ranked by popularity.
+
+**Per-archetype rules** (`assoc_segment_run`): users are grouped by their dominant archetype
+in a trained run (cluster, then mine within each segment), rules are mined in each group,
+and each user is scored with their own group's rules. The run must use the same data and
+split, or its archetypes would carry test games into the segments; `train` refuses a
+mismatch. `{seed}` in the path is replaced by the seed, so ablation studies can point at the
+LightGCN run of the same seed.
+
+Every rule is saved as `rules.parquet` in the run folder, and `top_rule(user, game)` returns
+the rule behind a recommendation, which is an explanation in itself:
+
+| Recommended | Because the user owns | Confidence | Lift |
+|---|---|---|---|
+| Left 4 Dead 2 | Counter-Strike | 0.53 | 1.3 |
+| PAYDAY 2 | The Ship: Murder Party | 0.52 | 1.9 |
+| No More Room in Hell | Red Crucible: Firestorm | 0.45 | 3.4 |
+
+Settings were tuned on validation (`tune --model assoc`, a grid of 96: support 0.005-0.05,
+confidence 0.05-0.2, length 2 or 3, confidence or lift, sum or max). The best: support
+0.005, confidence 0.1, length 2, confidence, max; below support 0.01 the gain was only
+0.001. Then `configs/assoc.yaml` compared variants on test, 3 seeds on the same splits as the
+LightGCN ablation (Δ against the tuned global rules, paired):
+
+| Variant | nDCG@20 | Δ (paired) | Recall@20 | Coverage@20 |
+|---|---|---|---|---|
+| `default`: tuned global rules | 0.292 ± 0.004 | — | 0.355 | 0.093 |
+| `len3`: also two games ⇒ one | 0.287 ± 0.004 | -0.005 ± 0.000 | 0.351 | 0.093 |
+| `untuned`: support 0.02, length 3, sum | 0.273 ± 0.004 | -0.019 ± 0.001 | 0.333 | 0.042 |
+| `per_archetype`: tuned settings, per segment | 0.278 ± 0.005 | -0.014 ± 0.001 | 0.351 | 0.357 |
+| `per_archetype_len3` | 0.266 ± 0.003 | -0.026 ± 0.001 | 0.342 | 0.338 |
+| `per_archetype_sum`: untuned settings, per segment | 0.285 ± 0.005 | -0.006 ± 0.001 | 0.350 | 0.086 |
+| item-kNN (tuned, 400 neighbours) | 0.292 ± 0.005 | +0.000 ± 0.001 | 0.354 | 0.201 |
+| LightGCN (`default` of the ablation study) | 0.318 ± 0.007 | +0.027 | 0.389 | 0.529 |
+
+- **Tuned rules tie with item-kNN** (Δ +0.000 ± 0.001). With one game on each side and the
+  maximum confidence, a rule score is a directional co-ownership similarity, which is what
+  item-kNN computes. LightGCN stays ahead of both (+0.027, better on every seed).
+- **Two-game antecedents do not help here** (-0.005, worse on every seed), against the
+  textbook expectation. A likely reason: pairs that clear the support threshold are mostly
+  popular games owned together, so their rules repeat what single-game rules already say,
+  with noisier confidence.
+- **Per-archetype rules trade accuracy for breadth.** With the tuned settings they cost
+  0.014 nDCG but quadruple coverage (0.36 vs 0.09): each segment's rules surface games that
+  are typical of that kind of player but too rare overall to clear the global thresholds.
+  With the untuned settings (sum over length-3 rules), segmenting helps instead: +0.012
+  over the same settings globally (`per_archetype_sum` vs `untuned`). Settings were tuned for
+  global rules only, so per-segment tuning may close the gap.
+- Mining takes seconds; per-archetype runs take 45-90 s, mostly fitting archetypes on the
+  segment run's vectors (those runs saved none).
 
 ## Evaluation (`archetyperec/eval/metrics.py`)
 
@@ -466,6 +526,7 @@ Each trial trains one model on the prepared split and is scored on **validation*
 | LightGCN | `dim` ∈ {32, 64, 128, 256}, `layers` 1-4, `lr` 1e-4-1e-2 (log), `reg` 1e-6-1e-2 (log), `batch_size` ∈ {1024, 2048, 4096}, `edge_dropout` 0-0.3 | TPE (multivariate, 10 random start-up trials) with a median pruner |
 | PureSVD | `svd_dim` ∈ {2, 4, ..., 64} | grid: every value once |
 | item-kNN | `knn_neighbors` ∈ {20, 50, 100, 200, 400} | grid: every value once |
+| association rules | `assoc_min_support` ∈ {0.005, 0.01, 0.02, 0.05}, `assoc_min_confidence` ∈ {0.05, 0.1, 0.2}, `assoc_max_len` ∈ {2, 3}, `assoc_metric` ∈ {confidence, lift}, `assoc_agg` ∈ {sum, max} | grid: all 96 once |
 
 LightGCN reports its validation score at every evaluation epoch, and the median pruner
 stops a trial that is below the median of earlier trials at the same epoch (after 5
@@ -550,12 +611,12 @@ archetyperec/
   ablate.py            ablation study: config variants x seeds, mean ± std and paired deltas
   tune.py              Optuna studies on the validation split (LightGCN, SVD, item-kNN)
   data/                download, Steam parsing, cleaning, outliers, split, sparse matrices, synthetic data
-  models/              popularity, item-kNN, PureSVD, LightGCN, new-user fold-in
+  models/              popularity, item-kNN, PureSVD, LightGCN, association rules, new-user fold-in
   eval/metrics.py      ranking metrics
   archetypes/          AA solver and player profiles
   serving/             run artifacts and the REST API
 configs/               default (full data), dev (5k users), synthetic (smoke test), ablations (study spec),
-                       final (full-data final runs, an ablation spec)
+                       final (full-data final runs), assoc (association-rule study); the last two are ablation specs
 notebooks/             colab_train.ipynb: full-data GPU run on Colab
 tests/                 pytest suite on synthetic data
 ```
@@ -567,8 +628,10 @@ Generated folders (`data/`, `artifacts/`, `runs/`) are git-ignored and rebuilt b
 `artifacts/<run_name>/` holds `config.yaml`, `metrics.json` (validation history, test
 metrics, data report), `per_user_test.parquet`, `history.csv` (LightGCN only),
 `embeddings.npz`, `ids.npz`, `seen.npz`, `archetypes.npz`, `archetypes.json` and
-`items.parquet`. Popularity and item-kNN runs have no vectors, so their folders hold only
-`metrics.json` and `per_user_test.parquet`.
+`items.parquet`. Popularity, item-kNN and association-rule runs have no vectors, so their
+folders hold only `metrics.json` and `per_user_test.parquet`, plus `rules.parquet` for
+association rules (every rule with its game ids and titles, support, confidence, lift and
+segment).
 
 ## Results folder
 

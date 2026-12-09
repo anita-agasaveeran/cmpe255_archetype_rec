@@ -72,8 +72,28 @@ def _tensorboard(cfg: Config):
     return SummaryWriter(log_dir=str(Path(cfg.tensorboard_dir) / cfg.run_name))
 
 
+def check_segment_run(cfg: Config) -> None:
+    """Per-archetype association rules need a run trained on the same data and split.
+
+    Archetypes from a run trained on another split would carry this split's test games
+    into the segments (leakage), so a mismatch is refused.
+    """
+    if cfg.model.name != "assoc" or not cfg.model.assoc_segment_run:
+        return
+    run_dir = Path(cfg.model.assoc_segment_run.format(seed=cfg.model.seed))
+    if not (run_dir / "config.yaml").exists():
+        raise ValueError(f"assoc_segment_run {run_dir} is not a run folder (no config.yaml)")
+    run = load_config(run_dir / "config.yaml")
+    mine = (Path(cfg.data.processed_dir).resolve(), cfg.split.seed, cfg.split.val_frac, cfg.split.test_frac)
+    theirs = (Path(run.data.processed_dir).resolve(), run.split.seed, run.split.val_frac, run.split.test_frac)
+    if mine != theirs:
+        raise ValueError(f"assoc_segment_run {run_dir} was trained on {theirs}, this run uses {mine}: "
+                         "the segments would leak test games")
+
+
 def train(cfg: Config, data: InteractionData | None = None, save: bool = True) -> dict:
     """Train ``cfg.model.name``, report validation and test metrics, and save the run."""
+    check_segment_run(cfg)
     data = data or load_processed(cfg.data.processed_dir)
     model = build_model(cfg.model)
     writer = _tensorboard(cfg)
@@ -135,9 +155,24 @@ def train(cfg: Config, data: InteractionData | None = None, save: bool = True) -
         cfg.run_dir.mkdir(parents=True, exist_ok=True)
         (cfg.run_dir / "metrics.json").write_text(json.dumps(results, indent=2, default=float))
         results["run_dir"] = str(cfg.run_dir)
+    if save and isinstance(getattr(model, "rules", None), pd.DataFrame):
+        save_rules(cfg.run_dir / "rules.parquet", model.rules, data)
     if save:
         write_results(cfg, results, per_user)
     return results
+
+
+def save_rules(path: Path, rules: pd.DataFrame, data: InteractionData) -> None:
+    """Association rules with game ids and titles instead of column indices."""
+    ids = data.item_ids.astype(str)
+    titles = dict(zip(data.items.item_id.astype(str), data.items.title)) if "title" in data.items else {}
+    out = rules.copy()
+    out["antecedent_ids"] = [[ids[i] for i in a] for a in out.antecedent]
+    out["consequent_id"] = [ids[c] for c in out.consequent]
+    out["antecedent_titles"] = [[titles.get(i, i) for i in a] for a in out.antecedent_ids]
+    out["consequent_title"] = [titles.get(c, c) for c in out.consequent_id]
+    out["antecedent"] = out.antecedent.map(list)
+    out.to_parquet(path, index=False)
 
 
 # Settings that only say where files go; left out of runs.csv.
