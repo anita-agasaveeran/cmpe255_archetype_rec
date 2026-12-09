@@ -38,6 +38,7 @@ model:
   device: auto      # auto = cuda if available, else cpu; mps (Apple GPU) must be asked for
   svd_dim: 4
   knn_neighbors: 400
+  ease_lambda: 300   # tuned on validation (dev and full data both pick 300)
 
 archetypes:
   k: 6

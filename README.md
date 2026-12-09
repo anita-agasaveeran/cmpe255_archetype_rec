@@ -128,11 +128,13 @@ everywhere.
 | `popularity` | most-owned games for everyone | floor every model must beat |
 | `itemknn` | cosine similarity of co-ownership, top 100 neighbours per game | association-style baseline |
 | `svd` | PureSVD: truncated SVD of the user x game matrix | matrix-factorization baseline |
+| `ease` | EASE (Steck 2019): closed-form game x game weights that rebuild each library from its other games | strong item-item baseline |
 | `lightgcn` | LightGCN graph convolution, BPR loss, early stopping on validation nDCG@20 | main model |
 | `assoc` | association rules mined with FP-Growth, globally or per archetype | frequent-pattern baseline with built-in explanations |
 
 Only `svd` and `lightgcn` produce user and game vectors, so only they are served and
-explained with archetypes.
+explained with archetypes. `ease` scores a player directly from their library through a
+game x game matrix, with no player vector.
 
 ### Augmentation (LightGCN, both off by default)
 
@@ -368,6 +370,7 @@ the final runs, 3 seeds each, every model on the same split per seed:
 |---|---|
 | `default` | tuned LightGCN (see Hyperparameter tuning); `final_default_s0` is the run to serve |
 | `popularity`, `itemknn`, `svd` | the baselines, tuned (`knn_neighbors` 400, `svd_dim` 4) |
+| `ease` | EASE with `ease_lambda` 300, tuned on the full data's validation split (added after the study) |
 | `lightgcn_untuned`, `itemknn_untuned`, `svd_untuned` | the previous defaults, to check that the dev-sample tuning carries over |
 | `outliers_off` | cleaning without outlier removal (a data variant: different test set) |
 
@@ -401,12 +404,25 @@ the paired difference from tuned LightGCN, seed by seed (mean ± std):
 |---|---|---|---|---|---|---|---|
 | **LightGCN, tuned** | **0.397** | **0.330 ± 0.001** | **0.554** | **0.381** | 36.3% | | 40 min (M4 Pro GPU) |
 | LightGCN, pre-tuning | 0.385 | 0.319 ± 0.001 | 0.539 | 0.370 | 52.6% | −0.011 ± 0.001 | 26 min |
+| EASE, tuned (λ 300) | 0.422 | 0.354 ± 0.001 | 0.582 | 0.405 | 26.9% | +0.024 ± 0.001 | 1 s (CPU) |
 | item-kNN, tuned (400 neighbours) | 0.348 | 0.290 ± 0.001 | 0.490 | 0.336 | 18.7% | −0.040 ± 0.001 | 0.5 s (CPU) |
 | item-kNN, pre-tuning (100) | 0.340 | 0.286 ± 0.001 | 0.478 | 0.331 | 18.5% | −0.044 ± 0.001 | 0.4 s |
 | PureSVD, tuned (4 factors) | 0.335 | 0.276 ± 0.001 | 0.482 | 0.323 | 2.9% | −0.054 ± 0.000 | 0.2 s |
 | PureSVD, pre-tuning (8) | 0.315 | 0.250 ± 0.001 | 0.467 | 0.299 | 4.6% | −0.080 ± 0.001 | 0.1 s |
 | popularity | 0.301 | 0.250 ± 0.001 | 0.436 | 0.294 | 1.4% | −0.080 ± 0.000 | 0 s |
 
+- **EASE is the most accurate model**, ahead of tuned LightGCN by +0.024 nDCG@20 (7%) in
+  every seed (seed 0: 95% interval over players +0.022 to +0.024), and it trains in about a
+  second on the CPU. It leads in every library-size group, by +0.016 to +0.030, most for
+  large libraries. Its top-20 lists cover less of the catalogue (27% against 36%). It has no
+  player vectors, so it cannot be explained with archetypes, remixed or folded in the same
+  way; LightGCN stays the served model for that reason.
+- **EASE is weak for new visitors with few games.** It can score a held-out player straight
+  from their games (games times its weight matrix). On the 5,639 cold-start players it
+  beats BPR fold-in from all given games (0.441 vs 0.427, +0.014, 95% CI +0.010 to +0.017)
+  but loses from 10 (−0.013), 5 (−0.044) and 3 games (0.311 vs 0.384, −0.072), where it
+  falls below popularity (0.352): a short list gives its weights too little to work with.
+  `scripts/ease_cold_check.py`, output in `results/ease_cold_check.txt`.
 - Tuned LightGCN's nDCG@20 is 14% above tuned item-kNN and 32% above popularity. The
   paired per-user differences are clear in every seed: 95% bootstrap intervals over
   players of +0.039 to +0.042 against item-kNN and +0.078 to +0.081 against popularity
@@ -610,6 +626,7 @@ centred and 0.306 ± 0.010 uncentred; the largest score correlation between two 
 python -m archetyperec tune --config configs/dev.yaml --model lightgcn --trials 60 --set model.epochs=120
 python -m archetyperec tune --config configs/dev.yaml --model svd          # every svd_dim, 2-64
 python -m archetyperec tune --config configs/dev.yaml --model itemknn      # every knn_neighbors value
+python -m archetyperec tune --model ease                                   # every ease_lambda, full data (3 s each)
 python -m archetyperec tune --model fold_in --run-dir artifacts/lightgcn_cold --trials 40   # new-player settings of a trained run
 python -m archetyperec ablate --spec results/tuning/lightgcn_dev/confirm.yaml   # tuned vs. default on test
 ```
@@ -623,6 +640,7 @@ Each trial trains one model on the prepared split and is scored on **validation*
 | LightGCN | `dim` ∈ {32, 64, 128, 256}, `layers` 1-4, `lr` 1e-4-1e-2 (log), `reg` 1e-6-1e-2 (log), `batch_size` ∈ {1024, 2048, 4096}, `edge_dropout` 0-0.3 | TPE (multivariate, 10 random start-up trials) with a median pruner |
 | PureSVD | `svd_dim` ∈ {2, 4, ..., 64} | grid: every value once |
 | item-kNN | `knn_neighbors` ∈ {20, 50, 100, 200, 400} | grid: every value once |
+| EASE | `ease_lambda` ∈ {10, 30, 100, 300, 1000, 3000, 10000} | grid: every value once |
 | association rules | `assoc_min_support` ∈ {0.005, 0.01, 0.02, 0.05}, `assoc_min_confidence` ∈ {0.05, 0.1, 0.2}, `assoc_max_len` ∈ {2, 3}, `assoc_metric` ∈ {confidence, lift}, `assoc_agg` ∈ {sum, max} | grid: all 96 once |
 | BPR fold-in (`FOLD_IN_SPACE`) | `fold_in.steps` ∈ {100, 200, 400}, `lr` 1e-3-1e-1 (log), `reg` 1e-4-1e-1 (log), `prior` 0.1-30 (log) | TPE; the run's current settings are trial 0, as the baseline |
 
@@ -680,6 +698,8 @@ baselines took seconds. Then each study's `confirm.yaml` compared the best setti
   are stopped early (39 of 60 trials, 27 of them at epoch 12). The study is therefore biased
   toward fast-learning settings; that is the intended trade-off for the time budget, but
   low-`lr`/long-training settings are under-explored.
+- EASE (added later) picks λ = 300 on both the dev sample (val 0.232) and the full data
+  (val 0.255), and every value from 100 to 1,000 is within 0.003 on the full data.
 - The full-data runs confirmed these settings (3 seeds: LightGCN +0.011 ± 0.001, PureSVD
   +0.026, item-kNN +0.004; see Results), so `configs/default.yaml` now uses them, with
   `epochs` 120 because the tuned model trains longer.

@@ -68,12 +68,17 @@ bootstrap interval over players of the paired difference from tuned LightGCN on 
 |---|---|---|---|---|
 | **LightGCN (tuned)** | **0.330 ± 0.001** | **0.397** | 0.36 | |
 | LightGCN (pre-tuning) | 0.319 ± 0.001 | 0.385 | 0.53 | −0.012 (−0.013 to −0.011) |
+| EASE (tuned, not servable with archetypes) | 0.354 ± 0.001 | 0.422 | 0.27 | +0.023 (+0.022 to +0.024) |
 | item-kNN (tuned) | 0.290 ± 0.001 | 0.348 | 0.19 | −0.040 (−0.042 to −0.039) |
 | PureSVD (tuned) | 0.276 ± 0.001 | 0.335 | 0.03 | −0.054 (−0.056 to −0.053) |
 | popularity | 0.250 ± 0.001 | 0.301 | 0.01 | −0.080 (−0.081 to −0.078) |
 
 The differences hold in every seed. Seed 0's own interval for tuned LightGCN's nDCG@20 is
-0.328-0.332.
+0.328-0.332. **EASE, a closed-form item-item model, is more accurate than the served
+model** (+0.024 over 3 seeds, every library-size group) but has no player vectors, so it
+cannot give archetype weights, remixes or vector-based fold-in; it is reported as the
+strongest baseline, not served. For new visitors it is worse than BPR fold-in unless they
+give a full library (from 3 games 0.311 vs 0.384, below popularity).
 
 **Dev sample** (4,228 users, 1,639 games; used for tuning), tuned models, mean over 3 seeds (each seed a
 different split), with the seed-to-seed std and a 95% bootstrap confidence interval over

@@ -1,0 +1,5 @@
+study: ease_dev
+trial: 3
+val_ndcg@20: 0.23180549611859005
+set:
+  model.ease_lambda: 300

@@ -262,6 +262,7 @@ machine.
 |---|---|---|---|---|---|
 | **LightGCN, tuned** | **0.330 ± 0.001** | **0.397** | 36.3% | | |
 | LightGCN, pre-tuning | 0.319 ± 0.001 | 0.385 | 52.6% | −0.011 ± 0.001 | −0.013 to −0.011 |
+| EASE, tuned (λ 300, added later) | 0.354 ± 0.001 | 0.422 | 26.9% | +0.024 ± 0.001 | +0.022 to +0.024 |
 | item-kNN, tuned | 0.290 ± 0.001 | 0.348 | 18.7% | −0.040 ± 0.001 | −0.042 to −0.039 |
 | item-kNN, pre-tuning | 0.286 ± 0.001 | 0.340 | 18.5% | −0.044 ± 0.001 | |
 | PureSVD, tuned | 0.276 ± 0.001 | 0.335 | 2.9% | −0.054 ± 0.000 | −0.056 to −0.053 |
@@ -271,6 +272,17 @@ machine.
 
 **Takeaways.**
 
+- **EASE beats LightGCN on accuracy.** The closed-form item-item model, tuned on validation
+  (λ = 300 on both the dev sample and the full data), leads tuned LightGCN by +0.024 nDCG@20
+  in every seed and every library-size group (+0.016 to +0.030), trains in about a second,
+  and covers less of the catalogue (27% vs 36%). LightGCN remains the served model only
+  because archetypes, remixes and fold-in need a vector per player, which EASE does not have
+  (see `docs/design_choices.md`).
+- **For new visitors EASE needs a full library.** Scoring the 5,639 cold-start players
+  straight from their given games, EASE beats BPR fold-in from all of them (0.441 vs 0.427,
+  +0.014, +0.010 to +0.017) but loses from 10 (−0.013), 5 (−0.044) and 3 games (−0.072,
+  0.311, below popularity's 0.352). Source: `scripts/ease_cold_check.py`,
+  `results/ease_cold_check.txt`.
 - **The model ranking holds at full scale.** Tuned LightGCN leads tuned item-kNN by +0.040
   (14%) and popularity by +0.080 (32%), with paired intervals that exclude zero in every
   seed. Per player, LightGCN beats item-kNN for 54% and loses for 28%.

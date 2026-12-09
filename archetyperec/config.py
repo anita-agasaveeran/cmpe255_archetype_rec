@@ -50,7 +50,7 @@ class SplitConfig:
 
 @dataclass
 class ModelConfig:
-    name: str = "lightgcn"  # popularity | itemknn | svd | lightgcn | assoc
+    name: str = "lightgcn"  # popularity | itemknn | svd | ease | lightgcn | assoc
     dim: int = 64
     # LightGCN
     layers: int = 3
@@ -77,6 +77,8 @@ class ModelConfig:
     svd_dim: int = 8
     # Item-kNN
     knn_neighbors: int = 100
+    # EASE (models/baselines.py): L2 weight on the item-item matrix; larger = smoother weights.
+    ease_lambda: float = 500.0
     # Association rules (models/assoc.py): FP-Growth on training libraries. Tuned on the dev
     # validation split (README "Association rules"); length 3 and sum were both worse.
     assoc_min_support: float = 0.005
