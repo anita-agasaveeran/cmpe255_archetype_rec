@@ -1,0 +1,6 @@
+param,importance
+model.assoc_metric,0.34756111401158934
+model.assoc_agg,0.34756111401158934
+model.assoc_min_support,0.27577910434170505
+model.assoc_max_len,0.020019520167067498
+model.assoc_min_confidence,0.009079147468048807

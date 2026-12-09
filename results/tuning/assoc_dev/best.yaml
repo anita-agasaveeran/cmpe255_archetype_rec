@@ -1,0 +1,9 @@
+study: assoc_dev
+trial: 59
+val_ndcg@20: 0.20492751808571005
+set:
+  model.assoc_min_support: 0.005
+  model.assoc_min_confidence: 0.1
+  model.assoc_max_len: 2
+  model.assoc_metric: confidence
+  model.assoc_agg: max

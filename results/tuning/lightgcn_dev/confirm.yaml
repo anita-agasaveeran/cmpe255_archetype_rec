@@ -1,0 +1,19 @@
+base_config: configs/dev.yaml
+name: tuned_lightgcn_dev
+seeds:
+- 0
+- 1
+- 2
+set:
+  model.epochs: 120
+  model.name: lightgcn
+  archetypes.k: 0
+variants:
+  default: {}
+  tuned:
+    model.dim: 128
+    model.layers: 2
+    model.lr: 0.007890583661909789
+    model.reg: 0.0036236300725288073
+    model.batch_size: 4096
+    model.edge_dropout: 0.15506192862521326

@@ -1,0 +1,17 @@
+base_config: configs/dev.yaml
+name: tuned_assoc_dev
+seeds:
+- 0
+- 1
+- 2
+set:
+  model.name: assoc
+  archetypes.k: 0
+variants:
+  default: {}
+  tuned:
+    model.assoc_min_support: 0.005
+    model.assoc_min_confidence: 0.1
+    model.assoc_max_len: 2
+    model.assoc_metric: confidence
+    model.assoc_agg: max
