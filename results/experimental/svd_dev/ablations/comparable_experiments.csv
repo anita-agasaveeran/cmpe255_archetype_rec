@@ -1,0 +1,3 @@
+experiment,setting,test_ndcg@20
+svd_dim,Default,0.24851939939046208
+svd_dim,4,0.2752776185951756

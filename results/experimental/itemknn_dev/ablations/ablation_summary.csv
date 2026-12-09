@@ -1,0 +1,2 @@
+experiment,best_setting,best_score,worst_setting,worst_score,score_range,n_settings,metric
+knn_neighbors,400,0.29175693339477915,Default,0.28728304694477075,0.004473886450008402,2,test_ndcg@20

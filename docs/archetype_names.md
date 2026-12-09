@@ -182,3 +182,65 @@ than fixed player identities or personality traits.
 
 Archetype names, membership distributions, and explained
 variance must be reevaluated using the final real dataset.
+
+---
+
+## Final Steam Dataset Results
+
+The final tuned LightGCN model contains:
+
+- 56,391 players
+- 4,800 games
+- 128-dimensional embeddings
+- 6 archetypes
+- 22.36% explained variance
+
+The final archetype names are based on the highest-affinity
+games and distinctive tags from the actual Steam dataset.
+
+### Final Archetype Summary
+
+| Archetype | Name | Player Share | Mean Weight |
+|---|---|---:|---:|
+| 1 | Indie & Platformer | 17.03% | 17.17% |
+| 2 | Online Multiplayer | 16.58% | 16.44% |
+| 3 | Casual & Adventure | 19.79% | 17.93% |
+| 4 | Action & Story | 21.59% | 19.12% |
+| 5 | Simulation & Sandbox | 15.10% | 15.79% |
+| 6 | Strategy & RPG | 9.91% | 13.54% |
+
+### Representative Games and Tags
+
+| Archetype | Representative Games | Distinctive Tags |
+|---|---|---|
+| Indie & Platformer | Super Meat Boy, The Binding of Isaac, FEZ | 2D, Difficult, Platformer |
+| Online Multiplayer | Trove, Unturned, Brawlhalla | Free to Play, Multiplayer, Co-op |
+| Casual & Adventure | Pyramid Raid, Mind Snares, Draw a Stickman | Casual, Hidden Object, Mystery |
+| Action & Story | Tomb Raider, Max Payne 3, BioShock Infinite | Shooter, Atmospheric, Story Rich |
+| Simulation & Sandbox | Kerbal Space Program, Cities: Skylines, Prison Architect | Simulation, Sandbox, Building |
+| Strategy & RPG | Torchlight II, XCOM, Civilization V | RPG, Fantasy, Character Customization |
+
+### Archetype Selection
+
+Archetype experiments were conducted using 3 to 10 archetypes.
+
+Six archetypes were selected because they produced more
+balanced player groups. The smallest group represents
+9.91% of players, while the largest represents 21.59%.
+
+Although ten archetypes explained more variance, some
+groups contained very few players.
+
+### Conclusion
+
+The final archetypes represent different gaming preferences
+within the Steam dataset. Players can belong to multiple
+archetypes through their membership weights.
+
+The names provide simple descriptions of these preferences
+and are not fixed player categories.
+
+Archetype 3 contains a mixture of game types, so its name
+represents a general preference rather than a single genre.
+
+Source: Part B final LightGCN model, seed 0.

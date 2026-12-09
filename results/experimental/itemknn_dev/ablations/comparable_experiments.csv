@@ -1,0 +1,3 @@
+experiment,setting,test_ndcg@20
+knn_neighbors,Default,0.28728304694477075
+knn_neighbors,400,0.29175693339477915

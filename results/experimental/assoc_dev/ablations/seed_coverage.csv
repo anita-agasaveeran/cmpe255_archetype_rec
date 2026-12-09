@@ -1,0 +1,8 @@
+variant,group,n_seeds,observed_seeds,missing_seeds,unexpected_seeds,complete
+default,model,3,"0,1,2",,,True
+len3,model,3,"0,1,2",,,True
+untuned,model,3,"0,1,2",,,True
+per_archetype,model,3,"0,1,2",,,True
+per_archetype_len3,model,3,"0,1,2",,,True
+per_archetype_sum,model,3,"0,1,2",,,True
+itemknn,model,3,"0,1,2",,,True

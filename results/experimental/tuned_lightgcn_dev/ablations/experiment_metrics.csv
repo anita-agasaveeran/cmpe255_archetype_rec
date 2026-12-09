@@ -1,0 +1,3 @@
+variant,group,metric,n_seeds,mean,std,same_test_set,n_paired_seeds,delta_mean,delta_std,overrides
+default,model,test_ndcg@20,3,0.3179494770229319,0.006782573536669573,True,3,0.0,0.0,{}
+tuned,model,test_ndcg@20,3,0.3290576901847609,0.005643045513971774,True,3,0.011108213161828973,0.0013930926360795335,"{""model.batch_size"": 4096, ""model.dim"": 128, ""model.edge_dropout"": 0.15506192862521326, ""model.layers"": 2, ""model.lr"": 0.007890583661909789, ""model.reg"": 0.0036236300725288073}"
