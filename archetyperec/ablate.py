@@ -47,8 +47,7 @@ import yaml
 
 from .archetypes.profile import fit_archetypes, summarize
 from .config import Config, load_config
-from .data.dataset import InteractionData
-from .data.split import split_per_user
+from .data.dataset import InteractionData, load_processed
 from .pipeline import prepare, run_row, train
 
 DEFAULT = "default"
@@ -138,10 +137,7 @@ class AblationRunner:
                     synthetic=self.spec.synthetic)
         key = (str(processed), seed)
         if key not in self._data:
-            df = pd.read_parquet(processed / "interactions.parquet").drop(columns="split")
-            items = pd.read_parquet(processed / "items.parquet")
-            df = split_per_user(df, cfg.split.val_frac, cfg.split.test_frac, seed)
-            self._data[key] = InteractionData.from_frame(df, items)
+            self._data[key] = load_processed(processed, cfg.split)  # cfg.split.seed is `seed`
         return self._data[key]
 
     def _log(self, msg: str) -> None:

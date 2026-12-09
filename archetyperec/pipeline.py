@@ -352,7 +352,8 @@ def evaluate_fold_in(run_dir: str | Path, overrides: dict | None = None, verbose
     cfg = load_config(run_dir / "config.yaml", overrides)
     fcfg, ks = cfg.fold_in, cfg.eval.ks
     model = ServingModel.load(run_dir)
-    data = load_processed(cfg.data.processed_dir)
+    # The run's own split: ablation runs re-split the prepared data with their seed.
+    data = load_processed(cfg.data.processed_dir, cfg.split)
     if len(data.user_ids) != len(model.user_ids) or not np.array_equal(data.user_ids.astype(str), model.user_ids):
         raise ValueError(f"{cfg.data.processed_dir} is not the data {run_dir} was trained on")
 

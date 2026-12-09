@@ -1,0 +1,40 @@
+# Final full-data runs (step 6): the tuned models, 3 seeds each, every model on the same
+# split per seed, so differences are paired. Run with the ablation runner:
+#
+#   python -m archetyperec ablate --spec configs/final.yaml --seeds 0    # one seed of everything first
+#   python -m archetyperec ablate --spec configs/final.yaml              # then the other seeds
+#
+# notebooks/colab_train.ipynb runs it on a Colab GPU. An interrupted study resumes: finished
+# runs are skipped. In the summary, Δ is each model minus tuned LightGCN, seed by seed.
+#
+# Tuned values: README "Hyperparameter tuning" (dev sample, selected on validation, then
+# confirmed on test with 3 seeds). `default` is tuned LightGCN; it is the run to serve:
+# artifacts/ablations/final/final_default_s0.
+base_config: configs/default.yaml
+name: final
+seeds: [0, 1, 2]
+set:
+  model.dim: 128
+  model.layers: 2
+  model.lr: 0.0079
+  model.reg: 0.0036
+  model.batch_size: 4096
+  model.edge_dropout: 0.15
+  # Upper bound, as in tuning; early stopping (eval every 5 epochs, patience 3) ends sooner.
+  model.epochs: 120
+  model.svd_dim: 4
+  model.knn_neighbors: 400
+variants:
+  default: {}
+  # Tuned baselines (the fair comparison).
+  popularity: {model.name: popularity}
+  itemknn: {model.name: itemknn}
+  svd: {model.name: svd, archetypes.k: 0}
+  # The previous defaults, to show the tuning carries over from the dev sample.
+  lightgcn_untuned: {model.dim: 64, model.layers: 3, model.lr: 0.005, model.reg: 0.0001,
+                     model.edge_dropout: 0.0, archetypes.k: 0}
+  itemknn_untuned: {model.name: itemknn, model.knn_neighbors: 100}
+  svd_untuned: {model.name: svd, model.svd_dim: 8, archetypes.k: 0}
+  # Data: outlier removal off (step 4 could not test it on the dev sample). Its test set
+  # differs from default's (715 more users), so its Δ is only indicative.
+  outliers_off: {data.outliers.enabled: false, archetypes.k: 0}
