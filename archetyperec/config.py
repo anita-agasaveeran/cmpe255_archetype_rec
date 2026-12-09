@@ -99,6 +99,10 @@ class ArchetypeConfig:
     restarts: int = 3
     # Archetypes are fitted on at most this many users; every user then gets weights.
     fit_max_users: int = 20000
+    # Share of users furthest from the average user left out of the fit (0 = none). A few dozen
+    # very distinctive players otherwise each claim an archetype that leads for almost nobody;
+    # they still get weights, and variance explained is still measured on every user.
+    trim: float = 0.0
     top_items: int = 15
     seed: int = 0
 

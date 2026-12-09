@@ -122,9 +122,14 @@ def fit_archetypes(user_factors: np.ndarray, item_factors: np.ndarray, items: pd
     center = X.mean(0) if cfg.center else None
     if center is not None:
         X = X - center
+    if not 0.0 <= cfg.trim < 1.0:
+        raise ValueError(f"archetypes.trim must be in [0, 1), got {cfg.trim}")
     fit_idx = np.arange(len(X))
-    if len(X) > cfg.fit_max_users:
-        fit_idx = np.sort(rng.choice(len(X), cfg.fit_max_users, replace=False))
+    if cfg.trim > 0:
+        dist = np.linalg.norm(X - X.mean(0), axis=1)
+        fit_idx = np.flatnonzero(dist <= np.quantile(dist, 1.0 - cfg.trim))
+    if len(fit_idx) > cfg.fit_max_users:
+        fit_idx = np.sort(rng.choice(fit_idx, cfg.fit_max_users, replace=False))
     fits = [aa.fit_aa(X[fit_idx], cfg.k, init=cfg.init, n_iter=cfg.n_iter, seed=cfg.seed + r)
             for r in range(max(cfg.restarts, 1))]
     A = min(fits, key=lambda f: f["rss"])["A"]

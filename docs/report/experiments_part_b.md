@@ -254,10 +254,15 @@ machine.
 - **Library size.** nDCG@20 rises from 0.286 (≤ 5 known games) to 0.355 (> 50). LightGCN's
   lead over item-kNN rises from +0.002 to +0.057 across the same groups (section 8 has the
   dev version).
-- **Archetypes change with the tuned vectors.** K = 6 now explains 15.7% of variance (28.6%
-  before tuning), and two broad archetypes lead for 93% of players while three niche ones
-  (WWII tactics, VR, classic shooters) lead for almost nobody. This needs a K sweep before
-  the archetypes are presented as the app's player types.
+- **Archetypes need the most distinctive players left out.** On the tuned vectors, K = 6
+  explained 15.7% of variance (28.6% before tuning): two broad archetypes led for 93% of
+  players and three niches (WWII tactics, VR, classic shooters) for under 0.1% each,
+  because FurthestSum starts archetypes at the outermost players. Leaving the 1% furthest
+  from the average out of the fit (`archetypes.trim: 0.01`, now the default) fixes it at
+  every K from 4 to 8: at K = 6, variance explained rises to 22.4% (22.9% on the players
+  kept, 14.0% on those left out, who had 14.7% before), every archetype leads for 10-22% of
+  players, and the largest score correlation between two archetypes falls from 0.63 to
+  0.31. Leaving out 5% gave about the same (22.1%).
 
 - **Figure:** the headline bar chart, nDCG@20 with seed-std error bars and a coverage@20
   panel, from `summary.csv`. Training curves (validation nDCG@20 per epoch, tuned against

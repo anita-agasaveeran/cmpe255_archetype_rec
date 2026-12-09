@@ -46,7 +46,7 @@ against 53%). They are now the defaults in `configs/default.yaml`. Full table:
 | Augmentation | edge dropout 0.15 (tuned); uniform negatives | edge dropout alone: Δ ±0.001; popularity negatives: Δ −0.041 |
 | Positive threshold | at least 30 minutes played | trade-off between noisy positives and data size (see below) |
 | Split and evaluation | random 70/10/20 per user; full-catalogue ranking | no timestamps in the data; sampled metrics are unreliable |
-| Archetypes | archetypal analysis on centred user vectors | centring leaves the fit unchanged and makes archetypes distinct (score correlation 0.05 vs 0.54) |
+| Archetypes | archetypal analysis on centred user vectors, most distinctive 1% left out of the fit | centring leaves the fit unchanged and makes archetypes distinct (score correlation 0.05 vs 0.54); leaving out 1% stops a few extreme players claiming archetypes (K = 6: 22.4% of variance vs 15.7%) |
 | New users | BPR fold-in with a pull toward the mean vector | from 3 games: 0.278 vs popularity 0.254; without the pull, below popularity |
 | Rule baseline | FP-Growth rules, one game ⇒ one game, max confidence | two-game rules Δ −0.005; ties item-kNN |
 
@@ -265,8 +265,8 @@ differences are tight (often ±0.001).
 ## Archetypes: archetypal analysis on centred vectors
 
 **Decision.** Fit K archetypes (convex combinations of users) on the user vectors after
-subtracting the average user vector; describe each by its top games and over-represented
-tags.
+subtracting the average user vector, leaving the 1% of users furthest from the average out
+of the fit; describe each by its top games and over-represented tags.
 
 **Alternatives.** Uncentred vectors (`archetypes.center: false`); clustering such as
 k-means (compared by Part C).
@@ -284,11 +284,18 @@ carries the average player, so their game scores correlate at 0.54 and their top
 overlap; centred, the largest correlation is 0.05 and each archetype's top games are what
 sets it apart.
 
-**Caveat on the tuned model.** On the tuned full-data model, K = 6 archetypes explain 15.7%
-of the variance (28.6% before tuning) and are unbalanced: two broad archetypes lead for 93%
-of players, three sharp niches (WWII tactics, VR, classic shooters) for under 0.1% each.
-The niches still make clear remix targets. Choosing K for the tuned model (`archetypes
---k 4 5 6 7 8`, no retraining) is still open.
+**Leaving the most distinctive players out of the fit.** On the tuned full-data model,
+K = 6 archetypes explained 15.7% of the variance (28.6% before tuning) and were unbalanced:
+two broad archetypes led for 93% of players, three sharp niches (WWII tactics, VR, classic
+shooters) for under 0.1% each. FurthestSum starts each archetype at an outermost point, and
+a few dozen very distinctive players were enough to hold one at every K from 3 to 10.
+`archetypes.trim: 0.01` leaves the 1% of players furthest from the average out of the fit;
+they still get weights, and variance explained is measured on everyone. At K = 6 it explains
+22.4% (22.9% on the players kept, 14.0% on those left out, against 14.7% before), every
+archetype leads for 10-22% of players, and the largest score correlation between two
+archetypes falls from 0.63 to 0.31. Leaving out 5% gave about the same (22.1%), so 1% is
+the smaller change. K stays at 6; K = 7 adds an action-RPG/Dark Souls archetype if wanted.
+(`artifacts/k_sweeps/`: untrimmed, trim 0.01 and 0.05, K 4-8.)
 
 ## New users: BPR fold-in
 

@@ -301,7 +301,8 @@ def refit_archetypes(run_dir: str | Path, ks: list[int], overrides: dict | None 
     if verbose:  # settings come from the run's config.yaml, so an old run keeps its old settings
         a = cfg.archetypes
         print(f"{len(user_factors)} users; settings from {run_dir / 'config.yaml'}: center={a.center}, "
-              f"n_iter={a.n_iter}, restarts={a.restarts}, fit_max_users={a.fit_max_users}, init={a.init}", flush=True)
+              f"n_iter={a.n_iter}, restarts={a.restarts}, fit_max_users={a.fit_max_users}, init={a.init}, "
+              f"trim={a.trim}", flush=True)
     for k in ks:
         acfg = replace(cfg.archetypes, k=int(k))
         t0 = time.time()
