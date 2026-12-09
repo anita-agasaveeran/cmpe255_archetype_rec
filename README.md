@@ -45,6 +45,7 @@ python -m archetyperec prepare
 python -m archetyperec train                       # LightGCN with configs/default.yaml
 python -m archetyperec compare                     # popularity, item-kNN, SVD, LightGCN on the same split
 python -m archetyperec archetypes --run-dir artifacts/lightgcn_default --k 4 5 6 7 8   # other archetype counts, no retraining
+python -m archetyperec fold-in --run-dir artifacts/lightgcn_default   # how well new users are served
 python -m archetyperec serve --run-dir artifacts/lightgcn_default
 ```
 
@@ -160,6 +161,45 @@ the archetypes it replaces are kept in `archetype_sweep/backup_k<K>.*`. Settings
 the run's `config.yaml`, and `--set archetypes.n_iter=1000 ...` changes them (other sections
 cannot change without retraining).
 
+### New users ("fold-in", `archetyperec/models/fold_in.py`)
+
+A visitor who is not in the training data lists a few games they play, and gets a vector
+built from those games' (fixed) vectors, so they get recommendations, archetype weights
+and remixes like any training user. NumPy only; one visitor takes a few milliseconds.
+
+- `mean`: the average of the chosen games' vectors.
+- `bpr` (default): starts from `mean` and runs 200 Adam steps of the model's own BPR loss
+  on the new vector only, with a pull back toward `mean` of strength `prior / n²` for `n`
+  games. Without that pull, BPR from 3 games overfits them and ranks below popularity.
+
+Settings live in the `fold_in` config section. `ServingModel` exposes it as
+`recommend_for_items(item_ids, k, method)` and `remix_for_items(item_ids, weights, k, method)`,
+which return `items` (as `recommend`, never one of the given games), `archetypes` (the
+visitor's weights, as `user_archetypes`), `n_input` (distinct games used) and `warning`
+(set when fewer than `fold_in.min_items` = 3 games were given). Duplicates are ignored, an
+empty list raises `ValueError`, and unknown IDs raise `UnknownItemsError` (a `KeyError`
+whose `item_ids` lists all of them).
+
+`python -m archetyperec fold-in --run-dir <run>` measures it. Until a split with whole
+users held out exists, it ignores every user's learned vector, rebuilds it from (a random 3,
+5, 10 or all of) their training games, and ranks their test games as in `train`. This is
+optimistic, since the item vectors were trained on these users' games. It compares
+`learned` (the run's own vectors), `popularity`, `itemknn` (scored from the same games),
+`mean` and `bpr`, and for folded-in vectors reports how far their archetype weights are from
+the learned ones (`arch_tv`, total-variation distance) and how often the main archetype
+matches (`arch_same_top`). Output: `<run>/fold_in.csv` and `results/fold_in/<run>.csv`.
+Dev sample, test nDCG@20 (the item-vector run is `lightgcn` from the table below):
+
+| Games given | popularity | item-kNN | mean | bpr | learned |
+|---|---|---|---|---|---|
+| 3 | 0.254 | 0.246 | 0.277 | **0.278** | |
+| 5 | 0.254 | 0.266 | 0.280 | **0.288** | |
+| 10 | 0.254 | 0.279 | 0.281 | **0.300** | |
+| all (median 19) | 0.254 | 0.286 | 0.281 | **0.318** | 0.317 |
+
+With every training game, `bpr` gives the same main archetype as the learned vector for
+87% of users (`mean`: 76%); from 3 games, 55%.
+
 Archetype names are placeholders (`Archetype 1` ...) until someone writes real ones.
 
 On the synthetic data, where four archetypes are planted with two favourite genres
@@ -257,10 +297,10 @@ The server loads only NumPy files from the run folder, so it needs no GPU or PyT
 ```
 archetyperec/
   config.py            all settings (dataclasses <-> YAML)
-  cli.py               download | prepare | train | compare | serve
+  cli.py               download | prepare | train | compare | archetypes | fold-in | serve
   pipeline.py          prepare -> train -> evaluate -> archetypes -> save
   data/                download, Steam parsing, cleaning, outliers, split, sparse matrices, synthetic data
-  models/              popularity, item-kNN, PureSVD, LightGCN
+  models/              popularity, item-kNN, PureSVD, LightGCN, new-user fold-in
   eval/metrics.py      ranking metrics
   archetypes/          AA solver and player profiles
   serving/             run artifacts and the REST API
@@ -288,6 +328,7 @@ the config), which collects all runs in one place for analysis and plotting:
 |---|---|
 | `runs.csv` | one row per run: run name, model, finish time, device, train seconds, epochs run, best epoch, every config setting as a dotted column (`model.dim`, `data.min_playtime_minutes`, ...), and every validation (`val_`) and test (`test_`) metric. Rerunning a run name replaces its row |
 | `per_user/<run>.parquet` | test metrics for every evaluated user (see below) |
+| `fold_in/<run>.csv` | written by `fold-in`: one row per input size and method, with the test metrics, `mean_input` (games given on average), `fold_in_seconds`, `arch_tv` and `arch_same_top` |
 | `history/<run>.csv` | one row per epoch: `epoch`, `bpr_loss`, `seconds`, and `val_` metrics on evaluation epochs (LightGCN only) |
 
 Per-user columns: `user_index`, `user_id`, `n_seen` (games already known: train +
