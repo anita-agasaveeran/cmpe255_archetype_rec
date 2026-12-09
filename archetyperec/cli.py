@@ -5,6 +5,7 @@
     python -m archetyperec train    [--config ...] [--set model.name=svd archetypes.k=8]
     python -m archetyperec compare  --models popularity itemknn svd lightgcn
     python -m archetyperec archetypes --run-dir artifacts/lightgcn_default --k 4 5 6 7 8 [--save]
+    python -m archetyperec ablate   --spec configs/ablations.yaml [--only default layers_0] [--seeds 0] [--dry-run]
     python -m archetyperec fold-in  --run-dir artifacts/lightgcn_default [--set fold_in.eval_n_input=[3,10]]
     python -m archetyperec serve    --run-dir artifacts/lightgcn_default
 """
@@ -29,6 +30,23 @@ def _overrides(pairs: list[str] | None) -> dict:
     return out
 
 
+def format_ablations(table, metrics=("test_ndcg@20", "test_recall@20", "test_coverage@20", "best_epoch",
+                                    "arch_variance_explained", "arch_min_share")):
+    """``mean ± std`` per metric and the paired change from default, for printing."""
+    import pandas as pd
+
+    out = table[["variant", "group", "n_seeds"]].copy()
+    for m in metrics:
+        if f"{m}_mean" not in table or table[f"{m}_mean"].isna().all():
+            continue
+        out[m] = [("" if pd.isna(a) else f"{a:.4f}" if pd.isna(b) else f"{a:.4f} ± {b:.4f}")
+                  for a, b in zip(table[f"{m}_mean"], table[f"{m}_std"])]
+        if f"delta_{m}_mean" in table and m != "arch_variance_explained" and m != "arch_min_share":
+            out[f"Δ {m}"] = ["" if pd.isna(d) else f"{d:+.4f}" for d in table[f"delta_{m}_mean"]]
+    out.loc[~table.same_test_set.astype(bool), "variant"] += " *"
+    return out
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="archetyperec")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -50,6 +68,12 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--k", type=int, nargs="+", default=[4, 5, 6, 7, 8], help="archetype counts to try")
     p.add_argument("--save", action="store_true", help="make this fit (one K) the run's archetypes")
     p.add_argument("--set", nargs="*", metavar="KEY=VALUE", help="archetypes.* overrides, e.g. archetypes.restarts=5")
+    p = sub.add_parser("ablate", help="train named config variants with several seeds and summarise them")
+    p.add_argument("--spec", default="configs/ablations.yaml")
+    p.add_argument("--only", nargs="+", metavar="VARIANT", help="run only these variants")
+    p.add_argument("--seeds", nargs="+", type=int, help="override the spec's seeds")
+    p.add_argument("--dry-run", action="store_true", help="list the runs without training")
+    p.add_argument("--set", nargs="*", metavar="KEY=VALUE", help="overrides for every run, e.g. model.device=cuda")
     p = sub.add_parser("fold-in", help="evaluate recommendations for new users built from the games they list")
     p.add_argument("--run-dir", required=True)
     p.add_argument("--set", nargs="*", metavar="KEY=VALUE", help="fold_in.* overrides, e.g. fold_in.steps=400")
@@ -76,6 +100,18 @@ def main(argv: list[str] | None = None) -> None:
         print("\n" + table.to_string(index=False))
         return
 
+    if args.command == "ablate":
+        from .ablate import ablate
+
+        try:
+            table = ablate(args.spec, args.only, args.seeds, _overrides(args.set), dry_run=args.dry_run)
+        except ValueError as e:
+            raise SystemExit(str(e))
+        if args.dry_run:
+            print(table.to_string(index=False))
+            return
+        print("\n" + format_ablations(table).to_string(index=False))
+        return
     if args.command == "fold-in":
         from .pipeline import evaluate_fold_in
 

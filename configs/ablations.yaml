@@ -1,0 +1,35 @@
+# Ablation study on the 5,000-user dev sample: python -m archetyperec ablate --spec configs/ablations.yaml
+# Every variant runs once per seed; a seed sets model.seed and split.seed, so variants with the
+# same seed share a split. See archetyperec/ablate.py for the groups and the output files.
+base_config: configs/dev.yaml
+name: dev
+seeds: [0, 1, 2]
+set:
+  model.epochs: 80        # dev LightGCN was still improving at the 40-epoch cap
+  archetypes.k: 0         # archetypes are measured by the archetypes_* variants only
+variants:
+  default: {}             # LightGCN, 3 layers, dim 64, reg 1e-4, uniform negatives, no edge dropout
+
+  # Model (same data as default)
+  layers_0: {model.layers: 0}         # plain matrix factorization with BPR
+  layers_1: {model.layers: 1}
+  layers_2: {model.layers: 2}
+  layers_4: {model.layers: 4}
+  edge_dropout_0.1: {model.edge_dropout: 0.1}
+  edge_dropout_0.2: {model.edge_dropout: 0.2}
+  neg_popularity: {model.neg_sampling: popularity}
+  dim_32: {model.dim: 32}
+  dim_128: {model.dim: 128}
+  reg_1e-5: {model.reg: 1.0e-5}
+  reg_1e-3: {model.reg: 1.0e-3}
+
+  # Data (each prepared into its own processed_dir; the test set differs from default's)
+  outliers_off: {data.outliers.enabled: false}
+  min_playtime_0: {data.min_playtime_minutes: 0}
+  min_playtime_120: {data.min_playtime_minutes: 120}
+  kcore_3_5: {data.min_user_items: 3, data.min_item_users: 5}
+  kcore_10_20: {data.min_user_items: 10, data.min_item_users: 20}
+
+  # Archetypes (refitted on the default runs' vectors; ranking is unchanged)
+  archetypes_centered: {archetypes.k: 5}
+  archetypes_uncentered: {archetypes.k: 5, archetypes.center: false}
