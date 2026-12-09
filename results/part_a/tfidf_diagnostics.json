@@ -1,0 +1,8 @@
+{
+  "n_games": 150,
+  "vocab_size": 10,
+  "svd_dim": 9,
+  "svd_explained_variance": 1.0,
+  "n_clusters": 6,
+  "silhouette": 0.6808
+}

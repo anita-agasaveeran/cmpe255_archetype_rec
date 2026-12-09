@@ -1,0 +1,26 @@
+# Association-rule recommender on the dev sample (python -m archetyperec ablate --spec configs/assoc.yaml).
+# Same seeds as configs/ablations.yaml, so every variant shares its split with the dev LightGCN runs of
+# that study; per-archetype variants take their segments from those runs (run them first:
+# ablate --only default). Settings tuned on validation: tune --config configs/dev.yaml --model assoc.
+base_config: configs/dev.yaml
+name: assoc_dev
+seeds: [0, 1, 2]
+set:
+  model.name: assoc
+  model.assoc_min_support: 0.005
+  model.assoc_min_confidence: 0.1
+  model.assoc_max_len: 2
+  model.assoc_metric: confidence
+  model.assoc_agg: max
+  archetypes.k: 0
+variants:
+  default: {}                                        # tuned global rules
+  len3: {model.assoc_max_len: 3}                     # also two games => one game
+  untuned: {model.assoc_min_support: 0.02, model.assoc_max_len: 3, model.assoc_agg: sum}
+  # Rules mined within each user's dominant archetype (K = 5, fitted on that seed's dev LightGCN run)
+  per_archetype: {model.assoc_segment_run: "artifacts/ablations/dev/dev_default_s{seed}"}
+  per_archetype_len3: {model.assoc_segment_run: "artifacts/ablations/dev/dev_default_s{seed}", model.assoc_max_len: 3}
+  per_archetype_sum: {model.assoc_segment_run: "artifacts/ablations/dev/dev_default_s{seed}", model.assoc_max_len: 3,
+                      model.assoc_agg: sum, model.assoc_min_support: 0.02}
+  # Reference: tuned item-kNN on the same splits
+  itemknn: {model.name: itemknn, model.knn_neighbors: 400}

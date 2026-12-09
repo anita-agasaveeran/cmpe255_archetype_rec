@@ -5,19 +5,26 @@ import json
 import shutil
 import time
 from dataclasses import replace
+from datetime import datetime, timezone
 from pathlib import Path
+
+import copy
 
 import numpy as np
 import pandas as pd
+import scipy.sparse as sp
 
+from .archetypes import aa
 from .archetypes.profile import ArchetypeModel, fit_archetypes, summarize
 from .config import Config, load_config
 from .data.clean import clean_interactions
 from .data.dataset import InteractionData, load_processed, save_processed
 from .data.split import split_per_user
-from .eval.metrics import evaluate
+from .eval.metrics import evaluate, evaluate_per_user
 from .models import EmbeddingRecommender, build_model
-from .serving.artifacts import save_archetypes, save_run
+from .models.baselines import ItemKNN, Popularity
+from .models.fold_in import FoldInRecommender
+from .serving.artifacts import ServingModel, save_archetypes, save_run
 
 
 def prepare(cfg: Config, synthetic: bool = False) -> dict:
@@ -65,8 +72,28 @@ def _tensorboard(cfg: Config):
     return SummaryWriter(log_dir=str(Path(cfg.tensorboard_dir) / cfg.run_name))
 
 
+def check_segment_run(cfg: Config) -> None:
+    """Per-archetype association rules need a run trained on the same data and split.
+
+    Archetypes from a run trained on another split would carry this split's test games
+    into the segments (leakage), so a mismatch is refused.
+    """
+    if cfg.model.name != "assoc" or not cfg.model.assoc_segment_run:
+        return
+    run_dir = Path(cfg.model.assoc_segment_run.format(seed=cfg.model.seed))
+    if not (run_dir / "config.yaml").exists():
+        raise ValueError(f"assoc_segment_run {run_dir} is not a run folder (no config.yaml)")
+    run = load_config(run_dir / "config.yaml")
+    mine = (Path(cfg.data.processed_dir).resolve(), cfg.split.seed, cfg.split.val_frac, cfg.split.test_frac)
+    theirs = (Path(run.data.processed_dir).resolve(), run.split.seed, run.split.val_frac, run.split.test_frac)
+    if mine != theirs:
+        raise ValueError(f"assoc_segment_run {run_dir} was trained on {theirs}, this run uses {mine}: "
+                         "the segments would leak test games")
+
+
 def train(cfg: Config, data: InteractionData | None = None, save: bool = True) -> dict:
     """Train ``cfg.model.name``, report validation and test metrics, and save the run."""
+    check_segment_run(cfg)
     data = data or load_processed(cfg.data.processed_dir)
     model = build_model(cfg.model)
     writer = _tensorboard(cfg)
@@ -77,7 +104,8 @@ def train(cfg: Config, data: InteractionData | None = None, save: bool = True) -
 
     def on_epoch(epoch, record):
         # One line per epoch so long runs (and their log files) show progress.
-        parts = [f"epoch {epoch:3d}", f"loss {record['bpr_loss']:.4f}", f"{record['seconds']:.1f}s"]
+        loss_key = next(k for k in record if k.endswith("_loss"))  # bpr_loss or bce_loss
+        parts = [f"epoch {epoch:3d}", f"{loss_key[:-5]} {record[loss_key]:.4f}", f"{record['seconds']:.1f}s"]
         sel = f"val_{cfg.eval.select_metric}"
         if sel in record:
             parts.append(f"{sel} {record[sel]:.4f}")
@@ -86,14 +114,16 @@ def train(cfg: Config, data: InteractionData | None = None, save: bool = True) -
             return
         for key, value in record.items():
             if key != "epoch" and isinstance(value, (int, float)):
-                writer.add_scalar(key.replace("val_", "val/").replace("bpr_loss", "train/bpr_loss"), value, epoch)
+                name = f"train/{key}" if key.endswith("_loss") else key.replace("val_", "val/")
+                writer.add_scalar(name, value, epoch)
 
     t0 = time.time()
     model.fit(data.train, data.val, evaluate=val_eval, on_epoch=on_epoch, select_metric=cfg.eval.select_metric)
     train_seconds = time.time() - t0
 
     val_metrics = val_eval(model)
-    test_metrics = evaluate(model, data.test, data.train + data.val, ks, cfg.eval.batch_users)
+    test_metrics, per_user = evaluate_per_user(model, data.test, data.train + data.val, ks, cfg.eval.batch_users)
+    per_user.insert(1, "user_id", data.user_ids[per_user.user_index.to_numpy()].astype(str))
     results = {
         "run_name": cfg.run_name,
         "model": cfg.model.name,
@@ -125,7 +155,93 @@ def train(cfg: Config, data: InteractionData | None = None, save: bool = True) -
         cfg.run_dir.mkdir(parents=True, exist_ok=True)
         (cfg.run_dir / "metrics.json").write_text(json.dumps(results, indent=2, default=float))
         results["run_dir"] = str(cfg.run_dir)
+    if save and isinstance(getattr(model, "rules", None), pd.DataFrame):
+        save_rules(cfg.run_dir / "rules.parquet", model.rules, data)
+    if save:
+        write_results(cfg, results, per_user)
     return results
+
+
+def save_rules(path: Path, rules: pd.DataFrame, data: InteractionData) -> None:
+    """Association rules with game ids and titles instead of column indices."""
+    ids = data.item_ids.astype(str)
+    titles = dict(zip(data.items.item_id.astype(str), data.items.title)) if "title" in data.items else {}
+    out = rules.copy()
+    out["antecedent_ids"] = [[ids[i] for i in a] for a in out.antecedent]
+    out["consequent_id"] = [ids[c] for c in out.consequent]
+    out["antecedent_titles"] = [[titles.get(i, i) for i in a] for a in out.antecedent_ids]
+    out["consequent_title"] = [titles.get(c, c) for c in out.consequent_id]
+    out["antecedent"] = out.antecedent.map(list)
+    out.to_parquet(path, index=False)
+
+
+# Settings that only say where files go; left out of runs.csv.
+_PATH_KEYS = {"artifacts_dir", "tensorboard_dir", "results_dir", "data.raw_dir"}
+
+
+def _flatten(d: dict, prefix: str = "") -> dict:
+    out = {}
+    for key, value in d.items():
+        name = f"{prefix}{key}"
+        if isinstance(value, dict):
+            out.update(_flatten(value, f"{name}."))
+        elif name not in _PATH_KEYS:
+            out[name] = str(value) if isinstance(value, (list, tuple)) else value
+    return out
+
+
+def run_row(cfg: Config, results: dict) -> dict:
+    """One ``runs.csv`` row: what was trained (every setting), how long it took, and how it scored."""
+    history = results.get("history") or []
+    sel = f"val_{cfg.eval.select_metric}"
+    evaluated = [h for h in history if sel in h]
+    best = max(evaluated, key=lambda h: h[sel]) if evaluated else None
+    row = {
+        "run_name": cfg.run_name,
+        "model": results["model"],
+        "finished_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "device": results.get("device"),
+        "train_seconds": results["train_seconds"],
+        "epochs_run": len(history) or None,
+        "best_epoch": best["epoch"] if best else None,
+        "n_users": results["n_users"],
+        "n_items": results["n_items"],
+        **_flatten(cfg.to_dict()),
+        **{f"val_{k}": v for k, v in results["val"].items()},
+        **{f"test_{k}": v for k, v in results["test"].items()},
+    }
+    if "archetypes" in results:
+        row["archetypes_variance_explained"] = results["archetypes"]["variance_explained"]
+    return row
+
+
+def write_results(cfg: Config, results: dict, per_user: pd.DataFrame) -> None:
+    """Write a run's evaluation output in two places.
+
+    In the run folder: ``per_user_test.parquet`` and (for iterative models) ``history.csv``.
+    In ``cfg.results_dir``, shared by every run: ``per_user/<run>.parquet``,
+    ``history/<run>.csv`` and one row in ``runs.csv`` (rerunning a run name replaces its row).
+    """
+    results_dir = Path(cfg.results_dir)
+    history = pd.DataFrame(results.get("history") or [])
+    targets = [(cfg.run_dir / "per_user_test.parquet", cfg.run_dir / "history.csv"),
+               (results_dir / "per_user" / f"{cfg.run_name}.parquet",
+                results_dir / "history" / f"{cfg.run_name}.csv")]
+    for per_user_path, history_path in targets:
+        per_user_path.parent.mkdir(parents=True, exist_ok=True)
+        per_user.to_parquet(per_user_path, index=False)
+        if len(history):
+            history_path.parent.mkdir(parents=True, exist_ok=True)
+            history.to_csv(history_path, index=False)
+        else:  # a rerun of this name with a non-iterative model: drop the old curve
+            history_path.unlink(missing_ok=True)
+
+    runs_path = results_dir / "runs.csv"
+    table = pd.DataFrame([run_row(cfg, results)])
+    if runs_path.exists():
+        old = pd.read_csv(runs_path)
+        table = pd.concat([old[old.run_name != cfg.run_name], table], ignore_index=True)
+    table.to_csv(runs_path, index=False)
 
 
 def compare(cfg: Config, model_names: list[str]) -> pd.DataFrame:
@@ -185,7 +301,8 @@ def refit_archetypes(run_dir: str | Path, ks: list[int], overrides: dict | None 
     if verbose:  # settings come from the run's config.yaml, so an old run keeps its old settings
         a = cfg.archetypes
         print(f"{len(user_factors)} users; settings from {run_dir / 'config.yaml'}: center={a.center}, "
-              f"n_iter={a.n_iter}, restarts={a.restarts}, fit_max_users={a.fit_max_users}, init={a.init}", flush=True)
+              f"n_iter={a.n_iter}, restarts={a.restarts}, fit_max_users={a.fit_max_users}, init={a.init}, "
+              f"trim={a.trim}", flush=True)
     for k in ks:
         acfg = replace(cfg.archetypes, k=int(k))
         t0 = time.time()
@@ -221,3 +338,105 @@ def refit_archetypes(run_dir: str | Path, ks: list[int], overrides: dict | None 
         if verbose:
             print(f"\nsaved K={model.k} as the archetypes of {run_dir}", flush=True)
     return table.reset_index(drop=True)
+
+
+# --------------------------------------------------------------------------- #
+# New-user fold-in evaluation
+# --------------------------------------------------------------------------- #
+class _FixedVectors(EmbeddingRecommender):
+    name = "learned"
+
+    def __init__(self, user_factors: np.ndarray, item_factors: np.ndarray):
+        self.user_factors, self.item_factors = user_factors, item_factors
+
+    def fit(self, train, val=None, **kwargs):
+        return self
+
+
+def keep_at_most(m: sp.csr_matrix, n: int, seed: int = 0) -> sp.csr_matrix:
+    """Keep a random ``n`` of each row's entries (rows with fewer keep them all)."""
+    m = sp.csr_matrix(m)
+    row = np.repeat(np.arange(m.shape[0]), np.diff(m.indptr))
+    order = np.lexsort((np.random.default_rng(seed).random(m.nnz), row))  # shuffled within each row
+    pos = np.empty(m.nnz, dtype=np.int64)
+    pos[order] = np.arange(m.nnz) - m.indptr[row[order]]
+    keep = pos < n
+    out = sp.csr_matrix((m.data[keep], (row[keep], m.indices[keep])), shape=m.shape)
+    out.sort_indices()
+    return out
+
+
+def evaluate_fold_in(run_dir: str | Path, overrides: dict | None = None, verbose: bool = True) -> pd.DataFrame:
+    """How well do new-user ("fold-in") vectors recommend, compared with the learned ones?
+
+    Warm-user stand-in for a cold-start split: every user's learned vector is ignored and
+    rebuilt from (a random ``n`` of) their training games with the run's fixed item vectors;
+    their test games are ranked exactly as in ``train`` (training and validation games
+    excluded). ``n_input="all"`` uses every training game, so ``learned`` there reproduces
+    the run's own test numbers. Item-kNN gets the same games as input; popularity ignores
+    them. For ``mean``/``bpr``, the archetype weights of the folded-in vector are compared
+    with the user's learned weights (``arch_tv``: total-variation distance, 0 = identical;
+    ``arch_same_top``: share of users whose main archetype is unchanged).
+
+    Writes ``<run>/fold_in.csv`` and ``<results_dir>/fold_in/<run_name>.csv``.
+    """
+    run_dir = Path(run_dir)
+    overrides = overrides or {}
+    bad = [key for key in overrides if not key.startswith(("fold_in.", "results_dir"))]
+    if bad:
+        raise ValueError(f"only fold_in.* and results_dir can be set here, got {bad}")
+    if not (run_dir / "embeddings.npz").exists():
+        raise ValueError(f"{run_dir} has no embeddings.npz: pass the folder of an svd or lightgcn run")
+    cfg = load_config(run_dir / "config.yaml", overrides)
+    fcfg, ks = cfg.fold_in, cfg.eval.ks
+    model = ServingModel.load(run_dir)
+    # The run's own split: ablation runs re-split the prepared data with their seed.
+    data = load_processed(cfg.data.processed_dir, cfg.split)
+    if len(data.user_ids) != len(model.user_ids) or not np.array_equal(data.user_ids.astype(str), model.user_ids):
+        raise ValueError(f"{cfg.data.processed_dir} is not the data {run_dir} was trained on")
+
+    truth, exclude = data.test, data.train + data.val
+    popularity = Popularity().fit(data.train)
+    knn = ItemKNN(neighbors=cfg.model.knn_neighbors).fit(data.train)
+    arche = model.archetypes
+    learned_w = None if arche is None else arche.weights
+    bpr_kwargs = {"steps": fcfg.steps, "lr": fcfg.lr, "reg": fcfg.reg, "prior": fcfg.prior, "seed": fcfg.seed}
+
+    rows = []
+    for n_input in fcfg.eval_n_input:
+        inputs = data.train if n_input == "all" else keep_at_most(data.train, int(n_input), fcfg.seed)
+        knn_in = copy.copy(knn)
+        knn_in.train = inputs  # item-kNN scores a user from whatever games they give it
+        candidates = [("popularity", lambda: popularity), ("itemknn", lambda: knn_in),
+                      ("mean", lambda: FoldInRecommender(model.item_factors, inputs, "mean")),
+                      ("bpr", lambda: FoldInRecommender(model.item_factors, inputs, "bpr", **bpr_kwargs))]
+        if n_input == "all":
+            candidates.insert(0, ("learned", lambda: _FixedVectors(model.user_factors, model.item_factors)))
+        for method, build in candidates:
+            t0 = time.time()
+            rec = build()
+            seconds = time.time() - t0
+            row = {"n_input": str(n_input), "method": method,
+                   "mean_input": round(float(inputs.getnnz(axis=1).mean()), 2),
+                   **evaluate(rec, truth, exclude, ks, cfg.eval.batch_users), "fold_in_seconds": round(seconds, 2)}
+            if learned_w is not None and method in ("mean", "bpr"):
+                x = rec.user_factors.astype(np.float64)
+                if arche.center is not None:
+                    x = x - arche.center
+                w = aa.solve_weights(x, arche.archetypes.astype(np.float64), iters=200)
+                row["arch_tv"] = float(0.5 * np.abs(w - learned_w).sum(1).mean())
+                row["arch_same_top"] = float((w.argmax(1) == learned_w.argmax(1)).mean())
+            rows.append(row)
+            if verbose:
+                sel = cfg.eval.select_metric
+                extra = f" | archetype TV {row['arch_tv']:.3f}, same top {row['arch_same_top']:.1%}" \
+                    if "arch_tv" in row else ""
+                print(f"[fold-in] n_input={n_input!s:>3} {method:10s} {sel} {row[sel]:.4f}{extra}", flush=True)
+
+    table = pd.DataFrame(rows)
+    table.insert(0, "run_name", cfg.run_name)
+    out = Path(cfg.results_dir) / "fold_in" / f"{cfg.run_name}.csv"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    table.to_csv(out, index=False)
+    table.to_csv(run_dir / "fold_in.csv", index=False)
+    return table

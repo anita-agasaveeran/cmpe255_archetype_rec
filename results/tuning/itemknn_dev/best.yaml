@@ -1,0 +1,5 @@
+study: itemknn_dev
+trial: 4
+val_ndcg@20: 0.2027458104519778
+set:
+  model.knn_neighbors: 400

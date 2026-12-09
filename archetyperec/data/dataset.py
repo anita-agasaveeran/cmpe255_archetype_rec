@@ -58,8 +58,18 @@ def save_processed(df: pd.DataFrame, items: pd.DataFrame, out_dir: str | Path) -
     items[items.item_id.isin(set(df.item_id))].to_parquet(out_dir / "items.parquet", index=False)
 
 
-def load_processed(out_dir: str | Path) -> InteractionData:
+def load_processed(out_dir: str | Path, split=None) -> InteractionData:
+    """The prepared data, with the split saved by ``prepare``, or a new one from ``split``.
+
+    ``split`` (a ``SplitConfig``) re-splits the cleaned interactions in memory. The split is
+    deterministic, so the seed used by ``prepare`` gives back exactly the saved split; the
+    ablation runner uses other seeds, and evaluating one of its runs needs that run's split.
+    """
     out_dir = Path(out_dir)
     df = pd.read_parquet(out_dir / "interactions.parquet")
     items = pd.read_parquet(out_dir / "items.parquet")
+    if split is not None:
+        from .split import split_per_user
+
+        df = split_per_user(df.drop(columns="split"), split.val_frac, split.test_frac, split.seed)
     return InteractionData.from_frame(df, items)

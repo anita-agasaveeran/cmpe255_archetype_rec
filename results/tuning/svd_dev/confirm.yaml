@@ -1,0 +1,13 @@
+base_config: configs/dev.yaml
+name: tuned_svd_dev
+seeds:
+- 0
+- 1
+- 2
+set:
+  model.name: svd
+  archetypes.k: 0
+variants:
+  default: {}
+  tuned:
+    model.svd_dim: 4

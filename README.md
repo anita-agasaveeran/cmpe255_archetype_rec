@@ -42,9 +42,12 @@ Real data (the two Steam files are about 77 MB together):
 ```bash
 python -m archetyperec download
 python -m archetyperec prepare
-python -m archetyperec train                       # LightGCN with configs/default.yaml
+python -m archetyperec train                       # tuned LightGCN, configs/default.yaml (GPU advised; --set model.device=mps on a Mac)
 python -m archetyperec compare                     # popularity, item-kNN, SVD, LightGCN on the same split
 python -m archetyperec archetypes --run-dir artifacts/lightgcn_default --k 4 5 6 7 8   # other archetype counts, no retraining
+python -m archetyperec fold-in --run-dir artifacts/lightgcn_default   # how well new users are served
+python -m archetyperec ablate --spec configs/ablations.yaml           # ablation study, 3 seeds per variant
+python -m archetyperec tune --model lightgcn --trials 60              # Optuna, selected on validation
 python -m archetyperec serve --run-dir artifacts/lightgcn_default
 ```
 
@@ -54,14 +57,33 @@ Training curves go to `runs/`: `tensorboard --logdir runs`.
 
 Run the tests with `pytest`.
 
-### Training on a GPU (Colab)
+### Training on a GPU
 
-[`notebooks/colab_train.ipynb`](notebooks/colab_train.ipynb) runs the full dataset on
-a Colab T4. It saves data, runs and TensorBoard logs to Google Drive, times five epochs
-before the full run, then shows the comparison table, the archetypes and a remix
-example. Training runs as a background process that logs to Drive, so a dropped
+**Apple-silicon Mac (used for the final runs).** PyTorch's MPS backend runs LightGCN on the
+Mac's GPU. The final study ran on an M4 Pro: 27 s per full-data epoch with the tuned
+settings. The graph propagation, the bulk of each step, is about 13 times slower on the
+same Mac's CPU. `device: auto` picks CUDA or the CPU, never MPS, so ask for it explicitly:
+
+```bash
+caffeinate -i python -m archetyperec ablate --spec configs/final.yaml --seeds 0 --set model.device=mps
+```
+
+`caffeinate` keeps the Mac awake for the 2 hours 10 minutes a seed took; keep it plugged in.
+Evaluation, archetype fitting and saving run on the CPU, as on Colab. MPS and CPU draw
+different random numbers, so their runs are not bit-identical: on the dev sample, the same
+split gave test nDCG@20 0.329 on MPS and 0.333 on the CPU, within the ±0.006 seed-to-seed
+spread. Within a study every model of a seed runs on the same machine, so the paired
+comparisons are unaffected.
+
+**Colab.** [`notebooks/colab_train.ipynb`](notebooks/colab_train.ipynb) runs the same study
+on a Colab T4, for when no local GPU is available; the free tier sometimes has no GPU to
+assign. It saves data, runs and TensorBoard logs to Google Drive,
+times five epochs of tuned LightGCN, runs `ablate --spec configs/final.yaml` (seed 0 of
+everything first, then seeds 1 and 2), then shows the results table, the archetypes,
+fold-in results and a remix example. Training runs as a background process that logs to Drive, so a dropped
 browser connection does not stop it: reconnect and rerun the cell to pick up the log.
-Open it in Colab with File → Open notebook → GitHub. While this repository is
+Open it in Colab with File → Open notebook → GitHub. Cell 3 checks out
+`BRANCH` (`part-b/tuning` until Part B is merged, then `main`); push that branch first. While this repository is
 private, add a read-only GitHub token as the Colab secret `GITHUB_TOKEN`; the notebook
 explains how.
 
@@ -107,9 +129,100 @@ everywhere.
 | `itemknn` | cosine similarity of co-ownership, top 100 neighbours per game | association-style baseline |
 | `svd` | PureSVD: truncated SVD of the user x game matrix | matrix-factorization baseline |
 | `lightgcn` | LightGCN graph convolution, BPR loss, early stopping on validation nDCG@20 | main model |
+| `assoc` | association rules mined with FP-Growth, globally or per archetype | frequent-pattern baseline with built-in explanations |
 
 Only `svd` and `lightgcn` produce user and game vectors, so only they are served and
 explained with archetypes.
+
+### Augmentation (LightGCN, both off by default)
+
+Image-style augmentation (crops, flips, noise) has no meaning for an ownership graph, so
+LightGCN augments the graph and the sampled negatives instead:
+
+- `model.edge_dropout: p` (DropEdge, the "ED" view of SGL): each epoch the propagation
+  graph keeps a random `1 - p` of the training edges and is renormalised. Every owned game
+  is still a training positive, so the model also has to predict games whose edge it did not
+  see. Validation, test and the saved vectors use the full graph.
+- `model.neg_sampling: popularity` with `model.neg_alpha: 0.75`: the negative game is drawn
+  with probability proportional to `count^alpha` (as in word2vec) instead of uniformly,
+  which pushes popular games down harder.
+
+With both off, training gives exactly the same vectors as before they existed. Their
+effect is measured in the ablation study below.
+
+### Design options (LightGCN, for ablations)
+
+LightGCN is defined by what it leaves out of graph convolution. Each choice can be undone
+on its own, so the ablation study measures it instead of citing it:
+
+| Setting | Default (LightGCN) | Alternative |
+|---|---|---|
+| `model.loss` | `bpr`: pairwise, -log σ(e_u·e_i − e_u·e_j) | `bce`: pointwise, -log σ(e_u·e_i) − log(1 − σ(e_u·e_j)) on the same triples |
+| `model.layer_transform` | `false` | `true`: a learned dim × dim matrix W_l per layer, as in NGCF/GCN (not regularised) |
+| `model.activation` | `none` | `leaky_relu` (slope 0.2, as in NGCF) after each layer |
+| `model.norm` | `symmetric`: D^-1/2 A D^-1/2 | `left`: D^-1 A, the plain average of a node's neighbours |
+| `model.layer_combine` | `mean` over layers 0..L | `last`: layer L only |
+
+With the defaults, training gives the same vectors as before these options existed.
+
+### Association rules (`archetyperec/models/assoc.py`)
+
+The frequent-pattern mining approach: each user's training library is a transaction, and
+FP-Growth (mlxtend) mines the game sets owned by at least `assoc_min_support` of users (up to
+`assoc_max_len` games). Every rule A ⇒ b with confidence ≥ `assoc_min_confidence` is kept:
+support is the share of users owning A and b, confidence the share of A's owners who also own
+b, lift the confidence over b's base rate. A game is scored by the rules whose left side the
+user owns, by their maximum or sum (`assoc_agg`) of confidence or lift (`assoc_metric`);
+games no rule reaches are ranked by popularity.
+
+**Per-archetype rules** (`assoc_segment_run`): users are grouped by their dominant archetype
+in a trained run (cluster, then mine within each segment), rules are mined in each group,
+and each user is scored with their own group's rules. The run must use the same data and
+split, or its archetypes would carry test games into the segments; `train` refuses a
+mismatch. `{seed}` in the path is replaced by the seed, so ablation studies can point at the
+LightGCN run of the same seed.
+
+Every rule is saved as `rules.parquet` in the run folder, and `top_rule(user, game)` returns
+the rule behind a recommendation, which is an explanation in itself:
+
+| Recommended | Because the user owns | Confidence | Lift |
+|---|---|---|---|
+| Left 4 Dead 2 | Counter-Strike | 0.53 | 1.3 |
+| PAYDAY 2 | The Ship: Murder Party | 0.52 | 1.9 |
+| No More Room in Hell | Red Crucible: Firestorm | 0.45 | 3.4 |
+
+Settings were tuned on validation (`tune --model assoc`, a grid of 96: support 0.005-0.05,
+confidence 0.05-0.2, length 2 or 3, confidence or lift, sum or max). The best: support
+0.005, confidence 0.1, length 2, confidence, max; below support 0.01 the gain was only
+0.001. Then `configs/assoc.yaml` compared variants on test, 3 seeds on the same splits as the
+LightGCN ablation (Δ against the tuned global rules, paired):
+
+| Variant | nDCG@20 | Δ (paired) | Recall@20 | Coverage@20 |
+|---|---|---|---|---|
+| `default`: tuned global rules | 0.292 ± 0.004 | — | 0.355 | 0.093 |
+| `len3`: also two games ⇒ one | 0.287 ± 0.004 | -0.005 ± 0.000 | 0.351 | 0.093 |
+| `untuned`: support 0.02, length 3, sum | 0.273 ± 0.004 | -0.019 ± 0.001 | 0.333 | 0.042 |
+| `per_archetype`: tuned settings, per segment | 0.278 ± 0.005 | -0.014 ± 0.001 | 0.351 | 0.357 |
+| `per_archetype_len3` | 0.266 ± 0.003 | -0.026 ± 0.001 | 0.342 | 0.338 |
+| `per_archetype_sum`: untuned settings, per segment | 0.285 ± 0.005 | -0.006 ± 0.001 | 0.350 | 0.086 |
+| item-kNN (tuned, 400 neighbours) | 0.292 ± 0.005 | +0.000 ± 0.001 | 0.354 | 0.201 |
+| LightGCN (`default` of the ablation study) | 0.318 ± 0.007 | +0.027 | 0.389 | 0.529 |
+
+- **Tuned rules tie with item-kNN** (Δ +0.000 ± 0.001). With one game on each side and the
+  maximum confidence, a rule score is a directional co-ownership similarity, which is what
+  item-kNN computes. LightGCN stays ahead of both (+0.027, better on every seed).
+- **Two-game antecedents do not help here** (-0.005, worse on every seed), against the
+  textbook expectation. A likely reason: pairs that clear the support threshold are mostly
+  popular games owned together, so their rules repeat what single-game rules already say,
+  with noisier confidence.
+- **Per-archetype rules trade accuracy for breadth.** With the tuned settings they cost
+  0.014 nDCG but quadruple coverage (0.36 vs 0.09): each segment's rules surface games that
+  are typical of that kind of player but too rare overall to clear the global thresholds.
+  With the untuned settings (sum over length-3 rules), segmenting helps instead: +0.012
+  over the same settings globally (`per_archetype_sum` vs `untuned`). Settings were tuned for
+  global rules only, so per-segment tuning may close the gap.
+- Mining takes seconds; per-archetype runs take 45-90 s, mostly fitting archetypes on the
+  segment run's vectors (those runs saved none).
 
 ## Evaluation (`archetyperec/eval/metrics.py`)
 
@@ -123,13 +236,22 @@ coverage, plus MRR.
 ([repository](https://github.com/anita-agasaveeran/Assignment5)): alternating FISTA projected
 gradient steps, FurthestSum / AA++ initialisation. `profile.py`:
 
-- subtracts the average user vector first. Without this, the shared "mainstream"
-  direction dominates: one archetype led for 96% of dev-sample users and the fit
-  explained 16% of the variance, against 14–26% per archetype and 31% centred
-  (`archetypes.center: false` turns it off for an ablation);
+- subtracts the average user vector first (`archetypes.center: false` turns it off). The
+  fit itself barely changes: archetypes are convex mixes of users and every user's weights
+  sum to 1, so shifting all vectors shifts the archetypes with them, and the weights and
+  remixes stay the same (ablation, 3 seeds: variance explained 0.306 either way). What
+  changes is how archetypes are described. Uncentred, every archetype also carries the
+  average player, so their game scores correlate at 0.54 and their top-15 lists share
+  about 30% of games; centred, 0.05 and none. Centring makes each archetype's top
+  games what sets it apart from the average player;
 - fits K archetypes on up to 20,000 user vectors (3 restarts, best fit kept, up to
   1,000 iterations with early stopping; 100 iterations was not enough), then computes
   weights for every user;
+- leaves the 1% of users furthest from the average user out of the fit
+  (`archetypes.trim: 0.01`; 0 turns it off). FurthestSum starts each archetype at an
+  outermost point, so without it a few dozen very distinctive players (WWII tactics, VR,
+  classic DOOM) each claimed an archetype that led for under 0.1% of players. The users
+  left out still get weights and remixes, and variance explained is measured on everyone;
 - describes each archetype by its top games (highest `a_k · v_i`) and its
   over-represented tags (tag share among its top 100 games divided by catalogue share);
 - **remixes** a user: moving the weights from `s` to `w` moves the user vector by
@@ -160,6 +282,47 @@ the archetypes it replaces are kept in `archetype_sweep/backup_k<K>.*`. Settings
 the run's `config.yaml`, and `--set archetypes.n_iter=1000 ...` changes them (other sections
 cannot change without retraining).
 
+### New users ("fold-in", `archetyperec/models/fold_in.py`)
+
+A visitor who is not in the training data lists a few games they play, and gets a vector
+built from those games' (fixed) vectors, so they get recommendations, archetype weights
+and remixes like any training user. NumPy only; one visitor takes a few milliseconds.
+
+- `mean`: the average of the chosen games' vectors.
+- `bpr` (default): starts from `mean` and runs 200 Adam steps of the model's own BPR loss
+  on the new vector only, with a pull back toward `mean` of strength `prior / n²` for `n`
+  games. Without that pull, BPR from 3 games overfits them and ranks below popularity.
+
+Settings live in the `fold_in` config section. `ServingModel` exposes it as
+`recommend_for_items(item_ids, k, method)` and `remix_for_items(item_ids, weights, k, method)`,
+which return `items` (as `recommend`, never one of the given games), `archetypes` (the
+visitor's weights, as `user_archetypes`), `n_input` (distinct games used) and `warning`
+(set when fewer than `fold_in.min_items` = 3 games were given). Duplicates are ignored, an
+empty list raises `ValueError`, and unknown IDs raise `UnknownItemsError` (a `KeyError`
+whose `item_ids` lists all of them).
+
+`python -m archetyperec fold-in --run-dir <run>` measures it. Until a split with whole
+users held out exists, it ignores every user's learned vector, rebuilds it from (a random 3,
+5, 10 or all of) their training games, and ranks their test games as in `train`. This is
+optimistic, since the item vectors were trained on these users' games. It compares
+`learned` (the run's own vectors), `popularity`, `itemknn` (scored from the same games),
+`mean` and `bpr`, and for folded-in vectors reports how far their archetype weights are from
+the learned ones (`arch_tv`, total-variation distance) and how often the main archetype
+matches (`arch_same_top`). It uses the run's own split (`split` in its `config.yaml`), so
+ablation and final runs, which re-split the data per seed, are scored on their own test
+games. Output: `<run>/fold_in.csv` and `results/fold_in/<run>.csv`.
+Dev sample, test nDCG@20 (the item-vector run is `lightgcn` from the table below):
+
+| Games given | popularity | item-kNN | mean | bpr | learned |
+|---|---|---|---|---|---|
+| 3 | 0.254 | 0.246 | 0.277 | **0.278** | |
+| 5 | 0.254 | 0.266 | 0.280 | **0.288** | |
+| 10 | 0.254 | 0.279 | 0.281 | **0.300** | |
+| all (median 19) | 0.254 | 0.286 | 0.281 | **0.318** | 0.317 |
+
+With every training game, `bpr` gives the same main archetype as the learned vector for
+87% of users (`mean`: 76%); from 3 games, 55%.
+
 Archetype names are placeholders (`Archetype 1` ...) until someone writes real ones.
 
 On the synthetic data, where four archetypes are planted with two favourite genres
@@ -167,9 +330,27 @@ each, the fitted archetypes recover all four genre pairs.
 
 ## Results
 
+[`configs/final.yaml`](configs/final.yaml) is an ablation spec (see Ablation study) for
+the final runs, 3 seeds each, every model on the same split per seed:
+
+| Variant | What |
+|---|---|
+| `default` | tuned LightGCN (see Hyperparameter tuning); `final_default_s0` is the run to serve |
+| `popularity`, `itemknn`, `svd` | the baselines, tuned (`knn_neighbors` 400, `svd_dim` 4) |
+| `lightgcn_untuned`, `itemknn_untuned`, `svd_untuned` | the previous defaults, to check that the dev-sample tuning carries over |
+| `outliers_off` | cleaning without outlier removal (a data variant: different test set) |
+
+The summary's Δ columns are each variant minus tuned LightGCN, seed by seed, and
+`per_user/` holds every run's per-user test metrics for paired significance tests. The
+runs were trained on an Apple M4 Pro GPU (see Training on a GPU): tuned LightGCN took
+about 40 minutes (27 s per epoch), pre-tuning LightGCN about 26 minutes, and each seed
+about 2 hours 10 minutes in all. On a free Colab T4 each LightGCN run takes roughly 30-60
+minutes, and a session may not fit all 3 seeds. Either way the study resumes where it
+stopped.
+
 ### Full dataset
 
-`configs/default.yaml`, trained on a Colab T4 with `notebooks/colab_train.ipynb`.
+`configs/default.yaml` (the tuned settings), `configs/final.yaml` for the 3-seed study.
 
 | Cleaning step | Users | Games | Interactions |
 |---|---|---|---|
@@ -179,43 +360,83 @@ each, the fitted archetypes recover all four genre pairs.
 | at least 30 minutes played | 66,797 | 7,786 | 2,268,483 |
 | k-core (5 games per user, 10 users per game) | **56,391** | **4,800** | **2,234,249** |
 
-Density is 0.83%. Split: 1,611,806 train, 197,306 validation and 425,137 test interactions.
+Density is 0.83%. Split: about 1.61M train, 197k validation and 425k test interactions
+(each seed draws its own split of every user's games).
 
-Test set, full-catalogue ranking:
+Test set, full-catalogue ranking, mean over 3 seeds (± std over seeds for nDCG@20). Δ is
+the paired difference from tuned LightGCN, seed by seed (mean ± std):
 
-| Model | Recall@20 | nDCG@20 | Recall@50 | nDCG@50 | Coverage@20 | Train time |
-|---|---|---|---|---|---|---|
-| popularity | 0.301 | 0.251 | 0.434 | 0.294 | 1.5% | 0 s |
-| item-kNN | 0.339 | 0.285 | 0.476 | 0.330 | 18.4% | 0.9 s (CPU) |
-| PureSVD (8 factors) | 0.315 | 0.249 | 0.465 | 0.298 | 4.7% | 0.6 s (CPU) |
-| **LightGCN** | **0.385** | **0.319** | **0.539** | **0.370** | **48.4%** | 33 min (T4) |
+| Model | Recall@20 | nDCG@20 | Recall@50 | nDCG@50 | Coverage@20 | Δ nDCG@20 | Train time |
+|---|---|---|---|---|---|---|---|
+| **LightGCN, tuned** | **0.397** | **0.330 ± 0.001** | **0.554** | **0.381** | 36.3% | | 40 min (M4 Pro GPU) |
+| LightGCN, pre-tuning | 0.385 | 0.319 ± 0.001 | 0.539 | 0.370 | 52.6% | −0.011 ± 0.001 | 26 min |
+| item-kNN, tuned (400 neighbours) | 0.348 | 0.290 ± 0.001 | 0.490 | 0.336 | 18.7% | −0.040 ± 0.001 | 0.5 s (CPU) |
+| item-kNN, pre-tuning (100) | 0.340 | 0.286 ± 0.001 | 0.478 | 0.331 | 18.5% | −0.044 ± 0.001 | 0.4 s |
+| PureSVD, tuned (4 factors) | 0.335 | 0.276 ± 0.001 | 0.482 | 0.323 | 2.9% | −0.054 ± 0.000 | 0.2 s |
+| PureSVD, pre-tuning (8) | 0.315 | 0.250 ± 0.001 | 0.467 | 0.299 | 4.6% | −0.080 ± 0.001 | 0.1 s |
+| popularity | 0.301 | 0.250 ± 0.001 | 0.436 | 0.294 | 1.4% | −0.080 ± 0.000 | 0 s |
 
-- LightGCN's nDCG@20 is 12% above item-kNN and 27% above popularity, and its top-20
-  lists use 48% of the catalogue against 1.5% for popularity.
-- LightGCN took about 49 s per epoch. Validation nDCG@20 peaked at 0.231 at epoch 25,
-  then fell while the training loss kept dropping (mild overfitting); early stopping
-  ended training at epoch 40 and kept the epoch-25 model. A stronger `model.reg` is the
-  first thing to try.
-- PureSVD is no better than popularity here either (see the dev-sample notes).
+- Tuned LightGCN's nDCG@20 is 14% above tuned item-kNN and 32% above popularity. The
+  paired per-user differences are clear in every seed: 95% bootstrap intervals over
+  players of +0.039 to +0.042 against item-kNN and +0.078 to +0.081 against popularity
+  (seed 0). Against item-kNN, LightGCN ranks better for 54% of players and worse for 28%
+  (the rest tie).
+- **The dev-sample tuning carries over.** The gains on the full data match the dev
+  sample's: LightGCN +0.011 (dev +0.011), PureSVD +0.026 (dev +0.027), item-kNN +0.004
+  (dev +0.004). Tuned LightGCN beats pre-tuning LightGCN in every seed (paired intervals
+  +0.009 to +0.013) and for 43% of players against 35% for whom it is worse.
+- **Tuning traded catalogue coverage for accuracy.** Tuned LightGCN's top-20 lists use
+  36% of the catalogue against 53% before tuning; on the dev sample the drop was smaller
+  (53% to 47%). It is still far broader than the baselines.
+- **Tuning also cured the overfitting.** Pre-tuning LightGCN peaks at epoch 28 on average
+  (25-30) and then degrades while the training loss keeps falling; tuned LightGCN, with
+  36 times the L2 penalty, keeps improving until epoch 73 (65-85).
+- **Outlier removal makes no measurable difference** to accuracy: without it nDCG@20 is
+  0.329 ± 0.002 and coverage 34.5%. These runs keep 56,480 players and 5,001 games, so
+  their test set differs and the comparison is approximate. One of them stopped at the
+  120-epoch cap while still improving slightly.
+- By library size (tuned LightGCN, 3 seeds): nDCG@20 0.286 for players with 5 or fewer
+  known games, 0.301 for 6-10, 0.329 for 11-20, 0.340 for 21-50 and 0.355 above 50. The
+  lead over item-kNN grows from +0.002 to +0.057 across these groups. 15% of players get
+  no test game in their top 20, 49% of those with 5 or fewer games.
+- The earlier single run of the pre-tuning settings on a Colab T4 (split seed 42, 33
+  minutes) scored 0.319, the same as `lightgcn_untuned` here.
 
-Six archetypes (`archetypes.k: 6`) explain 28.6% of the variance of the centred user vectors:
+Six archetypes (`archetypes.k: 6`, `archetypes.trim: 0.01`, served run `final_default_s0`)
+explain 22.4% of the variance of the centred user vectors:
 
-| # | Leads for | Over-represented tags | Example top games |
-|---|---|---|---|
-| 1 | 19.9% | Rogue-lite, Rogue-like, Dungeon Crawler | Darkest Dungeon, Rogue Legacy, FTL: Faster Than Light |
-| 2 | 16.8% | Military, War, World War II, RTS | Empire: Total War, Wargame: Airland Battle, Company of Heroes |
-| 3 | 22.6% | Free to Play, Massively Multiplayer, Survival | BLOCKADE 3D, Unturned, Brick-Force |
-| 4 | 7.7% | Touch-Friendly, 2D, Puzzle (weak lifts) | Anomaly: Warzone Earth, Really Big Sky, Dead Bits |
-| 5 | 21.5% | MOBA, Massively Multiplayer, Free to Play (weak lifts) | S.K.I.L.L. - Special Force 2, Counter-Strike: Global Offensive, Soccer Manager |
-| 6 | 11.5% | Third-Person Shooter, Stealth, Story Rich | DmC: Devil May Cry, Batman: Arkham Knight, Rise of the Tomb Raider |
+| # | Leads for | Mean weight | Over-represented tags | Example top games |
+|---|---|---|---|---|
+| 1 | 17.0% | 0.17 | 2D, Great Soundtrack, Difficult | Super Meat Boy, The Binding of Isaac, FEZ, Bastion |
+| 2 | 16.6% | 0.16 | Massively Multiplayer, Free to Play, PvP | Trove, Unturned, Brawlhalla, Robocraft |
+| 3 | 19.8% | 0.18 | Hidden Object, Point & Click, Casual | Heroes of SoulCraft, Pyramid Raid, Soccer Manager |
+| 4 | 21.6% | 0.19 | Atmospheric, Shooter, Third-Person Shooter | Tomb Raider, Max Payne 3, BioShock Infinite, Hitman: Absolution |
+| 5 | 15.1% | 0.16 | Realistic, Sandbox, Simulation | Kerbal Space Program, Cities: Skylines, Prison Architect, Arma 3 |
+| 6 | 9.9% | 0.14 | Warhammer 40K, Magic, Fantasy | Torchlight II, XCOM: Enemy Unknown, Dawn of War II, Divinity: Original Sin |
 
-Archetypes 1, 2, 3 and 6 are clear. Archetype 4 is mostly little-played bundle-style
-games, and archetype 5 is a mixed bag whose remixed lists are close to archetype 3's, so
-K = 6 is probably one too many; `python -m archetyperec archetypes --k 4 5 6 7 8` (notebook
-cell 12) compares other values. Remix example: a player led 64% by archetype 3 gets
-Company of Heroes, Chivalry: Medieval Warfare and Red Orchestra 2 when moved fully to
-archetype 2, and Naruto Shippuden: Ultimate Ninja Storm 3, DmC and Saints Row IV when
-moved to archetype 6.
+Fitted on every player, the tuned vectors gave unbalanced archetypes: 15.7% of variance,
+two broad archetypes leading for 93% of players and three niches (WWII tactics, VR, classic
+1990s shooters) for under 0.1% each, at every K from 3 to 10. A few dozen very distinctive
+players were enough to hold an archetype each. Leaving the 1% furthest from the average out
+of the fit (see Archetypes above) fixes this at every K tried:
+
+| K | Variance explained, untrimmed | Variance explained, 1% left out | Smallest share led, 1% left out | Largest score corr., 1% left out |
+|---|---|---|---|---|
+| 4 | 13.2% | 16.7% | 20.0% | 0.16 |
+| 5 | 14.3% | 19.8% | 12.9% | 0.25 |
+| 6 | 15.7% | 22.4% | 9.9% | 0.31 |
+| 7 | 17.1% | 24.7% | 8.9% | 0.35 |
+| 8 | 20.1% | 27.0% | 4.1% | 0.32 |
+
+At K = 6 the players kept are fitted better (22.9% vs 15.8%), and the 1% left out lose
+little (14.0% vs 14.7%). Leaving out 5% gave about the same (22.1%). K = 7 adds an
+action-RPG/Dark Souls archetype. Archetype 3 is the weakest: its top games are little-played
+free-to-play and bundle titles, probably players with few real games. A player with 21 games,
+led 68% by archetype 4 and 27% by archetype 3, gets Garry's Mod, PAYDAY 2 and Half-Life 2;
+moved fully to archetype 1 they get The Binding of Isaac, Super Meat Boy and Terraria, to
+archetype 5 Kerbal Space Program and Rust, and to archetype 6 Civilization V, XCOM and
+Torchlight II. To compare settings without retraining:
+`python -m archetyperec archetypes --run-dir artifacts/ablations/final/final_default_s0 --k 4 5 6 7 8 --set archetypes.trim=0.05`.
 
 ### Dev sample
 
@@ -235,6 +456,200 @@ experiments. Tuning notes: learning rate 0.005 beat 0.001 (nDCG@20 0.317 vs 0.27
 this data is dominated by popular games. Its five archetypes (variance explained 0.31,
 each leading for 14-26% of users) were free-to-play MMO/PvP, shooters, grand strategy and
 war, 2D indie platformers, and fantasy RPGs.
+
+## Ablation study (`archetyperec/ablate.py`)
+
+```bash
+python -m archetyperec ablate --spec configs/ablations.yaml              # every variant, 3 seeds
+python -m archetyperec ablate --only default layers_0 --seeds 0          # a subset
+python -m archetyperec ablate --dry-run                                  # list the runs only
+```
+
+The spec names a base config, the seeds, settings for every run, and the variants, each a
+set of `--set`-style overrides. A seed sets both `model.seed` and `split.seed`, and every
+variant with the same seed gets the same split, so each variant is compared with `default`
+seed by seed (paired). Variants fall into three groups by the keys they change:
+
+- **model**: trained on the base data, directly comparable with `default`;
+- **data** (any `data.*` key): prepared once into their own `processed_dir`, then split per
+  seed. These change the users, games or positives, so **the test set is not default's**;
+  they are marked `same_test_set = False` (and `*` when printed) and their deltas are only
+  indicative;
+- **archetypes** (only `archetypes.*` keys): archetypes are refitted on the `default` run's
+  vectors for the same seed, and only archetype numbers are reported.
+
+Output goes to `results/ablations/<name>/`: `seeds.csv` (one row per variant and seed;
+finished rows are skipped on a rerun, so an interrupted study resumes), `summary.csv` (per
+variant: mean and std over seeds of every metric, and `delta_<metric>_mean`/`_std`, the
+paired difference from `default`), plus the usual `runs.csv`, `per_user/` and `history/`.
+
+### Results: dev sample, 3 seeds
+
+`configs/ablations.yaml`: 75 runs, 80 epochs each, about 1.5 hours on a laptop CPU. Test
+metrics, mean ± std over seeds. Δ is the paired difference from `default` (seed by seed),
+mean ± std.
+
+| Variant | nDCG@20 | Δ vs default (paired) | Recall@20 | Coverage@20 | Best epoch |
+|---|---|---|---|---|---|
+| `default` | 0.318 ± 0.007 | — | 0.389 | 0.529 | 41 |
+| `layers_0` | 0.274 ± 0.005 | -0.044 ± 0.001 | 0.337 | 0.369 | 8 |
+| `layers_1` | 0.307 ± 0.006 | -0.011 ± 0.001 | 0.377 | 0.472 | 16 |
+| `layers_2` | 0.314 ± 0.006 | -0.004 ± 0.001 | 0.386 | 0.484 | 25 |
+| `layers_4` | 0.320 ± 0.006 | +0.002 ± 0.001 | 0.392 | 0.578 | 68 |
+| `edge_dropout_0.1` | 0.318 ± 0.007 | -0.000 ± 0.001 | 0.389 | 0.526 | 41 |
+| `edge_dropout_0.2` | 0.319 ± 0.007 | +0.001 ± 0.001 | 0.391 | 0.543 | 47 |
+| `neg_popularity` | 0.277 ± 0.004 | -0.041 ± 0.004 | 0.343 | 0.372 | 8 |
+| `dim_32` | 0.313 ± 0.006 | -0.005 ± 0.001 | 0.384 | 0.556 | 68 |
+| `dim_128` | 0.320 ± 0.007 | +0.002 ± 0.000 | 0.392 | 0.538 | 32 |
+| `reg_1e-5` | 0.314 ± 0.009 | -0.004 ± 0.003 | 0.386 | 0.466 | 33 |
+| `reg_1e-3` | 0.326 ± 0.007 | +0.008 ± 0.002 | 0.396 | 0.523 | 73 |
+
+- **Graph propagation is what makes LightGCN work.** With 0 layers (plain matrix
+  factorization with BPR) nDCG@20 drops by 0.044 and coverage by 0.16. Each layer helps
+  less than the one before. A 4th layer adds only 0.002 and needs 68 epochs instead of 41.
+- **Stronger regularization is the one clear win** (+0.008, better on every seed). Its best
+  epoch, 73 of 80, means it was still improving: tuning should try `reg` above 1e-3 with
+  more epochs.
+- **Edge dropout does nothing measurable on dev** (within ±0.001). It may matter more on the
+  full data, where the base model overfits after epoch 25.
+- **Popularity negatives hurt** (-0.041), and lower coverage too: validation nDCG peaks
+  at epoch 8 and early stopping keeps that model.
+- Embedding size: 32 is slightly worse, 128 slightly better than 64.
+
+LightGCN's design choices, each undone on its own (see Design options above):
+
+| Variant | nDCG@20 | Δ vs default (paired) | Recall@20 | Coverage@20 | Best epoch |
+|---|---|---|---|---|---|
+| `default` | 0.318 ± 0.007 | — | 0.389 | 0.529 | 41 |
+| `loss_bce` | 0.314 ± 0.005 | -0.004 ± 0.002 | 0.386 | 0.448 | 63 |
+| `transform` | 0.295 ± 0.009 | -0.023 ± 0.007 | 0.362 | 0.423 | 29 |
+| `leaky_relu` | 0.319 ± 0.008 | +0.001 ± 0.001 | 0.390 | 0.467 | 44 |
+| `ngcf_style` (transform + LeakyReLU) | 0.294 ± 0.012 | -0.024 ± 0.008 | 0.362 | 0.392 | 33 |
+| `norm_left` | 0.313 ± 0.007 | -0.005 ± 0.001 | 0.388 | 0.643 | 41 |
+| `combine_last` | 0.286 ± 0.006 | -0.032 ± 0.001 | 0.350 | 0.167 | 79 |
+
+- **The per-layer weight matrices are what hurts** (-0.023, worse on every seed), alone or
+  with LeakyReLU (NGCF-style, -0.024). They also stop improving sooner (best epoch 29 vs 41):
+  with ID embeddings as the only input they add parameters to fit, not information. This
+  is LightGCN's argument, measured.
+- **LeakyReLU alone changes nothing** in accuracy (+0.001 ± 0.001) but lowers coverage
+  (0.47 vs 0.53), so leaving it out, as LightGCN does, costs nothing and keeps the model
+  simpler.
+- **Using only the last layer is the worst choice** (-0.032) and collapses coverage to 0.17:
+  deep-layer embeddings are over-smoothed toward popular games, and averaging in layer 0
+  keeps each user's own signal. Its best epoch, 79 of 80, means it was still improving, so
+  part of the gap is slower training, but its coverage shows the smoothing.
+- **BPR beats BCE slightly** (-0.004 ± 0.002, worse on every seed) and BCE learns more
+  slowly (best epoch 63) with lower coverage: the ranking metrics reward the pairwise
+  objective.
+- **Symmetric normalization is slightly more accurate** (left: -0.005 ± 0.001, worse on
+  every seed), but left normalization covers far more of the catalogue (0.64 vs 0.53). With
+  D^-1/2 A D^-1/2 a game's propagated vector is a sum over its owners divided by
+  sqrt(degree), so its length grows with popularity and popular games score higher; with
+  D^-1 A it is the plain average of its owners, whatever their number. Popularity is
+  predictive on this data, so the symmetric form wins on nDCG and loses on coverage.
+
+Data variants change the users, games or positives, so their numbers are on **different test
+sets** and are not comparable with `default` or with each other:
+
+| Variant (own test set) | Users | Games | nDCG@20 | Recall@20 | Coverage@20 |
+|---|---|---|---|---|---|
+| `default` | 4,228 | 1,639 | 0.318 ± 0.007 | 0.389 | 0.529 |
+| `outliers_off` | 4,163 | 1,624 | 0.320 ± 0.003 | 0.392 | 0.526 |
+| `min_playtime_0` | 4,443 | 2,962 | 0.351 ± 0.001 | 0.364 | 0.538 |
+| `min_playtime_120` | 4,024 | 1,120 | 0.324 ± 0.001 | 0.425 | 0.619 |
+| `kcore_3_5` | 4,540 | 2,448 | 0.314 ± 0.005 | 0.382 | 0.404 |
+| `kcore_10_20` | 3,604 | 1,082 | 0.331 ± 0.002 | 0.379 | 0.742 |
+
+- Counting every owned game (`min_playtime_0`) raises nDCG but lowers recall: users hold
+  more test games, and unplayed purchases are noisier positives.
+- A smaller catalogue (`kcore_10_20`, `min_playtime_120`) makes coverage easy, so coverage
+  is not comparable across these rows.
+- `outliers_off` on dev mostly measures a different sample. The 5,000 users are drawn after
+  outlier removal, so turning it off draws other users, only about 50 of whom are outliers
+  (1% of all users). The outlier ablation needs the full data to mean anything.
+
+Archetypes (K = 5, refitted on the `default` vectors): variance explained 0.306 ± 0.010
+centred and 0.306 ± 0.010 uncentred; the largest score correlation between two archetypes is
+0.05 centred and 0.54 uncentred (see Archetypes above).
+
+## Hyperparameter tuning (`archetyperec/tune.py`)
+
+```bash
+python -m archetyperec tune --config configs/dev.yaml --model lightgcn --trials 60 --set model.epochs=120
+python -m archetyperec tune --config configs/dev.yaml --model svd          # every svd_dim, 2-64
+python -m archetyperec tune --config configs/dev.yaml --model itemknn      # every knn_neighbors value
+python -m archetyperec ablate --spec results/tuning/lightgcn_dev/confirm.yaml   # tuned vs. default on test
+```
+
+Each trial trains one model on the prepared split and is scored on **validation** nDCG@20
+(`eval.select_metric`); tuning never reads the test split. Search spaces (`SPACES` in
+`tune.py`):
+
+| Model | Parameters | Sampler |
+|---|---|---|
+| LightGCN | `dim` ∈ {32, 64, 128, 256}, `layers` 1-4, `lr` 1e-4-1e-2 (log), `reg` 1e-6-1e-2 (log), `batch_size` ∈ {1024, 2048, 4096}, `edge_dropout` 0-0.3 | TPE (multivariate, 10 random start-up trials) with a median pruner |
+| PureSVD | `svd_dim` ∈ {2, 4, ..., 64} | grid: every value once |
+| item-kNN | `knn_neighbors` ∈ {20, 50, 100, 200, 400} | grid: every value once |
+| association rules | `assoc_min_support` ∈ {0.005, 0.01, 0.02, 0.05}, `assoc_min_confidence` ∈ {0.05, 0.1, 0.2}, `assoc_max_len` ∈ {2, 3}, `assoc_metric` ∈ {confidence, lift}, `assoc_agg` ∈ {sum, max} | grid: all 96 once |
+
+LightGCN reports its validation score at every evaluation epoch, and the median pruner
+stops a trial that is below the median of earlier trials at the same epoch (after 5
+trials and the first 3 evaluations). Early stopping (`model.patience`) still applies within
+a trial. The baselines are tuned too, so the comparison with LightGCN is fair.
+
+The study lives in SQLite (`results/tuning/<study>/study.db`), so an interrupted study
+resumes, and `--trials` is a total: rerunning with a larger number adds the difference.
+Resuming with different fixed settings (`--config`, `--set`) is refused. Output, next to
+the database:
+
+- `trials.csv`: one row per trial: state (complete or pruned), parameters, every
+  validation metric, seconds, epochs run and best epoch;
+- `intermediate.csv`: validation score per trial and evaluation epoch (pruning curves);
+- `history.csv`: score and best-so-far per finished trial (optimization history);
+- `importance.csv`: fANOVA parameter importance (LightGCN);
+- `best.yaml`: the best settings as dotted keys for `--set`;
+- `confirm.yaml`: an ablation spec with `default` and `tuned` variants, so the tuned
+  settings are checked on test with paired seeds after selection.
+
+Optuna's own plots work on the database: `optuna.visualization.plot_param_importances(
+optuna.load_study(study_name="lightgcn_dev", storage="sqlite:///results/tuning/lightgcn_dev/study.db"))`.
+Every trial is also logged to TensorBoard's HParams tab: `tensorboard --logdir runs/tuning`.
+
+### Results: dev sample
+
+Studies on `configs/dev.yaml` (LightGCN with `--set model.epochs=120`), CPU. LightGCN: 60
+trials, 21 finished and 39 pruned, 20 minutes in all (7 of them on pruned trials); the
+baselines took seconds. Then each study's `confirm.yaml` compared the best setting with the current default on
+**test**, 3 seeds, paired (default and tuned share every split).
+
+| Model | Best setting (validation) | Val nDCG@20, default → tuned | Test nDCG@20, default → tuned | Δ test nDCG@20 (paired) | Δ test coverage@20 |
+|---|---|---|---|---|---|
+| LightGCN | `dim` 128, `layers` 2, `lr` 7.9e-3, `reg` 3.6e-3, `batch_size` 4096, `edge_dropout` 0.16 | 0.233 → 0.245 | 0.318 ± 0.007 → 0.329 ± 0.006 | +0.011 ± 0.001 | −0.054 |
+| PureSVD | `svd_dim` 4 (default 8) | 0.186 → 0.206 | 0.249 ± 0.003 → 0.275 ± 0.004 | +0.027 ± 0.002 | −0.029 |
+| item-kNN | `knn_neighbors` 400 (default 100) | 0.211 → 0.214 | 0.287 ± 0.005 → 0.292 ± 0.005 | +0.004 ± 0.001 | +0.008 |
+
+- Tuning helps every model and the order is unchanged: tuned LightGCN (0.329) is still
+  ahead of tuned item-kNN (0.292), tuned SVD (0.275) and popularity (0.254). The lead over
+  the best baseline grows slightly, from +0.031 (both at default) to +0.037 (both tuned).
+- LightGCN's gain comes mainly from **much stronger regularization** with a higher learning
+  rate: fANOVA importance is `reg` 0.41, `lr` 0.25, `layers` 0.19, `edge_dropout` 0.12,
+  `dim` 0.02, `batch_size` 0.01. This matches the ablation lead (`reg_1e-3` was the only
+  variant above default and still improving at 80 epochs). Edge dropout made no
+  difference in the ablation at the default `reg`, yet the top 5 trials all use 0.15-0.25.
+- The top trials agree: all of the best 5 use `dim` 128, `layers` 2, `batch_size` 4096,
+  `lr` 7.9-9.5e-3 and `reg` 2.0-3.9e-3 (val 0.2367-0.2381), so the optimum is a broad
+  region, not a lucky point.
+- Both tuned SVD and tuned LightGCN cover fewer games in their top 20 (coverage −0.03 and
+  −0.05): tuning for nDCG trades some catalogue coverage. Item-kNN with more neighbours
+  covers slightly more.
+- Caveat on the pruner: it compares trials at the same epoch, so slow starters (low `lr`)
+  are stopped early (39 of 60 trials, 27 of them at epoch 12). The study is therefore biased
+  toward fast-learning settings; that is the intended trade-off for the time budget, but
+  low-`lr`/long-training settings are under-explored.
+- The full-data runs confirmed these settings (3 seeds: LightGCN +0.011 ± 0.001, PureSVD
+  +0.026, item-kNN +0.004; see Results), so `configs/default.yaml` now uses them, with
+  `epochs` 120 because the tuned model trains longer.
 
 ## API (`archetyperec/serving/api.py`)
 
@@ -257,22 +672,54 @@ The server loads only NumPy files from the run folder, so it needs no GPU or PyT
 ```
 archetyperec/
   config.py            all settings (dataclasses <-> YAML)
-  cli.py               download | prepare | train | compare | serve
+  cli.py               download | prepare | train | compare | archetypes | fold-in | ablate | tune | serve
   pipeline.py          prepare -> train -> evaluate -> archetypes -> save
+  ablate.py            ablation study: config variants x seeds, mean ± std and paired deltas
+  tune.py              Optuna studies on the validation split (LightGCN, SVD, item-kNN)
   data/                download, Steam parsing, cleaning, outliers, split, sparse matrices, synthetic data
-  models/              popularity, item-kNN, PureSVD, LightGCN
+  models/              popularity, item-kNN, PureSVD, LightGCN, association rules, new-user fold-in
   eval/metrics.py      ranking metrics
   archetypes/          AA solver and player profiles
   serving/             run artifacts and the REST API
-configs/               default (full data), dev (5k users), synthetic (smoke test)
-notebooks/             colab_train.ipynb: full-data GPU run on Colab
+configs/               default (full data), dev (5k users), synthetic (smoke test), ablations (study spec),
+                       final (full-data final runs), assoc (association-rule study); the last two are ablation specs
+notebooks/             colab_train.ipynb: full-data GPU run on Colab (the final runs used a Mac GPU instead)
+docs/                  design_choices.md (why each loss, layer, augmentation... with evidence), model_card.md,
+                       report/ (Methods section; ablation and tuning results write-up)
 tests/                 pytest suite on synthetic data
 ```
 
 Generated folders (`data/`, `artifacts/`, `runs/`) are git-ignored and rebuilt by the CLI.
+`results/` is committed, except the per-player tables (`per_user/`, Parquet) and the Optuna
+databases (`study.db`), which are large or rebuildable.
 
 ## Run folder
 
 `artifacts/<run_name>/` holds `config.yaml`, `metrics.json` (validation history, test
-metrics, data report), `embeddings.npz`, `ids.npz`, `seen.npz`, `archetypes.npz`,
-`archetypes.json` and `items.parquet`.
+metrics, data report), `per_user_test.parquet`, `history.csv` (LightGCN only),
+`embeddings.npz`, `ids.npz`, `seen.npz`, `archetypes.npz`, `archetypes.json` and
+`items.parquet`. Popularity, item-kNN and association-rule runs have no vectors, so their
+folders hold only `metrics.json` and `per_user_test.parquet`, plus `rules.parquet` for
+association rules (every rule with its game ids and titles, support, confidence, lift and
+segment).
+
+## Results folder
+
+Every `train` (and each model in `compare`) also writes to `results/` (`results_dir` in
+the config), which collects all runs in one place for analysis and plotting:
+
+| File | Contents |
+|---|---|
+| `runs.csv` | one row per run: run name, model, finish time, device, train seconds, epochs run, best epoch, every config setting as a dotted column (`model.dim`, `data.min_playtime_minutes`, ...), and every validation (`val_`) and test (`test_`) metric. Rerunning a run name replaces its row |
+| `per_user/<run>.parquet` | test metrics for every evaluated user (see below) |
+| `fold_in/<run>.csv` | written by `fold-in`: one row per input size and method, with the test metrics, `mean_input` (games given on average), `fold_in_seconds`, `arch_tv` and `arch_same_top` |
+| `tuning/<study>/` | written by `tune`: `study.db`, `trials.csv`, `intermediate.csv`, `history.csv`, `importance.csv`, `best.yaml`, `confirm.yaml` (see Hyperparameter tuning) |
+| `history/<run>.csv` | one row per epoch: `epoch`, `bpr_loss`, `seconds`, and `val_` metrics on evaluation epochs (LightGCN only) |
+
+Per-user columns: `user_index`, `user_id`, `n_seen` (games already known: train +
+validation), `n_heldout` (test games), `first_hit_rank` (1-based, 0 = no hit in the top
+max(K)), `mrr`, `recall@K`, `precision@K`, `hit@K`, `ndcg@K` for each K, and `top_items`
+(the top max(K) recommended item indices, best first; item index i is row i of the run's
+`items.parquet`). Column means equal the aggregate test metrics, and runs on the same split
+share user indices, so models can be compared user by user (paired bootstrap, Wilcoxon) and
+split by user group (library size, dominant archetype).

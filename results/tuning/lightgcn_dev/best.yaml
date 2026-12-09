@@ -1,0 +1,10 @@
+study: lightgcn_dev
+trial: 20
+val_ndcg@20: 0.23809032260506835
+set:
+  model.dim: 128
+  model.layers: 2
+  model.lr: 0.007890583661909789
+  model.reg: 0.0036236300725288073
+  model.batch_size: 4096
+  model.edge_dropout: 0.15506192862521326

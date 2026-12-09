@@ -45,7 +45,7 @@ class SplitConfig:
 
 @dataclass
 class ModelConfig:
-    name: str = "lightgcn"  # popularity | itemknn | svd | lightgcn
+    name: str = "lightgcn"  # popularity | itemknn | svd | lightgcn | assoc
     dim: int = 64
     # LightGCN
     layers: int = 3
@@ -56,11 +56,33 @@ class ModelConfig:
     batch_size: int = 4096
     eval_every: int = 5
     patience: int = 3
+    # Augmentation (models/lightgcn.py); the defaults turn both off.
+    # Share of training edges dropped from the propagation graph each epoch.
+    edge_dropout: float = 0.0
+    neg_sampling: str = "uniform"  # uniform | popularity (p ~ count^neg_alpha)
+    neg_alpha: float = 0.75
+    # Design options (models/lightgcn.py); the defaults are LightGCN, the rest are ablations.
+    loss: str = "bpr"  # bpr | bce
+    activation: str = "none"  # none | leaky_relu
+    layer_transform: bool = False  # NGCF-style weight matrix per layer
+    norm: str = "symmetric"  # symmetric (D^-1/2 A D^-1/2) | left (D^-1 A)
+    layer_combine: str = "mean"  # mean over layers 0..L | last (layer L only)
     device: str = "auto"  # auto | cpu | cuda | mps
     # PureSVD: few factors work best on this popularity-heavy data (dev sample: 4-8 >> 32-64).
     svd_dim: int = 8
     # Item-kNN
     knn_neighbors: int = 100
+    # Association rules (models/assoc.py): FP-Growth on training libraries. Tuned on the dev
+    # validation split (README "Association rules"); length 3 and sum were both worse.
+    assoc_min_support: float = 0.005
+    assoc_min_confidence: float = 0.1
+    assoc_max_len: int = 2  # 2: one game => one game; 3: also two games => one game
+    assoc_metric: str = "confidence"  # confidence | lift: what a rule adds to a game's score
+    assoc_agg: str = "max"  # sum | max over the rules that apply
+    # Per-archetype rules: a trained run whose archetypes split the users into segments
+    # ("{seed}" in the path is replaced by model.seed). It must use the same data and split.
+    assoc_segment_run: str | None = None
+    assoc_segment_k: int = 5  # archetypes fitted on the run's vectors if it has none saved
     seed: int = 42
 
 
@@ -77,6 +99,10 @@ class ArchetypeConfig:
     restarts: int = 3
     # Archetypes are fitted on at most this many users; every user then gets weights.
     fit_max_users: int = 20000
+    # Share of users furthest from the average user left out of the fit (0 = none). A few dozen
+    # very distinctive players otherwise each claim an archetype that leads for almost nobody;
+    # they still get weights, and variance explained is still measured on every user.
+    trim: float = 0.0
     top_items: int = 15
     seed: int = 0
 
@@ -90,15 +116,37 @@ class EvalConfig:
 
 
 @dataclass
+class FoldInConfig:
+    """Vectors for new users built from games they list (see models/fold_in.py)."""
+    method: str = "bpr"  # mean | bpr
+    # bpr settings, chosen on the dev validation split. From every training game, bpr is within
+    # noise of the learned user vectors (nDCG@20 0.229 vs 0.227; mean 0.200); from 3 games it
+    # matches mean thanks to `prior` (0.198 vs 0.197; 0.179 without it).
+    steps: int = 200
+    lr: float = 0.01
+    reg: float = 0.03
+    # Pull toward the mean vector with strength prior / n_games^2 (see models/fold_in.py).
+    prior: float = 3.0
+    seed: int = 0
+    # Fewer games than this still get recommendations, with a warning that they are less reliable.
+    min_items: int = 3
+    # Input sizes for `fold-in` evaluation; "all" uses every training game of each user.
+    eval_n_input: list = field(default_factory=lambda: ["all", 3, 5, 10])
+
+
+@dataclass
 class Config:
     run_name: str = "default"
     artifacts_dir: str = "artifacts"
     tensorboard_dir: str = "runs"
+    # Shared results across runs: runs.csv, per_user/<run>.parquet, history/<run>.csv.
+    results_dir: str = "results"
     data: DataConfig = field(default_factory=DataConfig)
     split: SplitConfig = field(default_factory=SplitConfig)
     model: ModelConfig = field(default_factory=ModelConfig)
     archetypes: ArchetypeConfig = field(default_factory=ArchetypeConfig)
     eval: EvalConfig = field(default_factory=EvalConfig)
+    fold_in: FoldInConfig = field(default_factory=FoldInConfig)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

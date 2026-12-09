@@ -1,0 +1,6 @@
+step,users,games,interactions,density_pct
+1. Raw Steam libraries,70912,10978,5153209,0.662
+2. Remove bot-like (1%),70197,10768,5056780,0.669
+3. Games with metadata,68090,9021,4212862,0.686
+4. Playtime >= 30 min,66797,7786,2268483,0.436
+5. k-core (5u / 10g),56391,4800,2234249,0.825

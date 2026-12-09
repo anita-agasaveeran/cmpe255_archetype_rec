@@ -14,18 +14,20 @@ A run folder holds everything inference needs, with no torch dependency:
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import scipy.sparse as sp
 
+from ..archetypes import aa
 from ..archetypes.profile import ArchetypeModel
-from ..config import Config
+from ..config import Config, FoldInConfig, load_config
 from ..data.dataset import InteractionData
 from ..eval.metrics import top_k
 from ..models.base import EmbeddingRecommender
+from ..models.fold_in import FOLD_IN_METHODS, fold_in
 
 
 def _json_default(o):
@@ -61,6 +63,14 @@ def save_archetypes(run_dir: str | Path, archetypes: ArchetypeModel, stem: str =
     (run_dir / f"{stem}.json").write_text(json.dumps(archetypes.descriptions, indent=2, default=_json_default))
 
 
+class UnknownItemsError(KeyError):
+    """Some of the given item IDs are not in the model's catalogue; ``item_ids`` lists them."""
+
+    def __init__(self, item_ids: list[str]):
+        self.item_ids = item_ids
+        super().__init__(f"unknown items: {item_ids}")
+
+
 @dataclass
 class ServingModel:
     """Read-only recommender loaded from a run folder."""
@@ -73,6 +83,7 @@ class ServingModel:
     items: pd.DataFrame
     archetypes: ArchetypeModel | None
     metrics: dict
+    fold_in_cfg: FoldInConfig = field(default_factory=FoldInConfig)
 
     def __post_init__(self):
         self._user_index = {u: i for i, u in enumerate(self.user_ids)}
@@ -90,9 +101,12 @@ class ServingModel:
             arche = ArchetypeModel(a["A"], a["S"], float(a["variance_explained"]), desc,
                                    a["center"] if "center" in a.files else None)
         metrics = json.loads((run_dir / "metrics.json").read_text())
+        # Runs saved before fold-in existed have no fold_in section and get the defaults.
+        fold_in_cfg = load_config(run_dir / "config.yaml").fold_in if (run_dir / "config.yaml").exists() \
+            else FoldInConfig()
         return cls(emb["user_factors"], emb["item_factors"], ids["user_ids"], ids["item_ids"],
                    sp.load_npz(run_dir / "seen.npz").tocsr(), pd.read_parquet(run_dir / "items.parquet"),
-                   arche, metrics)
+                   arche, metrics, fold_in_cfg)
 
     # ------------------------------------------------------------------ #
     def user_index(self, user_id: str) -> int:
@@ -128,12 +142,14 @@ class ServingModel:
         u = self.user_index(user_id)
         return self._rank(self.user_factors[u], self.seen[u].indices, k)
 
+    def _format_weights(self, w: np.ndarray) -> list[dict]:
+        return [{"archetype": int(k), "label": self.archetypes.descriptions[k]["label"], "weight": float(w[k])}
+                for k in np.argsort(-w)]
+
     def user_archetypes(self, user_id: str) -> list[dict]:
         if self.archetypes is None:
             raise RuntimeError("this run has no archetypes")
-        w = self.archetypes.weights[self.user_index(user_id)]
-        return [{"archetype": int(k), "label": self.archetypes.descriptions[k]["label"], "weight": float(w[k])}
-                for k in np.argsort(-w)]
+        return self._format_weights(self.archetypes.weights[self.user_index(user_id)])
 
     def remix(self, user_id: str, weights: list[float], k: int = 10) -> list[dict]:
         if self.archetypes is None:
@@ -141,6 +157,67 @@ class ServingModel:
         u = self.user_index(user_id)
         vec = self.archetypes.remix(self.user_factors[u], self.archetypes.weights[u], np.asarray(weights))
         return self._rank(vec, self.seen[u].indices, k)
+
+    # ---------------------------- new users ---------------------------- #
+    def fold_in_items(self, item_ids: list[str], method: str | None = None) -> tuple[np.ndarray, np.ndarray]:
+        """Vector for a visitor who plays ``item_ids``, and the item indices it was built from.
+
+        Duplicates are dropped. Raises ``UnknownItemsError`` (a ``KeyError``) listing every
+        unknown ID, and ``ValueError`` for an empty list or an unknown method.
+        """
+        cfg = self.fold_in_cfg
+        method = method or cfg.method
+        if method not in FOLD_IN_METHODS:
+            raise ValueError(f"unknown fold-in method {method!r}; choose from {list(FOLD_IN_METHODS)}")
+        ids = list(dict.fromkeys(str(i) for i in item_ids))
+        if not ids:
+            raise ValueError("give at least one item ID")
+        unknown = [i for i in ids if i not in self._item_index]
+        if unknown:
+            raise UnknownItemsError(unknown)
+        idx = np.array([self._item_index[i] for i in ids], dtype=np.int64)
+        row = sp.csr_matrix((np.ones(len(idx), dtype=np.float32), (np.zeros(len(idx), dtype=np.int64), idx)),
+                            shape=(1, len(self.item_ids)))
+        kwargs = {"steps": cfg.steps, "lr": cfg.lr, "reg": cfg.reg, "prior": cfg.prior, "seed": cfg.seed} \
+            if method == "bpr" else {}
+        return fold_in(self.item_factors, row, method, **kwargs)[0], idx
+
+    def _fold_in_weights(self, vec: np.ndarray) -> np.ndarray:
+        x = vec.astype(np.float64)
+        if self.archetypes.center is not None:
+            x = x - self.archetypes.center
+        return aa.solve_weights(x[None, :], self.archetypes.archetypes.astype(np.float64), iters=200)[0]
+
+    def _fold_in_response(self, items: list[dict], n_input: int, weights: np.ndarray | None) -> dict:
+        out = {"items": items, "n_input": n_input,
+               "archetypes": None if weights is None else self._format_weights(weights), "warning": None}
+        if n_input < self.fold_in_cfg.min_items:
+            out["warning"] = (f"only {n_input} game(s) given; recommendations are more reliable with at least "
+                              f"{self.fold_in_cfg.min_items}")
+        return out
+
+    def recommend_for_items(self, item_ids: list[str], k: int = 10, method: str | None = None) -> dict:
+        """Recommendations for a new visitor from the games they play.
+
+        Returns ``items`` (the same dicts as ``recommend``, never one of the given games),
+        ``archetypes`` (their weights, as ``user_archetypes``; None if the run has no
+        archetypes), ``n_input`` (distinct games used) and ``warning`` (None, or a note
+        when fewer than ``fold_in.min_items`` games were given).
+        """
+        vec, idx = self.fold_in_items(item_ids, method)
+        weights = None if self.archetypes is None else self._fold_in_weights(vec)
+        return self._fold_in_response(self._rank(vec, idx, k), len(idx), weights)
+
+    def remix_for_items(self, item_ids: list[str], weights: list[float], k: int = 10,
+                        method: str | None = None) -> dict:
+        """``recommend_for_items`` re-ranked with new archetype weights (as ``remix``)."""
+        if self.archetypes is None:
+            raise RuntimeError("this run has no archetypes")
+        vec, idx = self.fold_in_items(item_ids, method)
+        current = self._fold_in_weights(vec)
+        remixed = self.archetypes.remix(vec, current.astype(np.float32), np.asarray(weights))
+        target = np.asarray(weights, dtype=np.float64)
+        return self._fold_in_response(self._rank(remixed, idx, k), len(idx), target / target.sum())
 
     def similar_items(self, item_id: str, k: int = 10) -> list[dict]:
         i = self.item_index(item_id)
