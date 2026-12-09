@@ -31,7 +31,7 @@ against 53%). They are now the defaults in `configs/default.yaml`. Full table:
 
 | Choice | Decision | Strongest evidence |
 |---|---|---|
-| Model | LightGCN (graph propagation over the user-game graph) | 0 layers (plain MF): Δ −0.044; tuned LightGCN beats tuned item-kNN by +0.037 (full data: +0.040) |
+| Model | LightGCN (graph propagation over the user-game graph) | 0 layers (plain MF): Δ −0.044; tuned LightGCN beats tuned item-kNN by +0.037 (full data: +0.040); EASE beats LightGCN by +0.024 but has no player vectors for archetypes |
 | Loss | BPR (pairwise) | BCE: Δ −0.004 ± 0.002, worse on every seed |
 | Activation | none | LeakyReLU: Δ +0.001 ± 0.001 (no gain), lower coverage |
 | Per-layer weights | none | weight matrices: Δ −0.023 ± 0.007; with LeakyReLU (NGCF-style) −0.024 |
@@ -59,7 +59,7 @@ the user-game ownership graph, `E^(l+1) = Â E^(l)`, and the final embedding is 
 layers 0..L. The score of a game for a user is the dot product of their final embeddings.
 
 **Alternatives.** Popularity; item-kNN on co-ownership; PureSVD (truncated SVD of the
-interaction matrix); association rules (FP-Growth); plain matrix factorization with BPR
+interaction matrix); EASE (closed-form item-item weights); association rules (FP-Growth); plain matrix factorization with BPR
 (LightGCN with 0 layers); NGCF-style graph convolution (weight matrices and non-linearities,
 see below).
 
@@ -74,6 +74,20 @@ is what the archetype explanations and remixes need.
 LightGCN leads the best baseline by +0.037 (0.329 vs item-kNN 0.292; 95% bootstrap interval
 of the per-user paired difference on seed 0: +0.035 to +0.042). PureSVD (0.275), association
 rules (0.292) and popularity (0.255) trail.
+
+**EASE is more accurate, and why LightGCN is still the model.** EASE (Steck, WWW 2019),
+added late, learns a game x game weight matrix in closed form (one inverse of a 4,800 x 4,800
+matrix, about a second). On the full data, with λ = 300 tuned on validation, it scores 0.354
+against 0.330 for tuned LightGCN: +0.024 in every seed (seed 0 paired 95% interval +0.022 to
++0.024) and in every library-size group, though with lower coverage (27% vs 36%). So
+LightGCN is not chosen for accuracy. It is chosen because the product needs a vector per
+player: archetypes are found among player vectors, a player's weights and remixes rebuild
+that vector, and a new visitor is folded in as a vector. EASE scores a library through the
+game x game matrix and has no player vector to decompose. EASE is also the weaker choice
+for the app's "build my library" visitors: on the 5,639 cold-start players it beats BPR
+fold-in only from a full library (+0.014) and loses from 10, 5 and 3 games (−0.013, −0.044,
+−0.072; from 3 games it is below popularity). A hybrid that ranks with EASE and explains with
+LightGCN would therefore have to switch models at around 10-13 games, so it was not built.
 
 ## Loss: BPR
 

@@ -10,7 +10,7 @@ ablation spec the study writes (see below).
 * **LightGCN**: TPE sampler and a median pruner. The model reports its validation score at
   every evaluation epoch (``trial.report``), and a trial whose score is below the median
   of earlier trials at the same epoch is stopped. Search space: ``SPACES["lightgcn"]``.
-* **svd, itemknn, assoc**: their spaces are small grids (32, 5 and 96 settings), so every
+* **svd, itemknn, ease, assoc**: their spaces are small grids (32, 5, 7 and 96 settings), so every
   setting is tried once (grid sampler) instead of sampling some twice.
 
 The study is stored in SQLite, so an interrupted study resumes, and ``--trials`` is the
@@ -61,6 +61,7 @@ SPACES: dict[str, dict[str, tuple]] = {
     },
     "svd": {"model.svd_dim": ("int", 2, 64, 2)},
     "itemknn": {"model.knn_neighbors": ("cat", [20, 50, 100, 200, 400])},
+    "ease": {"model.ease_lambda": ("cat", [10, 30, 100, 300, 1000, 3000, 10000])},
     "assoc": {
         "model.assoc_min_support": ("cat", [0.005, 0.01, 0.02, 0.05]),
         "model.assoc_min_confidence": ("cat", [0.05, 0.1, 0.2]),

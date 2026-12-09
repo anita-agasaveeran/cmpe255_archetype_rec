@@ -6,7 +6,7 @@ from archetyperec.eval.metrics import evaluate
 from archetyperec.models import build_model
 
 
-@pytest.mark.parametrize("name", ["popularity", "itemknn", "svd", "lightgcn"])
+@pytest.mark.parametrize("name", ["popularity", "itemknn", "svd", "ease", "lightgcn"])
 def test_models_train_and_score(small_data, name):
     cfg = ModelConfig(name=name, dim=16, svd_dim=8, layers=2, epochs=3, batch_size=1024, lr=0.01, eval_every=1)
     model = build_model(cfg).fit(small_data.train, small_data.val)
@@ -24,6 +24,7 @@ def test_learned_models_beat_popularity(small_data):
     pop = ndcg("popularity")
     assert ndcg("svd") > pop
     assert ndcg("lightgcn") > pop
+    assert ndcg("ease", ease_lambda=50.0) > pop
 
 
 def test_augmentation_settings_reach_lightgcn():
@@ -123,3 +124,23 @@ def test_lightgcn_variants_train(small_data, opt):
           evaluate=lambda mm: evaluate(mm, small_data.val, small_data.train, [10]), select_metric="ndcg@10")
     assert np.isfinite(m.user_factors).all() and m.best_val > 0
     assert f"{m.loss}_loss" in m.history[0]
+
+
+def test_ease_matches_its_constrained_least_squares_solution():
+    # EASE: min ||X - X B||^2 + lam ||B||^2 with diag(B) = 0. Column j only uses the other
+    # columns, so it is a ridge regression of game j on every other game.
+    import scipy.sparse as sp
+
+    from archetyperec.models.baselines import EASE
+
+    rng = np.random.default_rng(0)
+    x = (rng.random((40, 6)) < 0.4).astype(np.float64)
+    lam = 3.0
+    model = EASE(lam=lam).fit(sp.csr_matrix(x))
+    assert np.allclose(np.diag(model.B), 0)
+    for j in range(6):
+        others = [i for i in range(6) if i != j]
+        a = x[:, others]
+        w = np.linalg.solve(a.T @ a + lam * np.eye(5), a.T @ x[:, j])
+        assert np.allclose(model.B[others, j], w, atol=1e-5)
+    assert np.allclose(model.score(np.arange(3)), x[:3] @ model.B, atol=1e-5)

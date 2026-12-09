@@ -3,9 +3,9 @@ from __future__ import annotations
 
 from ..config import ModelConfig
 from .base import EmbeddingRecommender, Recommender
-from .baselines import ItemKNN, Popularity, PureSVD
+from .baselines import EASE, ItemKNN, Popularity, PureSVD
 
-MODEL_NAMES = ("popularity", "itemknn", "svd", "lightgcn", "assoc")
+MODEL_NAMES = ("popularity", "itemknn", "svd", "ease", "lightgcn", "assoc")
 
 
 def build_model(cfg: ModelConfig) -> Recommender:
@@ -13,6 +13,8 @@ def build_model(cfg: ModelConfig) -> Recommender:
         return Popularity()
     if cfg.name == "itemknn":
         return ItemKNN(neighbors=cfg.knn_neighbors)
+    if cfg.name == "ease":
+        return EASE(lam=cfg.ease_lambda)
     if cfg.name == "svd":
         return PureSVD(dim=cfg.svd_dim, seed=cfg.seed)
     if cfg.name == "assoc":

@@ -75,7 +75,7 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--dry-run", action="store_true", help="list the runs without training")
     p.add_argument("--set", nargs="*", metavar="KEY=VALUE", help="overrides for every run, e.g. model.device=cuda")
     p = with_config(sub.add_parser("tune", help="tune hyperparameters with Optuna on the validation split"))
-    p.add_argument("--model", default="lightgcn", choices=["lightgcn", "svd", "itemknn", "assoc", "fold_in"],
+    p.add_argument("--model", default="lightgcn", choices=["lightgcn", "svd", "itemknn", "ease", "assoc", "fold_in"],
                    help="fold_in tunes the new-player settings of a trained run (needs --run-dir)")
     p.add_argument("--run-dir", help="for --model fold_in: the trained run whose game vectors are used")
     p.add_argument("--trials", type=int, default=60, help="total trials; a resumed study runs the difference")

@@ -1,4 +1,4 @@
-"""Non-neural baselines: popularity, item-kNN (co-occurrence) and PureSVD."""
+"""Non-neural baselines: popularity, item-kNN (co-occurrence), PureSVD and EASE."""
 from __future__ import annotations
 
 import numpy as np
@@ -80,3 +80,35 @@ class PureSVD(EmbeddingRecommender):
         self.item_factors = svd.components_.T.astype(np.float32)  # V
         self.explained_variance_ratio = svd.explained_variance_ratio_
         return self
+
+
+class EASE(Recommender):
+    """Embarrassingly Shallow Autoencoder (Steck, WWW 2019): a closed-form item-item model.
+
+    Learns a game x game weight matrix B that rebuilds each library from the other games
+    in it, ``min ||X - X B||^2 + lam ||B||^2`` with ``diag(B) = 0`` (a game may not predict
+    itself). The solution is ``P = (X^T X + lam I)^-1``, ``B_ij = -P_ij / P_jj``, and a
+    player's scores are ``x_u B``. Unlike item-kNN's cosine similarities, the weights are
+    fitted jointly, so two games that are always owned together do not both count fully.
+    One dense inverse of an n_items x n_items matrix (4,800 games on the full data: a few
+    seconds, about 180 MB in float64).
+    """
+
+    name = "ease"
+
+    def __init__(self, lam: float = 500.0):
+        self.lam = lam
+
+    def fit(self, train, val=None, **kwargs):
+        x = sp.csr_matrix(train, dtype=np.float64)
+        gram = (x.T @ x).toarray()
+        gram[np.diag_indices_from(gram)] += self.lam
+        p = np.linalg.inv(gram)
+        b = p / -np.diag(p)  # column j divided by -P_jj
+        b[np.diag_indices_from(b)] = 0.0
+        self.B = b.astype(np.float32)
+        self.train = train
+        return self
+
+    def score(self, users):
+        return np.asarray(self.train[users] @ self.B, dtype=np.float32)
