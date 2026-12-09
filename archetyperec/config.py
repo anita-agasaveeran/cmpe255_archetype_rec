@@ -61,6 +61,12 @@ class ModelConfig:
     edge_dropout: float = 0.0
     neg_sampling: str = "uniform"  # uniform | popularity (p ~ count^neg_alpha)
     neg_alpha: float = 0.75
+    # Design options (models/lightgcn.py); the defaults are LightGCN, the rest are ablations.
+    loss: str = "bpr"  # bpr | bce
+    activation: str = "none"  # none | leaky_relu
+    layer_transform: bool = False  # NGCF-style weight matrix per layer
+    norm: str = "symmetric"  # symmetric (D^-1/2 A D^-1/2) | left (D^-1 A)
+    layer_combine: str = "mean"  # mean over layers 0..L | last (layer L only)
     device: str = "auto"  # auto | cpu | cuda | mps
     # PureSVD: few factors work best on this popularity-heavy data (dev sample: 4-8 >> 32-64).
     svd_dim: int = 8

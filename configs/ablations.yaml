@@ -22,6 +22,13 @@ variants:
   dim_128: {model.dim: 128}
   reg_1e-5: {model.reg: 1.0e-5}
   reg_1e-3: {model.reg: 1.0e-3}
+  # LightGCN's design choices (models/lightgcn.py), each undone on its own
+  loss_bce: {model.loss: bce}                                # pointwise instead of pairwise BPR
+  transform: {model.layer_transform: true}                   # a weight matrix per layer
+  leaky_relu: {model.activation: leaky_relu}                 # a non-linearity per layer
+  ngcf_style: {model.layer_transform: true, model.activation: leaky_relu}   # both, as in NGCF
+  norm_left: {model.norm: left}                              # D^-1 A instead of D^-1/2 A D^-1/2
+  combine_last: {model.layer_combine: last}                  # last layer instead of the mean over layers
 
   # Data (each prepared into its own processed_dir; the test set differs from default's)
   outliers_off: {data.outliers.enabled: false}

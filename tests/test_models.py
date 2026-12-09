@@ -72,3 +72,54 @@ def test_augmented_lightgcn_beats_popularity(small_data, aug):
     assert score > pop
     plain, _ = ndcg("lightgcn")
     assert not np.array_equal(model.user_factors, plain.user_factors)
+
+
+def test_design_options_reach_lightgcn():
+    cfg = ModelConfig(name="lightgcn", loss="bce", activation="leaky_relu", layer_transform=True, norm="left",
+                      layer_combine="last")
+    m = build_model(cfg)
+    assert (m.loss, m.activation, m.layer_transform, m.norm, m.layer_combine) == \
+        ("bce", "leaky_relu", True, "left", "last")
+    for bad in ({"loss": "hinge"}, {"activation": "relu6"}, {"norm": "right"}, {"layer_combine": "sum"}):
+        with pytest.raises(ValueError):
+            build_model(ModelConfig(name="lightgcn", **bad))
+
+
+def test_left_normalization_averages_neighbours(small_data):
+    from archetyperec.models.lightgcn import normalized_adjacency
+
+    left = normalized_adjacency(small_data.train, "left").to_dense().numpy()
+    rows = left.sum(1)
+    has_edges = np.asarray(small_data.train.sum(1)).ravel() > 0
+    assert np.allclose(rows[:small_data.n_users][has_edges], 1, atol=1e-5)  # each row is an average
+    sym = normalized_adjacency(small_data.train).to_dense().numpy()
+    assert np.allclose(sym, sym.T, atol=1e-6) and not np.allclose(left, left.T)
+
+
+def test_layer_combine_last_and_transforms():
+    import torch
+
+    from archetyperec.models.lightgcn import LightGCN
+
+    torch.manual_seed(0)
+    emb = torch.randn(5, 4)
+    adj = torch.eye(5).to_sparse()  # identity graph: every layer is the input, times W
+    w = [2 * torch.eye(4), 3 * torch.eye(4)]
+    last = LightGCN(layers=2, layer_combine="last", device="cpu")._propagate(emb, adj, w)
+    assert torch.allclose(last, 6 * emb)
+    mean = LightGCN(layers=2, device="cpu")._propagate(emb, adj, w)
+    assert torch.allclose(mean, (1 + 2 + 6) / 3 * emb)
+    act = LightGCN(layers=1, activation="leaky_relu", layer_combine="last", device="cpu")._propagate(-emb.abs(), adj)
+    assert torch.allclose(act, -0.2 * emb.abs())
+
+
+@pytest.mark.parametrize("opt", [{"loss": "bce"}, {"layer_transform": True, "activation": "leaky_relu"},
+                                 {"norm": "left"}, {"layer_combine": "last"}])
+def test_lightgcn_variants_train(small_data, opt):
+    cfg = ModelConfig(name="lightgcn", dim=16, layers=2, epochs=4, batch_size=1024, lr=0.01, eval_every=2,
+                      device="cpu", **opt)
+    m = build_model(cfg)
+    m.fit(small_data.train, small_data.val,
+          evaluate=lambda mm: evaluate(mm, small_data.val, small_data.train, [10]), select_metric="ndcg@10")
+    assert np.isfinite(m.user_factors).all() and m.best_val > 0
+    assert f"{m.loss}_loss" in m.history[0]
