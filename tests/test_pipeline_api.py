@@ -90,3 +90,36 @@ def test_refit_archetypes_without_retraining(small_cfg):
     user = m.user_ids[0]
     assert len(m.remix(user, [0, 1], 5)) == 5
     assert (np.load(f"{run_dir}/archetype_sweep/backup_k3.npz")["A"].shape[0]) == 3
+
+
+def test_train_writes_results(small_cfg):
+    from dataclasses import replace
+    from pathlib import Path
+
+    import pandas as pd
+    import pytest
+
+    prepare(small_cfg, synthetic=True)
+    cfg = replace(small_cfg, run_name="results_check")
+    res = train(cfg)
+    results = Path(cfg.results_dir)
+
+    per_user = pd.read_parquet(results / "per_user" / "results_check.parquet")
+    assert per_user["ndcg@10"].mean() == pytest.approx(res["test"]["ndcg@10"])
+    assert per_user.user_id.notna().all() and len(per_user.top_items.iloc[0]) == max(cfg.eval.ks)
+    assert (Path(res["run_dir"]) / "per_user_test.parquet").exists()
+
+    history = pd.read_csv(results / "history" / "results_check.csv")
+    assert len(history) == len(res["history"]) and "bpr_loss" in history
+
+    runs = pd.read_csv(results / "runs.csv")
+    row = runs[runs.run_name == "results_check"].iloc[0]
+    assert row["test_ndcg@10"] == pytest.approx(res["test"]["ndcg@10"])
+    assert row["model.dim"] == cfg.model.dim and row["archetypes.k"] == 3
+    assert "results_dir" not in runs and "data.processed_dir" in runs
+
+    train(replace(cfg, model=replace(cfg.model, name="popularity")))  # no history, new model column value
+    runs = pd.read_csv(results / "runs.csv")
+    assert (runs.run_name == "results_check").sum() == 1  # a rerun replaces its row
+    assert runs.loc[runs.run_name == "results_check", "model"].item() == "popularity"
+    assert not (results / "history" / "results_check.csv").exists()

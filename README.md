@@ -274,5 +274,26 @@ Generated folders (`data/`, `artifacts/`, `runs/`) are git-ignored and rebuilt b
 ## Run folder
 
 `artifacts/<run_name>/` holds `config.yaml`, `metrics.json` (validation history, test
-metrics, data report), `embeddings.npz`, `ids.npz`, `seen.npz`, `archetypes.npz`,
-`archetypes.json` and `items.parquet`.
+metrics, data report), `per_user_test.parquet`, `history.csv` (LightGCN only),
+`embeddings.npz`, `ids.npz`, `seen.npz`, `archetypes.npz`, `archetypes.json` and
+`items.parquet`. Popularity and item-kNN runs have no vectors, so their folders hold only
+`metrics.json` and `per_user_test.parquet`.
+
+## Results folder
+
+Every `train` (and each model in `compare`) also writes to `results/` (`results_dir` in
+the config), which collects all runs in one place for analysis and plotting:
+
+| File | Contents |
+|---|---|
+| `runs.csv` | one row per run: run name, model, finish time, device, train seconds, epochs run, best epoch, every config setting as a dotted column (`model.dim`, `data.min_playtime_minutes`, ...), and every validation (`val_`) and test (`test_`) metric. Rerunning a run name replaces its row |
+| `per_user/<run>.parquet` | test metrics for every evaluated user (see below) |
+| `history/<run>.csv` | one row per epoch: `epoch`, `bpr_loss`, `seconds`, and `val_` metrics on evaluation epochs (LightGCN only) |
+
+Per-user columns: `user_index`, `user_id`, `n_seen` (games already known: train +
+validation), `n_heldout` (test games), `first_hit_rank` (1-based, 0 = no hit in the top
+max(K)), `mrr`, `recall@K`, `precision@K`, `hit@K`, `ndcg@K` for each K, and `top_items`
+(the top max(K) recommended item indices, best first; item index i is row i of the run's
+`items.parquet`). Column means equal the aggregate test metrics, and runs on the same split
+share user indices, so models can be compared user by user (paired bootstrap, Wilcoxon) and
+split by user group (library size, dominant archetype).

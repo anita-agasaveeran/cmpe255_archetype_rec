@@ -21,6 +21,7 @@ def small_cfg(tmp_path_factory):
     return load_config("configs/synthetic.yaml", {
         "artifacts_dir": str(root / "artifacts"),
         "tensorboard_dir": str(root / "runs"),
+        "results_dir": str(root / "results"),
         "data.processed_dir": str(root / "processed"),
         "model.epochs": 4,
         "archetypes.k": 3,

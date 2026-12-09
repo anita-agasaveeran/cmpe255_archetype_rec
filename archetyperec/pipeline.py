@@ -5,6 +5,7 @@ import json
 import shutil
 import time
 from dataclasses import replace
+from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
@@ -15,7 +16,7 @@ from .config import Config, load_config
 from .data.clean import clean_interactions
 from .data.dataset import InteractionData, load_processed, save_processed
 from .data.split import split_per_user
-from .eval.metrics import evaluate
+from .eval.metrics import evaluate, evaluate_per_user
 from .models import EmbeddingRecommender, build_model
 from .serving.artifacts import save_archetypes, save_run
 
@@ -93,7 +94,8 @@ def train(cfg: Config, data: InteractionData | None = None, save: bool = True) -
     train_seconds = time.time() - t0
 
     val_metrics = val_eval(model)
-    test_metrics = evaluate(model, data.test, data.train + data.val, ks, cfg.eval.batch_users)
+    test_metrics, per_user = evaluate_per_user(model, data.test, data.train + data.val, ks, cfg.eval.batch_users)
+    per_user.insert(1, "user_id", data.user_ids[per_user.user_index.to_numpy()].astype(str))
     results = {
         "run_name": cfg.run_name,
         "model": cfg.model.name,
@@ -125,7 +127,78 @@ def train(cfg: Config, data: InteractionData | None = None, save: bool = True) -
         cfg.run_dir.mkdir(parents=True, exist_ok=True)
         (cfg.run_dir / "metrics.json").write_text(json.dumps(results, indent=2, default=float))
         results["run_dir"] = str(cfg.run_dir)
+    if save:
+        write_results(cfg, results, per_user)
     return results
+
+
+# Settings that only say where files go; left out of runs.csv.
+_PATH_KEYS = {"artifacts_dir", "tensorboard_dir", "results_dir", "data.raw_dir"}
+
+
+def _flatten(d: dict, prefix: str = "") -> dict:
+    out = {}
+    for key, value in d.items():
+        name = f"{prefix}{key}"
+        if isinstance(value, dict):
+            out.update(_flatten(value, f"{name}."))
+        elif name not in _PATH_KEYS:
+            out[name] = str(value) if isinstance(value, (list, tuple)) else value
+    return out
+
+
+def run_row(cfg: Config, results: dict) -> dict:
+    """One ``runs.csv`` row: what was trained (every setting), how long it took, and how it scored."""
+    history = results.get("history") or []
+    sel = f"val_{cfg.eval.select_metric}"
+    evaluated = [h for h in history if sel in h]
+    best = max(evaluated, key=lambda h: h[sel]) if evaluated else None
+    row = {
+        "run_name": cfg.run_name,
+        "model": results["model"],
+        "finished_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "device": results.get("device"),
+        "train_seconds": results["train_seconds"],
+        "epochs_run": len(history) or None,
+        "best_epoch": best["epoch"] if best else None,
+        "n_users": results["n_users"],
+        "n_items": results["n_items"],
+        **_flatten(cfg.to_dict()),
+        **{f"val_{k}": v for k, v in results["val"].items()},
+        **{f"test_{k}": v for k, v in results["test"].items()},
+    }
+    if "archetypes" in results:
+        row["archetypes_variance_explained"] = results["archetypes"]["variance_explained"]
+    return row
+
+
+def write_results(cfg: Config, results: dict, per_user: pd.DataFrame) -> None:
+    """Write a run's evaluation output in two places.
+
+    In the run folder: ``per_user_test.parquet`` and (for iterative models) ``history.csv``.
+    In ``cfg.results_dir``, shared by every run: ``per_user/<run>.parquet``,
+    ``history/<run>.csv`` and one row in ``runs.csv`` (rerunning a run name replaces its row).
+    """
+    results_dir = Path(cfg.results_dir)
+    history = pd.DataFrame(results.get("history") or [])
+    targets = [(cfg.run_dir / "per_user_test.parquet", cfg.run_dir / "history.csv"),
+               (results_dir / "per_user" / f"{cfg.run_name}.parquet",
+                results_dir / "history" / f"{cfg.run_name}.csv")]
+    for per_user_path, history_path in targets:
+        per_user_path.parent.mkdir(parents=True, exist_ok=True)
+        per_user.to_parquet(per_user_path, index=False)
+        if len(history):
+            history_path.parent.mkdir(parents=True, exist_ok=True)
+            history.to_csv(history_path, index=False)
+        else:  # a rerun of this name with a non-iterative model: drop the old curve
+            history_path.unlink(missing_ok=True)
+
+    runs_path = results_dir / "runs.csv"
+    table = pd.DataFrame([run_row(cfg, results)])
+    if runs_path.exists():
+        old = pd.read_csv(runs_path)
+        table = pd.concat([old[old.run_name != cfg.run_name], table], ignore_index=True)
+    table.to_csv(runs_path, index=False)
 
 
 def compare(cfg: Config, model_names: list[str]) -> pd.DataFrame:
