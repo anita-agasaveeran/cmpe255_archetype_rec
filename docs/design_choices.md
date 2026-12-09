@@ -314,11 +314,18 @@ more games are given.
 
 On players the model never saw (full data, Part A's cold-start split, 5,639 players, half of
 each library given and half ranked), BPR fold-in is best at every input size: from 3 games
-0.384 vs item-kNN 0.371 and popularity 0.352; from all given games 0.414 vs 0.401 and 0.352.
-BPR minus item-kNN, paired 95% CI: +0.014 (+0.011 to +0.016) from 3 games, +0.014 (+0.012 to
-+0.016) from all. One caveat: the settings were chosen on the pre-tuning dev model, and on the
-tuned model re-folded training players reach 0.306 against 0.330 for their learned vectors,
-so retuning `fold_in` on validation could close part of that gap.
+0.384 vs item-kNN 0.371 and popularity 0.352; from all given games 0.427 vs 0.401 and 0.352.
+BPR minus item-kNN, paired 95% CI: +0.013 (+0.010 to +0.015) from 3 games, +0.027 (+0.024 to
++0.029) from all.
+
+**Settings for the tuned model.** The settings above were chosen on the pre-tuning dev
+model. On the tuned model, re-folded training players reached only 0.306 against 0.330 for
+their learned vectors, so the settings were tuned again (Optuna, 40 trials, validation games
+of training players only): `steps` 400, `lr` 0.011, `reg` 0.026, `prior` 1.3 (was 200, 0.01,
+0.03, 3). A weaker pull toward the mean is most of the gain (`prior` importance 0.72). On the
+held-out players' test games, tuned minus old: +0.013 (+0.011 to +0.014) from all given games,
++0.007 (+0.005 to +0.008) from 10, no change from 3; re-folded training players now reach
+0.325. `configs/default.yaml` uses the tuned values; the code defaults stay for dev.
 
 ## Association rules (frequent-pattern baseline)
 

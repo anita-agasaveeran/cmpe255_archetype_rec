@@ -75,7 +75,9 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--dry-run", action="store_true", help="list the runs without training")
     p.add_argument("--set", nargs="*", metavar="KEY=VALUE", help="overrides for every run, e.g. model.device=cuda")
     p = with_config(sub.add_parser("tune", help="tune hyperparameters with Optuna on the validation split"))
-    p.add_argument("--model", default="lightgcn", choices=["lightgcn", "svd", "itemknn", "assoc"])
+    p.add_argument("--model", default="lightgcn", choices=["lightgcn", "svd", "itemknn", "assoc", "fold_in"],
+                   help="fold_in tunes the new-player settings of a trained run (needs --run-dir)")
+    p.add_argument("--run-dir", help="for --model fold_in: the trained run whose game vectors are used")
     p.add_argument("--trials", type=int, default=60, help="total trials; a resumed study runs the difference")
     p.add_argument("--study", help="study name (default: <model>_<config name>)")
     p.add_argument("--timeout", type=float, help="stop starting new trials after this many seconds")
@@ -117,6 +119,19 @@ def main(argv: list[str] | None = None) -> None:
             print(table.to_string(index=False))
             return
         print("\n" + format_ablations(table).to_string(index=False))
+        return
+    if args.command == "tune" and args.model == "fold_in":
+        from .tune import tune_fold_in
+
+        if not args.run_dir:
+            raise SystemExit("--model fold_in needs --run-dir")
+        try:
+            table = tune_fold_in(args.run_dir, args.trials, study_name=args.study, timeout=args.timeout,
+                                 seed=args.seed)
+        except ValueError as e:
+            raise SystemExit(str(e))
+        cols = [c for c in table.columns if c in ("number", "value", "seconds") or c.startswith(("fold_in.", "val_"))]
+        print("\n" + table.sort_values("value", ascending=False)[cols].head(10).to_string(index=False))
         return
     if args.command == "tune":
         from .tune import tune
