@@ -11,11 +11,10 @@ venv/
 /artifacts/
 /runs/
 
-<<<<<<< HEAD
 # Generated TensorBoard artifacts
 /results/tensorboard/*
 !/results/tensorboard/screenshots/
-=======
+
 # results/ is committed: Part C's figures and tables, and the small CSV/YAML summaries of
 # the training, ablation and tuning runs. Only bulky or rebuildable files are ignored.
 results/**/per_user/
@@ -23,7 +22,6 @@ results/**/*.parquet
 results/**/study.db
 /results/*.log
 /results/*.pid
->>>>>>> origin/main
 
 # OS / editors
 .DS_Store
