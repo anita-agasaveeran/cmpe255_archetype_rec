@@ -318,3 +318,36 @@ machine.
   (rows match by `user_index` within a seed).
 - **Source:** `results/ablations/final/` (`summary.csv`, `seeds.csv`, `history/`,
   `per_user/`).
+
+---
+
+## 11. Diversity re-ranking (full data, served model)
+
+**Takeaway.** Accuracy and catalogue coverage are not a strict trade-off at the top of the
+list: re-ranking each player's top 100 with MMR over the model's game vectors at diversity
+0.3 raises coverage from 36% to 43% at no measurable cost in nDCG@20. Past 0.5 accuracy
+falls fast. Re-ranking by tag similarity adds visible genre variety but reaches fewer games
+and leaves popularity bias almost unchanged.
+
+| Similarity, diversity | nDCG@20 change (95% CI) | Coverage@20 | Top 20 among the 100 most popular | Tag distance |
+|---|---|---|---|---|
+| none | 0.3295 | 36.2% | 82.1% | 0.752 |
+| vectors, 0.3 | +0.0002 (−0.0001 to +0.0005) | 43.2% | 78.9% | 0.758 |
+| vectors, 0.5 | −0.0075 (−0.0081 to −0.0070) | 50.7% | 71.1% | 0.768 |
+| vectors, 0.7 | −0.0668 (−0.0678 to −0.0658) | 57.4% | 49.0% | 0.785 |
+| tags, 0.2 | +0.0001 (−0.0001 to +0.0004) | 37.9% | 82.3% | 0.764 |
+| tags, 0.5 | −0.0080 (−0.0085 to −0.0075) | 46.1% | 80.3% | 0.798 |
+| tags, 0.7 | −0.0327 (−0.0334 to −0.0319) | 53.2% | 75.1% | 0.831 |
+
+- **The setting is chosen on validation.** Vectors 0.3 is the largest weight whose
+  validation change includes zero (+0.0003, −0.0001 to +0.0006); test agrees.
+- **Recovers coverage lost to tuning.** Tuning for nDCG cut coverage from 53% to 36%
+  (section 10); re-ranking wins back 7 points of it without giving back accuracy.
+- **Tags measure what they optimize.** Tag distance is both the tag re-ranker's objective
+  and the diversity metric, so its gain there is partly by construction. Coverage and the
+  popular share are independent of both re-rankers.
+- **Figure:** nDCG@20 against coverage@20 for both similarities (one line each, points
+  labelled by diversity), with the untuned model's coverage (53%) and EASE (0.354, 27%)
+  marked for reference. A second panel: popular share against diversity.
+- **Source:** `results/ablations/final/rerank/final_default_s0_{vectors,tags}.csv`
+  (`python -m archetyperec rerank --run-dir <run> --similarity vectors|tags`).

@@ -470,3 +470,85 @@ def evaluate_fold_in(run_dir: str | Path, overrides: dict | None = None, verbose
     table.to_csv(out, index=False)
     table.to_csv(run_dir / "fold_in.csv", index=False)
     return table
+
+
+DIVERSITY_GRID = (0.0, 0.1, 0.2, 0.3, 0.5, 0.7, 0.9)
+
+
+def evaluate_rerank(run_dir: str | Path, diversities=DIVERSITY_GRID, n_candidates: int = 100,
+                    similarity: str = "vectors", results_dir: str | None = None,
+                    verbose: bool = True) -> pd.DataFrame:
+    """Accuracy against diversity for MMR re-ranking of a trained run (see ``models/rerank``).
+
+    For each ``diversity``, the run's learned vectors rank every player's games, and the top
+    50 of the ``n_candidates`` best are re-ordered by MMR with ``similarity`` (``vectors``,
+    the default, or ``tags``; see ``models/rerank``). Rows
+    are scored on validation (``split="val"``, training games excluded) and on test
+    (training and validation excluded), with the usual metrics plus, for each k:
+
+    * ``ild@k``: intra-list distance, the mean pairwise Jaccard distance of the games' tag
+      sets (genres and tags; 1 = no shared tags). With ``similarity="tags"`` this is what
+      MMR optimizes, so it rises by construction; coverage and ``pop_share`` are measured
+      independently of both similarities.
+    * ``pop_share@k``: share of the top k that are among the 100 most played training games.
+
+    ``delta``, ``delta_lo`` and ``delta_hi`` are the per-player paired change in the select
+    metric against ``diversity = 0`` on the same split, with a 95% bootstrap interval (2,000
+    resamples of players). ``diversity = 0`` is the run itself. Writes ``<run>/rerank_<similarity>.csv``
+    and ``<results_dir>/rerank/<run_name>_<similarity>.csv``.
+    """
+    from .models.rerank import MMRReranker, intra_list_distance, tag_sets
+
+    run_dir = Path(run_dir)
+    if not (run_dir / "embeddings.npz").exists():
+        raise ValueError(f"{run_dir} has no embeddings.npz: pass the folder of an svd or lightgcn run")
+    cfg = load_config(run_dir / "config.yaml", {} if results_dir is None else {"results_dir": results_dir})
+    ks = cfg.eval.ks
+    model = ServingModel.load(run_dir)
+    data = load_processed(cfg.data.processed_dir, cfg.split)
+    if len(data.user_ids) != len(model.user_ids) or not np.array_equal(data.user_ids.astype(str), model.user_ids):
+        raise ValueError(f"{cfg.data.processed_dir} is not the data {run_dir} was trained on")
+    base = _FixedVectors(model.user_factors, model.item_factors)
+    tags = tag_sets(model.items)
+    popular = np.zeros(len(model.item_ids), dtype=bool)
+    popular[np.argsort(-np.asarray(data.train.sum(0)).ravel())[:100]] = True
+
+    sel = cfg.eval.select_metric
+    kk = 20 if 20 in ks else max(ks)  # the k shown in the progress lines
+    rng = np.random.default_rng(0)
+    rows = []
+    for split, truth, exclude in [("val", data.val, data.train), ("test", data.test, data.train + data.val)]:
+        reference = None
+        for d in sorted(set(float(x) for x in diversities) | {0.0}):
+            t0 = time.time()
+            rec = MMRReranker(base, exclude.tocsr(), similarity=similarity, tags=tags,
+                              item_factors=model.item_factors, diversity=float(d),
+                              n_candidates=n_candidates, depth=max(ks))
+            metrics, table = evaluate_per_user(rec, truth, exclude, ks, cfg.eval.batch_users)
+            lists = np.stack(table["top_items"].to_numpy())
+            row = {"similarity": similarity, "split": split, "diversity": float(d), **metrics}
+            for k in ks:
+                row[f"ild@{k}"] = float(intra_list_distance(lists[:, :k], tags).mean())
+                row[f"pop_share@{k}"] = float(popular[lists[:, :k]].mean())
+            per_user = table[sel].to_numpy()
+            if reference is None:
+                reference = per_user
+            diff = per_user - reference
+            boots = [diff[rng.integers(len(diff), size=len(diff))].mean() for _ in range(2000)]
+            row["delta"] = float(diff.mean())
+            row["delta_lo"], row["delta_hi"] = (float(x) for x in np.percentile(boots, [2.5, 97.5]))
+            row["seconds"] = round(time.time() - t0, 1)
+            rows.append(row)
+            if verbose:
+                print(f"[rerank] {similarity} {split:4s} diversity={d:.1f} {sel} {row[sel]:.4f} "
+                      f"({row['delta']:+.4f}, {row['delta_lo']:+.4f} to {row['delta_hi']:+.4f}) "
+                      f"coverage@{kk} {row[f'coverage@{kk}']:.3f} ild@{kk} {row[f'ild@{kk}']:.3f} "
+                      f"pop_share@{kk} {row[f'pop_share@{kk}']:.3f}", flush=True)
+
+    out = pd.DataFrame(rows)
+    out.insert(0, "run_name", cfg.run_name)
+    path = Path(cfg.results_dir) / "rerank" / f"{cfg.run_name}_{similarity}.csv"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    out.to_csv(path, index=False)
+    out.to_csv(run_dir / f"rerank_{similarity}.csv", index=False)
+    return out
