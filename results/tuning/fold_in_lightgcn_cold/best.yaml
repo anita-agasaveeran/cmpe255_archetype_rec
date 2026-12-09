@@ -1,0 +1,10 @@
+study: fold_in_lightgcn_cold
+run_dir: artifacts/lightgcn_cold
+trial: 29
+score: 0.22200925523905524
+baseline_score: 0.2139307841879717
+set:
+  fold_in.steps: 400
+  fold_in.lr: 0.010956665262893997
+  fold_in.reg: 0.025892237852666027
+  fold_in.prior: 1.2671059448004676

@@ -169,3 +169,28 @@ def test_evaluate_fold_in_on_cold_start_players(small_cfg):
     # The warm stand-in still runs, and `learned` still reproduces the run's test numbers.
     learned = table[(table.players == "warm") & (table.method == "learned")].iloc[0]
     assert learned["ndcg@20"] == pytest.approx(res["test"]["ndcg@20"])
+
+
+def test_tune_fold_in_on_validation(small_cfg):
+    import yaml
+
+    from archetyperec.tune import tune_fold_in
+
+    prepare(small_cfg, synthetic=True)
+    cfg = replace(small_cfg, run_name="fold_in_tune", model=replace(small_cfg.model, name="svd"))
+    res = train(cfg)
+    table = tune_fold_in(res["run_dir"], trials=3, n_input=("all", 3), max_users=60, verbose=False)
+    assert len(table) == 3 and (table.state == "COMPLETE").all()
+    first = table.sort_values("number").iloc[0]  # the run's own settings come first, as the baseline
+    f = cfg.fold_in
+    assert (first["fold_in.steps"], first["fold_in.lr"], first["fold_in.reg"], first["fold_in.prior"]) == \
+        (f.steps, f.lr, f.reg, f.prior)
+    col = f"val_{cfg.eval.select_metric}_n"
+    assert {col + "all", col + "3"} <= set(table.columns)
+    assert np.allclose(table.value, (table[col + "all"] + table[col + "3"]) / 2)
+    out = f"{cfg.results_dir}/tuning/fold_in_fold_in_tune"
+    best = yaml.safe_load(open(f"{out}/best.yaml"))
+    assert best["score"] >= best["baseline_score"] and set(best["set"]) == {
+        "fold_in.steps", "fold_in.lr", "fold_in.reg", "fold_in.prior"}
+    # Resuming with the same total runs nothing new.
+    assert len(tune_fold_in(res["run_dir"], trials=3, n_input=("all", 3), max_users=60, verbose=False)) == 3

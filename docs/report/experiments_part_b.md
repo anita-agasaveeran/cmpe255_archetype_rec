@@ -194,26 +194,32 @@ game excluded. Test nDCG@20, tuned LightGCN:
 | Games given | popularity | item-kNN | mean | BPR fold-in |
 |---|---|---|---|---|
 | 3 | 0.352 | 0.371 | 0.383 | **0.384** |
-| 5 | 0.352 | 0.387 | 0.386 | **0.391** |
-| 10 | 0.352 | 0.397 | 0.387 | **0.400** |
-| all given (median 13) | 0.352 | 0.401 | 0.386 | **0.414** |
+| 5 | 0.352 | 0.387 | 0.386 | **0.393** |
+| 10 | 0.352 | 0.397 | 0.387 | **0.407** |
+| all given (median 13) | 0.352 | 0.401 | 0.386 | **0.427** |
 
 - **BPR fold-in is the best method for a real new player at every input size.** Paired
-  bootstrap over players, BPR minus item-kNN: +0.014 (+0.011 to +0.016) from 3 games, +0.004
-  (+0.002 to +0.006) from 10, +0.014 (+0.012 to +0.016) from all; minus popularity +0.033
-  (+0.031 to +0.035) from 3 games and +0.063 (+0.060 to +0.066) from all.
-- **From 3 games the BPR steps add almost nothing over the mean** (+0.001, +0.001 to +0.002):
+  bootstrap over players, BPR minus item-kNN: +0.013 (+0.010 to +0.015) from 3 games, +0.010
+  (+0.008 to +0.013) from 10, +0.027 (+0.024 to +0.029) from all; minus popularity +0.032
+  (+0.030 to +0.035) from 3 games and +0.076 (+0.072 to +0.079) from all.
+- **From 3 games the BPR steps add almost nothing over the mean** (+0.001, −0.001 to +0.002):
   the pull toward the mean dominates, as intended.
+- **The BPR settings were tuned for this model** (Optuna, 40 trials on training players'
+  validation games, so these test numbers stay untouched): `steps` 400, `lr` 0.011, `reg`
+  0.026, `prior` 1.3, against 200, 0.01, 0.03 and 3 chosen on the pre-tuning dev model.
+  Tuned minus old, paired 95% CI: +0.013 (+0.011 to +0.014) from all given games, +0.007
+  (+0.005 to +0.008) from 10, −0.001 (−0.002 to +0.000) from 3. A weaker pull toward the mean
+  is most of the gain (`prior` importance 0.72).
 - **The absolute values are higher than other tables' because half of each library is
   hidden** (13 games per player rather than 20%), so only the methods should be compared.
 - **Holding out 10% of players costs the rest nothing:** the remaining players score 0.330,
   as in the served run.
-- **On the tuned model the warm stand-in is less flattering than on dev:** from all training
-  games BPR fold-in gives 0.306 against 0.330 for the learned vectors (dev: 0.318 vs 0.317).
-  The `fold_in` settings were chosen on the dev sample with the pre-tuning model; retuning
-  them on validation for the tuned model is open.
-- **Source:** `results/fold_in/lightgcn_cold.csv` (and `lightgcn_dev_cold.csv` for the dev
-  sample); CIs in `results/cold_full_ci.txt`.
+- **The warm stand-in nearly matches the learned vectors again:** from all training games
+  BPR fold-in gives 0.325 against 0.330 (0.306 with the old settings; dev: 0.318 vs 0.317).
+- **Source:** `results/fold_in/lightgcn_cold.csv` (tuned settings),
+  `lightgcn_cold_dev_settings.csv` (old settings) and `lightgcn_dev_cold.csv` (dev sample);
+  the search in `results/tuning/fold_in_lightgcn_cold/`; CIs in `results/cold_full_ci.txt`
+  (old settings: `cold_full_ci_dev_settings.txt`).
 
 - **Figure:** nDCG@20 against games given, one line per method.
 - **Source:** `results/fold_in/<run>.csv` (from the split-42 dev comparison run).

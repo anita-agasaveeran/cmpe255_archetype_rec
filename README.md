@@ -325,22 +325,22 @@ Full data, tuned LightGCN (`lightgcn_cold`), 5,639 held-out players (median 13 g
 
 | Games given | popularity | item-kNN | mean | bpr | bpr − item-kNN (95% CI) |
 |---|---|---|---|---|---|
-| 3 | 0.352 | 0.371 | 0.383 | **0.384** | +0.014 (+0.011 to +0.016) |
-| 5 | 0.352 | 0.387 | 0.386 | **0.391** | |
-| 10 | 0.352 | 0.397 | 0.387 | **0.400** | +0.004 (+0.002 to +0.006) |
-| all (median 13) | 0.352 | 0.401 | 0.386 | **0.414** | +0.014 (+0.012 to +0.016) |
+| 3 | 0.352 | 0.371 | 0.383 | **0.384** | +0.013 (+0.010 to +0.015) |
+| 5 | 0.352 | 0.387 | 0.386 | **0.393** | |
+| 10 | 0.352 | 0.397 | 0.387 | **0.407** | +0.010 (+0.008 to +0.013) |
+| all (median 13) | 0.352 | 0.401 | 0.386 | **0.427** | +0.027 (+0.024 to +0.029) |
 
-`bpr` beats popularity at every size (+0.033 from 3 games, +0.063 from all) and item-kNN by
-a small, significant margin; from 3 games it ties `mean` (+0.001). These numbers are higher
+`bpr` uses the fold-in settings tuned for this model (see Hyperparameter tuning). It beats
+popularity at every size (+0.032 from 3 games, +0.076 from all) and item-kNN by a small,
+significant margin; from 3 games it ties `mean` (+0.001). These numbers are higher
 than the usual test nDCG because half of each library is hidden (13 games per player rather
 than about 20% of it), so compare methods within the table, not with other tables. CIs are
 a paired bootstrap over players. Holding out 10% of players costs the model nothing on the
 rest (nDCG@20 0.330, as in the served run).
 
-The warm stand-in on the same run is less flattering: from all training games `bpr` gives
-0.306 against 0.330 for the learned vectors, and 0.277 from 3 games (popularity 0.250). The
-`fold_in` settings were chosen on the dev sample with the pre-tuning model, where `bpr`
-matched the learned vectors:
+On the warm stand-in, `bpr` from all training games gives 0.325 against 0.330 for the
+learned vectors, and 0.277 from 3 games (popularity 0.250). With the settings chosen on the
+dev sample's pre-tuning model it gave 0.306; there it had matched the learned vectors:
 
 Dev sample, warm stand-in, test nDCG@20 (the item-vector run is `lightgcn` from the table below):
 
@@ -610,6 +610,7 @@ centred and 0.306 ± 0.010 uncentred; the largest score correlation between two 
 python -m archetyperec tune --config configs/dev.yaml --model lightgcn --trials 60 --set model.epochs=120
 python -m archetyperec tune --config configs/dev.yaml --model svd          # every svd_dim, 2-64
 python -m archetyperec tune --config configs/dev.yaml --model itemknn      # every knn_neighbors value
+python -m archetyperec tune --model fold_in --run-dir artifacts/lightgcn_cold --trials 40   # new-player settings of a trained run
 python -m archetyperec ablate --spec results/tuning/lightgcn_dev/confirm.yaml   # tuned vs. default on test
 ```
 
@@ -623,6 +624,7 @@ Each trial trains one model on the prepared split and is scored on **validation*
 | PureSVD | `svd_dim` ∈ {2, 4, ..., 64} | grid: every value once |
 | item-kNN | `knn_neighbors` ∈ {20, 50, 100, 200, 400} | grid: every value once |
 | association rules | `assoc_min_support` ∈ {0.005, 0.01, 0.02, 0.05}, `assoc_min_confidence` ∈ {0.05, 0.1, 0.2}, `assoc_max_len` ∈ {2, 3}, `assoc_metric` ∈ {confidence, lift}, `assoc_agg` ∈ {sum, max} | grid: all 96 once |
+| BPR fold-in (`FOLD_IN_SPACE`) | `fold_in.steps` ∈ {100, 200, 400}, `lr` 1e-3-1e-1 (log), `reg` 1e-4-1e-1 (log), `prior` 0.1-30 (log) | TPE; the run's current settings are trial 0, as the baseline |
 
 LightGCN reports its validation score at every evaluation epoch, and the median pruner
 stops a trial that is below the median of earlier trials at the same epoch (after 5
@@ -681,6 +683,31 @@ baselines took seconds. Then each study's `confirm.yaml` compared the best setti
 - The full-data runs confirmed these settings (3 seeds: LightGCN +0.011 ± 0.001, PureSVD
   +0.026, item-kNN +0.004; see Results), so `configs/default.yaml` now uses them, with
   `epochs` 120 because the tuned model trains longer.
+
+### Results: fold-in settings (full data)
+
+`tune --model fold_in --run-dir <run>` keeps a trained run's game vectors fixed and searches
+the BPR fold-in settings. Each trial rebuilds 6,000 random training players from 3, 10 or
+all of their training games and ranks their **validation** games; the score is the mean
+nDCG@20 over the three sizes. Neither test games nor the held-out players of a cold-start
+run are read. On `lightgcn_cold` (tuned LightGCN, full data), 40 trials took 32 minutes on the CPU:
+
+| | `steps` | `lr` | `reg` | `prior` | Val nDCG@20 (mean of 3, 10, all) |
+|---|---|---|---|---|---|
+| before (chosen on the pre-tuning dev model) | 200 | 0.01 | 0.03 | 3 | 0.214 |
+| tuned | 400 | 0.011 | 0.026 | 1.3 | 0.222 |
+
+- **A weaker pull toward the mean is most of the gain** (fANOVA importance: `prior` 0.72,
+  `reg` 0.19, `lr` 0.09, `steps` 0.01). The tuned model's vectors fit a full library better
+  when the fold-in may move further from the plain mean.
+- **On test, for the 5,639 held-out players**, tuned minus before, paired 95% CI: +0.013
+  (+0.011 to +0.014) from all their given games, +0.007 (+0.005 to +0.008) from 10, and
+  −0.001 (−0.002 to +0.000) from 3. Re-folded training players now reach 0.325 against
+  0.330 for their learned vectors (before: 0.306).
+- All of the best 8 trials use 400 steps, the top of the grid, though `steps` matters least;
+  more steps were not tried.
+- `configs/default.yaml` and the served run use the tuned values; the code defaults stay
+  for the dev configs.
 
 ## API (`archetyperec/serving/api.py`)
 

@@ -307,3 +307,120 @@ def tune(config_path: str | Path, model: str, trials: int = 60, overrides: dict 
     tuner = Tuner(config_path, model, overrides, study_name, seed, verbose)
     tuner.run(trials, timeout)
     return pd.read_csv(tuner.out_dir / "trials.csv")
+
+
+# --------------------------------------------------------------------------- #
+# Fold-in settings
+# --------------------------------------------------------------------------- #
+# The BPR fold-in settings (config section `fold_in`), searched with a trained run's item
+# vectors fixed. Steps are a short grid: run time grows with them.
+FOLD_IN_SPACE: dict[str, tuple] = {
+    "fold_in.steps": ("cat", [100, 200, 400]),
+    "fold_in.lr": ("log", 1e-3, 1e-1),
+    "fold_in.reg": ("log", 1e-4, 1e-1),
+    "fold_in.prior": ("log", 0.1, 30.0),
+}
+
+
+def tune_fold_in(run_dir: str | Path, trials: int = 40, n_input: tuple = ("all", 3, 10),
+                 max_users: int = 6000, study_name: str | None = None, timeout: float | None = None,
+                 seed: int = 0, verbose: bool = True) -> pd.DataFrame:
+    """Tune the BPR fold-in settings for one trained run, on validation games only.
+
+    A random ``max_users`` of the run's training players (with at least one validation
+    game) are rebuilt from a random ``n`` of their training games, for each ``n`` in
+    ``n_input``, and their validation games are ranked with every training game excluded.
+    The score is the mean of ``val_<select_metric>`` over those sizes, so a visitor with 3
+    games counts as much as one with a full library. Test games are never read; the
+    held-out players of a cold-start run are not used either, so ``fold-in`` with the best
+    settings gives an untouched test result. The run's current ``fold_in`` settings are the
+    first trial, as the baseline.
+
+    Output, under ``<results_dir>/tuning/<study>/`` (default study ``fold_in_<run_name>``):
+    ``study.db``, ``trials.csv``, ``history.csv``, ``importance.csv`` and ``best.yaml``, as
+    for the model studies.
+    """
+    import optuna
+
+    from .models.fold_in import FoldInRecommender
+    from .pipeline import keep_at_most
+
+    run_dir = Path(run_dir)
+    if not (run_dir / "embeddings.npz").exists():
+        raise ValueError(f"{run_dir} has no embeddings.npz: pass the folder of an svd or lightgcn run")
+    cfg = load_config(run_dir / "config.yaml")
+    sel = cfg.eval.select_metric
+    item_factors = np.load(run_dir / "embeddings.npz")["item_factors"]
+    data = load_processed(cfg.data.processed_dir, cfg.split)  # the run's own split
+    users = np.flatnonzero(data.val.getnnz(axis=1) > 0)
+    rng = np.random.default_rng(seed)
+    if len(users) > max_users:
+        users = np.sort(rng.choice(users, max_users, replace=False))
+    train, val = data.train[users], data.val[users]
+    inputs = {str(n): train if n == "all" else keep_at_most(train, int(n), cfg.fold_in.seed) for n in n_input}
+
+    name = study_name or f"fold_in_{cfg.run_name}"
+    out = Path(cfg.results_dir) / "tuning" / name
+    out.mkdir(parents=True, exist_ok=True)
+    optuna.logging.set_verbosity(optuna.logging.WARNING)
+    study = optuna.create_study(study_name=name, storage=f"sqlite:///{out / 'study.db'}", direction="maximize",
+                                sampler=optuna.samplers.TPESampler(seed=seed, n_startup_trials=10, multivariate=True),
+                                load_if_exists=True)
+    if not study.trials:
+        current = {key: getattr(cfg.fold_in, key.split(".")[1]) for key in FOLD_IN_SPACE}
+        study.enqueue_trial(current)  # the run's settings, as the baseline
+        study.set_user_attr("run_dir", str(run_dir))
+        study.set_user_attr("metric", f"mean val_{sel} over n_input {list(map(str, n_input))}")
+
+    def objective(trial) -> float:
+        params = suggest(trial, FOLD_IN_SPACE)
+        kwargs = {k.split(".")[1]: v for k, v in params.items()}
+        t0 = time.time()
+        scores = {}
+        for n, given in inputs.items():
+            rec = FoldInRecommender(item_factors, given, "bpr", seed=cfg.fold_in.seed, **kwargs)
+            scores[n] = evaluate(rec, val, train, cfg.eval.ks, cfg.eval.batch_users)[sel]
+            trial.set_user_attr(f"val_{sel}_n{n}", scores[n])
+        trial.set_user_attr("seconds", round(time.time() - t0, 1))
+        return float(np.mean(list(scores.values())))
+
+    def progress(study, trial) -> None:
+        if verbose and trial.value is not None:
+            params = ", ".join(f"{k.split('.')[1]}={_plain(v):.3g}" for k, v in trial.params.items())
+            per = ", ".join(f"{k[len(f'val_{sel}_'):]} {v:.4f}" for k, v in trial.user_attrs.items()
+                            if k.startswith(f"val_{sel}_"))
+            print(f"[tune fold-in] trial {trial.number:3d} {trial.value:.4f} ({per}) "
+                  f"[{trial.user_attrs['seconds']}s] {params} | best {study.best_value:.4f} "
+                  f"(#{study.best_trial.number})", flush=True)
+
+    done = len([t for t in study.trials if t.state == optuna.trial.TrialState.COMPLETE])
+    if verbose:
+        print(f"[tune fold-in] study {name}: {len(users)} players, n_input {list(inputs)}, "
+              f"{done} trials done, {max(trials - done, 0)} to run", flush=True)
+    if trials > done:
+        study.optimize(objective, n_trials=trials - done, timeout=timeout, callbacks=[progress], catch=())
+
+    table = study.trials_dataframe(attrs=("number", "state", "value", "params", "user_attrs", "duration"))
+    table.columns = [c.replace("params_", "").replace("user_attrs_", "") for c in table.columns]
+    if "duration" in table:
+        table["duration"] = table["duration"].dt.total_seconds()
+    table.to_csv(out / "trials.csv", index=False)
+    complete = [t for t in study.trials if t.state == optuna.trial.TrialState.COMPLETE]
+    hist = pd.DataFrame([{"number": t.number, "value": t.value} for t in complete], columns=["number", "value"])
+    hist["best_so_far"] = hist["value"].cummax()
+    hist.to_csv(out / "history.csv", index=False)
+    if len(complete) >= 4:
+        try:
+            imp = optuna.importance.get_param_importances(study)
+            pd.DataFrame({"param": list(imp), "importance": list(imp.values())}).to_csv(
+                out / "importance.csv", index=False)
+        except (RuntimeError, ValueError) as e:
+            if verbose:
+                print(f"[tune fold-in] parameter importance skipped: {e}", flush=True)
+    if complete:
+        baseline = study.trials[0]
+        (out / "best.yaml").write_text(yaml.safe_dump(
+            {"study": name, "run_dir": str(run_dir), "trial": study.best_trial.number,
+             "score": float(study.best_value), "baseline_score": baseline.value,
+             "set": {k: _plain(v) for k, v in study.best_params.items()}}, sort_keys=False))
+    return table

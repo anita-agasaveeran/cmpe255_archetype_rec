@@ -95,13 +95,14 @@ LightGCN +0.010 (+0.007 to +0.013).
 
 **New visitors** (full data, Part A's cold-start split: 5,639 players, 10%, left out of
 training; each gives half their games and the other half is ranked; test nDCG@20): from 3
-games 0.384 (popularity 0.352, item-kNN 0.371), from 10 games 0.400, from all given games
-0.414 (item-kNN 0.401). BPR fold-in minus item-kNN, paired 95% CI: +0.014 (+0.011 to +0.016)
-from 3 games, +0.014 (+0.012 to +0.016) from all. These values are higher than the warm
+games 0.384 (popularity 0.352, item-kNN 0.371), from 10 games 0.407, from all given games
+0.427 (item-kNN 0.401). BPR fold-in minus item-kNN, paired 95% CI: +0.013 (+0.010 to +0.015)
+from 3 games, +0.027 (+0.024 to +0.029) from all. These values are higher than the warm
 test numbers above only because half of each library is hidden; compare methods, not tables.
-Re-folding training players from all their games gives 0.306 against 0.330 for their
-learned vectors: the fold-in settings were chosen on the dev sample with the pre-tuning
-model, where the two matched (0.318 vs 0.317).
+The fold-in settings (`steps` 400, `lr` 0.011, `reg` 0.026, `prior` 1.3) were tuned on
+validation games for the tuned model; the earlier ones, chosen on the pre-tuning dev model,
+scored 0.013 lower from a full library. Re-folding training players from all their games
+gives 0.325 against 0.330 for their learned vectors.
 
 **Archetypes** (served run, K = 6, the 1% most distinctive players left out of the fit):
 22.4% of the variance of the centred player vectors. Each archetype leads for 10-22% of
