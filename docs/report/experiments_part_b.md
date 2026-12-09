@@ -184,8 +184,36 @@ the 3-game case work.
 
 The folded-in player's main archetype matches the learned one for 87% of players from all
 their games and 55% from 3 games. This evaluation is optimistic, because the game vectors saw
-these players during training. Part A's held-out-player split will give the true cold-start
-number.
+these players during training.
+
+**Players the model never saw (full data).** With Part A's cold-start split
+(`split.cold_user_frac: 0.1`), 5,639 players are left out of training entirely. Each gives
+the model half of their games (median 13) and the other half is ranked, with every given
+game excluded. Test nDCG@20, tuned LightGCN:
+
+| Games given | popularity | item-kNN | mean | BPR fold-in |
+|---|---|---|---|---|
+| 3 | 0.352 | 0.371 | 0.383 | **0.384** |
+| 5 | 0.352 | 0.387 | 0.386 | **0.391** |
+| 10 | 0.352 | 0.397 | 0.387 | **0.400** |
+| all given (median 13) | 0.352 | 0.401 | 0.386 | **0.414** |
+
+- **BPR fold-in is the best method for a real new player at every input size.** Paired
+  bootstrap over players, BPR minus item-kNN: +0.014 (+0.011 to +0.016) from 3 games, +0.004
+  (+0.002 to +0.006) from 10, +0.014 (+0.012 to +0.016) from all; minus popularity +0.033
+  (+0.031 to +0.035) from 3 games and +0.063 (+0.060 to +0.066) from all.
+- **From 3 games the BPR steps add almost nothing over the mean** (+0.001, +0.001 to +0.002):
+  the pull toward the mean dominates, as intended.
+- **The absolute values are higher than other tables' because half of each library is
+  hidden** (13 games per player rather than 20%), so only the methods should be compared.
+- **Holding out 10% of players costs the rest nothing:** the remaining players score 0.330,
+  as in the served run.
+- **On the tuned model the warm stand-in is less flattering than on dev:** from all training
+  games BPR fold-in gives 0.306 against 0.330 for the learned vectors (dev: 0.318 vs 0.317).
+  The `fold_in` settings were chosen on the dev sample with the pre-tuning model; retuning
+  them on validation for the tuned model is open.
+- **Source:** `results/fold_in/lightgcn_cold.csv` (and `lightgcn_dev_cold.csv` for the dev
+  sample); CIs in `results/cold_full_ci.txt`.
 
 - **Figure:** nDCG@20 against games given, one line per method.
 - **Source:** `results/fold_in/<run>.csv` (from the split-42 dev comparison run).

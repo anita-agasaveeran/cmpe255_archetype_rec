@@ -254,8 +254,8 @@ leave-one-out; sampled-negative evaluation (rank the held-out game among 100 ran
 
 **Why.** Sampled metrics can change the order of models and overstate quality (Krichene and
 Rendle, KDD 2020), so every game is ranked. A per-user split keeps every user in all three
-parts. A split that holds out whole users (cold start) is Part A's work; until then new
-users are evaluated with fold-in on held-out vectors.
+parts. Part A's split that holds out whole users (cold start, `split.cold_user_frac`) is
+used only to evaluate new-user fold-in, since a held-out player has no learned vector.
 
 **Multiple seeds.** Ablations and the final runs repeat every variant with 3 seeds, each seed
 changing both the split and the model initialization, and compare variants seed by seed on
@@ -311,6 +311,14 @@ item-kNN 0.246, popularity 0.254. From 10 games: BPR 0.300 vs mean 0.281. From e
 game BPR matches the learned vectors (0.318 vs 0.317). Without the pull toward the mean,
 BPR from 3 games overfits them and drops below popularity; `prior / n²` fades the pull as
 more games are given.
+
+On players the model never saw (full data, Part A's cold-start split, 5,639 players, half of
+each library given and half ranked), BPR fold-in is best at every input size: from 3 games
+0.384 vs item-kNN 0.371 and popularity 0.352; from all given games 0.414 vs 0.401 and 0.352.
+BPR minus item-kNN, paired 95% CI: +0.014 (+0.011 to +0.016) from 3 games, +0.014 (+0.012 to
++0.016) from all. One caveat: the settings were chosen on the pre-tuning dev model, and on the
+tuned model re-folded training players reach 0.306 against 0.330 for their learned vectors,
+so retuning `fold_in` on validation could close part of that gap.
 
 ## Association rules (frequent-pattern baseline)
 

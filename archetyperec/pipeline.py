@@ -72,6 +72,17 @@ def _tensorboard(cfg: Config):
     return SummaryWriter(log_dir=str(Path(cfg.tensorboard_dir) / cfg.run_name))
 
 
+def load_split(cfg: Config) -> InteractionData:
+    """The prepared data for ``train``/``compare``: the split saved by ``prepare``, or with
+    ``split.cold_user_frac > 0`` the cold-start split, which leaves those players out."""
+    if cfg.split.cold_user_frac > 0:
+        data = load_processed(cfg.data.processed_dir, cfg.split)
+        print(f"cold-start split: {len(data.cold.user_ids)} players held out of training "
+              f"({cfg.split.cold_user_frac:.0%}), {len(data.user_ids)} train", flush=True)
+        return data
+    return load_processed(cfg.data.processed_dir)
+
+
 def check_segment_run(cfg: Config) -> None:
     """Per-archetype association rules need a run trained on the same data and split.
 
@@ -84,8 +95,10 @@ def check_segment_run(cfg: Config) -> None:
     if not (run_dir / "config.yaml").exists():
         raise ValueError(f"assoc_segment_run {run_dir} is not a run folder (no config.yaml)")
     run = load_config(run_dir / "config.yaml")
-    mine = (Path(cfg.data.processed_dir).resolve(), cfg.split.seed, cfg.split.val_frac, cfg.split.test_frac)
-    theirs = (Path(run.data.processed_dir).resolve(), run.split.seed, run.split.val_frac, run.split.test_frac)
+    mine = (Path(cfg.data.processed_dir).resolve(), cfg.split.seed, cfg.split.val_frac, cfg.split.test_frac,
+            cfg.split.cold_user_frac)
+    theirs = (Path(run.data.processed_dir).resolve(), run.split.seed, run.split.val_frac, run.split.test_frac,
+              run.split.cold_user_frac)
     if mine != theirs:
         raise ValueError(f"assoc_segment_run {run_dir} was trained on {theirs}, this run uses {mine}: "
                          "the segments would leak test games")
@@ -94,7 +107,7 @@ def check_segment_run(cfg: Config) -> None:
 def train(cfg: Config, data: InteractionData | None = None, save: bool = True) -> dict:
     """Train ``cfg.model.name``, report validation and test metrics, and save the run."""
     check_segment_run(cfg)
-    data = data or load_processed(cfg.data.processed_dir)
+    data = data or load_split(cfg)
     model = build_model(cfg.model)
     writer = _tensorboard(cfg)
     ks = cfg.eval.ks
@@ -246,7 +259,7 @@ def write_results(cfg: Config, results: dict, per_user: pd.DataFrame) -> None:
 
 def compare(cfg: Config, model_names: list[str]) -> pd.DataFrame:
     """Train several models on the same split and write a test-metric table."""
-    data = load_processed(cfg.data.processed_dir)
+    data = load_split(cfg)
     rows = []
     for name in model_names:
         run_cfg = replace(cfg, run_name=f"{cfg.run_name}_{name}", model=replace(cfg.model, name=name))
@@ -369,16 +382,23 @@ def keep_at_most(m: sp.csr_matrix, n: int, seed: int = 0) -> sp.csr_matrix:
 def evaluate_fold_in(run_dir: str | Path, overrides: dict | None = None, verbose: bool = True) -> pd.DataFrame:
     """How well do new-user ("fold-in") vectors recommend, compared with the learned ones?
 
-    Warm-user stand-in for a cold-start split: every user's learned vector is ignored and
-    rebuilt from (a random ``n`` of) their training games with the run's fixed item vectors;
-    their test games are ranked exactly as in ``train`` (training and validation games
-    excluded). ``n_input="all"`` uses every training game, so ``learned`` there reproduces
-    the run's own test numbers. Item-kNN gets the same games as input; popularity ignores
-    them. For ``mean``/``bpr``, the archetype weights of the folded-in vector are compared
-    with the user's learned weights (``arch_tv``: total-variation distance, 0 = identical;
-    ``arch_same_top``: share of users whose main archetype is unchanged).
+    Two groups of players, in the ``players`` column:
 
-    Writes ``<run>/fold_in.csv`` and ``<results_dir>/fold_in/<run_name>.csv``.
+    * ``warm``: a stand-in that works on every run. Every player's learned vector is ignored
+      and rebuilt from (a random ``n`` of) their training games with the run's fixed item
+      vectors; their test games are ranked exactly as in ``train`` (training and validation
+      games excluded). ``n_input="all"`` uses every training game, so ``learned`` there
+      reproduces the run's own test numbers. For ``mean``/``bpr``, the archetype weights of
+      the folded-in vector are compared with the player's learned weights (``arch_tv``:
+      total-variation distance, 0 = identical; ``arch_same_top``: share of players whose main
+      archetype is unchanged).
+    * ``cold``: only for runs trained with ``split.cold_user_frac > 0`` (Part A's cold-start
+      split). These players were left out of training entirely, as a real new visitor is.
+      Each is rebuilt from (a random ``n`` of) their query games, and their target games are
+      ranked with all query games excluded. There is no learned vector to compare with.
+
+    Item-kNN gets the same games as input; popularity ignores them. Writes
+    ``<run>/fold_in.csv`` and ``<results_dir>/fold_in/<run_name>.csv``.
     """
     run_dir = Path(run_dir)
     overrides = overrides or {}
@@ -390,48 +410,58 @@ def evaluate_fold_in(run_dir: str | Path, overrides: dict | None = None, verbose
     cfg = load_config(run_dir / "config.yaml", overrides)
     fcfg, ks = cfg.fold_in, cfg.eval.ks
     model = ServingModel.load(run_dir)
-    # The run's own split: ablation runs re-split the prepared data with their seed.
+    # The run's own split: ablation runs re-split the prepared data with their seed, and a
+    # cold-start run leaves its held-out players out.
     data = load_processed(cfg.data.processed_dir, cfg.split)
     if len(data.user_ids) != len(model.user_ids) or not np.array_equal(data.user_ids.astype(str), model.user_ids):
         raise ValueError(f"{cfg.data.processed_dir} is not the data {run_dir} was trained on")
 
-    truth, exclude = data.test, data.train + data.val
     popularity = Popularity().fit(data.train)
     knn = ItemKNN(neighbors=cfg.model.knn_neighbors).fit(data.train)
     arche = model.archetypes
     learned_w = None if arche is None else arche.weights
     bpr_kwargs = {"steps": fcfg.steps, "lr": fcfg.lr, "reg": fcfg.reg, "prior": fcfg.prior, "seed": fcfg.seed}
+    groups = [("warm", data.train, data.test, data.train + data.val)]
+    if data.cold is not None:
+        groups.append(("cold", data.cold.query, data.cold.target, data.cold.query))
+        if verbose:
+            print(f"[fold-in] cold-start players: {len(data.cold.user_ids)} held out of training; "
+                  f"{data.cold.dropped} of their games are on no training player's list and were dropped",
+                  flush=True)
 
     rows = []
-    for n_input in fcfg.eval_n_input:
-        inputs = data.train if n_input == "all" else keep_at_most(data.train, int(n_input), fcfg.seed)
-        knn_in = copy.copy(knn)
-        knn_in.train = inputs  # item-kNN scores a user from whatever games they give it
-        candidates = [("popularity", lambda: popularity), ("itemknn", lambda: knn_in),
-                      ("mean", lambda: FoldInRecommender(model.item_factors, inputs, "mean")),
-                      ("bpr", lambda: FoldInRecommender(model.item_factors, inputs, "bpr", **bpr_kwargs))]
-        if n_input == "all":
-            candidates.insert(0, ("learned", lambda: _FixedVectors(model.user_factors, model.item_factors)))
-        for method, build in candidates:
-            t0 = time.time()
-            rec = build()
-            seconds = time.time() - t0
-            row = {"n_input": str(n_input), "method": method,
-                   "mean_input": round(float(inputs.getnnz(axis=1).mean()), 2),
-                   **evaluate(rec, truth, exclude, ks, cfg.eval.batch_users), "fold_in_seconds": round(seconds, 2)}
-            if learned_w is not None and method in ("mean", "bpr"):
-                x = rec.user_factors.astype(np.float64)
-                if arche.center is not None:
-                    x = x - arche.center
-                w = aa.solve_weights(x, arche.archetypes.astype(np.float64), iters=200)
-                row["arch_tv"] = float(0.5 * np.abs(w - learned_w).sum(1).mean())
-                row["arch_same_top"] = float((w.argmax(1) == learned_w.argmax(1)).mean())
-            rows.append(row)
-            if verbose:
-                sel = cfg.eval.select_metric
-                extra = f" | archetype TV {row['arch_tv']:.3f}, same top {row['arch_same_top']:.1%}" \
-                    if "arch_tv" in row else ""
-                print(f"[fold-in] n_input={n_input!s:>3} {method:10s} {sel} {row[sel]:.4f}{extra}", flush=True)
+    for players, given, truth, exclude in groups:
+        for n_input in fcfg.eval_n_input:
+            inputs = given if n_input == "all" else keep_at_most(given, int(n_input), fcfg.seed)
+            knn_in = copy.copy(knn)
+            knn_in.train = inputs  # item-kNN scores a player from whatever games they give it
+            candidates = [("popularity", lambda: popularity), ("itemknn", lambda: knn_in),
+                          ("mean", lambda: FoldInRecommender(model.item_factors, inputs, "mean")),
+                          ("bpr", lambda: FoldInRecommender(model.item_factors, inputs, "bpr", **bpr_kwargs))]
+            if players == "warm" and n_input == "all":
+                candidates.insert(0, ("learned", lambda: _FixedVectors(model.user_factors, model.item_factors)))
+            for method, build in candidates:
+                t0 = time.time()
+                rec = build()
+                seconds = time.time() - t0
+                row = {"players": players, "n_input": str(n_input), "method": method,
+                       "mean_input": round(float(inputs.getnnz(axis=1).mean()), 2),
+                       **evaluate(rec, truth, exclude, ks, cfg.eval.batch_users),
+                       "fold_in_seconds": round(seconds, 2)}
+                if players == "warm" and learned_w is not None and method in ("mean", "bpr"):
+                    x = rec.user_factors.astype(np.float64)
+                    if arche.center is not None:
+                        x = x - arche.center
+                    w = aa.solve_weights(x, arche.archetypes.astype(np.float64), iters=200)
+                    row["arch_tv"] = float(0.5 * np.abs(w - learned_w).sum(1).mean())
+                    row["arch_same_top"] = float((w.argmax(1) == learned_w.argmax(1)).mean())
+                rows.append(row)
+                if verbose:
+                    sel = cfg.eval.select_metric
+                    extra = f" | archetype TV {row['arch_tv']:.3f}, same top {row['arch_same_top']:.1%}" \
+                        if "arch_tv" in row else ""
+                    print(f"[fold-in] {players} n_input={n_input!s:>3} {method:10s} {sel} {row[sel]:.4f}{extra}",
+                          flush=True)
 
     table = pd.DataFrame(rows)
     table.insert(0, "run_name", cfg.run_name)
