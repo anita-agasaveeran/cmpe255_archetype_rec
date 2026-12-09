@@ -7,6 +7,7 @@
     python -m archetyperec archetypes --run-dir artifacts/lightgcn_default --k 4 5 6 7 8 [--save]
     python -m archetyperec ablate   --spec configs/ablations.yaml [--only default layers_0] [--seeds 0] [--dry-run]
     python -m archetyperec fold-in  --run-dir artifacts/lightgcn_default [--set fold_in.eval_n_input=[3,10]]
+    python -m archetyperec rerank   --run-dir artifacts/lightgcn_default [--similarity vectors|tags] [--diversity 0 0.3 0.5]
     python -m archetyperec serve    --run-dir artifacts/lightgcn_default
 """
 from __future__ import annotations
@@ -85,6 +86,13 @@ def main(argv: list[str] | None = None) -> None:
     p = sub.add_parser("fold-in", help="evaluate recommendations for new users built from the games they list")
     p.add_argument("--run-dir", required=True)
     p.add_argument("--set", nargs="*", metavar="KEY=VALUE", help="fold_in.* overrides, e.g. fold_in.steps=400")
+    p = sub.add_parser("rerank", help="accuracy vs. diversity of MMR re-ranking for a trained run")
+    p.add_argument("--run-dir", required=True)
+    p.add_argument("--diversity", type=float, nargs="+", help="MMR weights in [0, 1] (default: a grid)")
+    p.add_argument("--candidates", type=int, default=100, help="games per player considered for re-ranking")
+    p.add_argument("--similarity", default="vectors", choices=["vectors", "tags"],
+                   help="vectors: the model's game vectors (games played by the same people); "
+                        "tags: shared genres and Steam tags")
     p = sub.add_parser("serve", help="start the recommendation API")
     p.add_argument("--run-dir", required=True)
     p.add_argument("--host", default="127.0.0.1")
@@ -153,6 +161,19 @@ def main(argv: list[str] | None = None) -> None:
         except ValueError as e:
             raise SystemExit(str(e))
         cols = ["n_input", "method"] + [c for c in table.columns if c.startswith(("recall@", "ndcg@", "arch_"))]
+        print("\n" + table[cols].to_string(index=False, float_format="%.4f"))
+        return
+
+    if args.command == "rerank":
+        from .pipeline import DIVERSITY_GRID, evaluate_rerank
+
+        try:
+            table = evaluate_rerank(args.run_dir, args.diversity or DIVERSITY_GRID, args.candidates,
+                                    args.similarity)
+        except ValueError as e:
+            raise SystemExit(str(e))
+        cols = ["similarity", "split", "diversity", "ndcg@20", "delta", "delta_lo", "delta_hi", "recall@20", "coverage@20",
+                "ild@20", "pop_share@20"]
         print("\n" + table[cols].to_string(index=False, float_format="%.4f"))
         return
 

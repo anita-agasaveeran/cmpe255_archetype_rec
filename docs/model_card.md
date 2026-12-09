@@ -140,7 +140,10 @@ variance).
   item-kNN 19% and tuned LightGCN 36%. Tuning for nDCG cost LightGCN a third of its
   coverage (53% to 36%; on the dev sample 53% to 47%), so the accuracy gain partly comes
   from recommending a narrower set of games. Symmetric normalization also favours popular
-  games (on dev, left normalization covers 0.64 at −0.005 nDCG).
+  games (on dev, left normalization covers 0.64 at −0.005 nDCG). MMR re-ranking over the
+  model's game vectors (diversity 0.3) wins back part of it at no measurable accuracy cost:
+  coverage 36% to 43%, top-20 share of the 100 most popular games 82% to 79% (nDCG@20
+  +0.0002, −0.0001 to +0.0005). It is evaluated, not yet applied by the API.
 - **Weak or extreme archetypes.** The casual/hidden-object archetype's top games are
   little-played free-to-play and bundle titles, likely players with few real games. The 1%
   of players left out of the fit (the most distinctive ones) still get weights, but their
@@ -169,7 +172,7 @@ variance).
 - The data is public and pseudonymous; the app shows only game titles and aggregate archetype
   descriptions, never other players' libraries.
 - Recommenders that favour popular games can make the popular more popular; coverage is
-  reported next to accuracy for that reason, and remixing lets a player steer away from the
-  default.
+  reported next to accuracy for that reason, remixing lets a player steer away from the
+  default, and diversity re-ranking widens what is shown at no accuracy cost.
 - Archetypes describe play patterns, not people; labels should stay descriptive of games
   ("strategy", "shooter"), not of the players.

@@ -738,6 +738,57 @@ run are read. On `lightgcn_cold` (tuned LightGCN, full data), 40 trials took 32 
 - `configs/default.yaml` and the served run use the tuned values; the code defaults stay
   for the dev configs.
 
+## Diversity re-ranking (`archetyperec/models/rerank.py`)
+
+Maximal marginal relevance (MMR) re-orders each player's top 100 games, picking next the
+game with the highest `(1 - diversity) * relevance - diversity * (similarity to the games
+already picked)`, where relevance is the model's score rescaled to [0, 1] per player.
+`diversity = 0` is the model as trained. Two similarities:
+
+- **`vectors` (default):** cosine similarity of the model's game vectors, i.e. games played
+  by the same people. Lists spread across audiences, which pushes out the popular games
+  everyone plays. It needs no metadata, but the variety is not one a player can name.
+- **`tags`:** Jaccard similarity of the games' genres and Steam tags. Lists spread across
+  kinds of game, a variety a player can see, but popularity barely moves. It depends on
+  user-voted tags, and broad ones ("Singleplayer") are on most games.
+
+```bash
+python -m archetyperec rerank --run-dir <run> [--similarity vectors|tags] [--diversity 0 0.3 0.5]
+```
+
+Each setting is scored on validation and test, with the usual metrics plus `ild@k` (mean
+pairwise Jaccard distance of the tags in a top k; 1 = no shared tags), `pop_share@k` (share
+of the top k among the 100 most played training games), and the paired per-player change
+in nDCG@20 against `diversity = 0` with a 95% bootstrap interval. `ild@k` is what `tags`
+optimizes, so it rises by construction there; coverage and `pop_share` are independent of
+both similarities.
+
+Served model (`final_default_s0`), test:
+
+| Similarity, diversity | nDCG@20 change (95% CI) | Coverage@20 | Top 20 among the 100 most popular | Tag distance (`ild@20`) |
+|---|---|---|---|---|
+| none (the model) | 0.3295 | 36.2% | 82.1% | 0.752 |
+| vectors, 0.2 | +0.0006 (+0.0004 to +0.0008) | 39.1% | 80.6% | 0.755 |
+| **vectors, 0.3** | +0.0002 (−0.0001 to +0.0005) | **43.2%** | **78.9%** | 0.758 |
+| vectors, 0.5 | −0.0075 (−0.0081 to −0.0070) | 50.7% | 71.1% | 0.768 |
+| vectors, 0.7 | −0.0668 | 57.4% | 49.0% | 0.785 |
+| tags, 0.2 | +0.0001 (−0.0001 to +0.0004) | 37.9% | 82.3% | 0.764 |
+| tags, 0.3 | −0.0010 (−0.0013 to −0.0007) | 39.6% | 82.1% | 0.772 |
+| tags, 0.5 | −0.0080 (−0.0085 to −0.0075) | 46.1% | 80.3% | 0.798 |
+| tags, 0.7 | −0.0327 | 53.2% | 75.1% | 0.831 |
+
+- **Vectors at 0.3 is free.** It is the largest weight whose validation change includes
+  zero (+0.0003, −0.0001 to +0.0006), and on test it wins back 7 points of the coverage that
+  tuning cost (36% to 43%; untuned LightGCN covered 53%) with fewer of the most popular
+  games, at no measurable accuracy cost.
+- **Tags buy visible variety, not reach.** At the same small cost (0.5, about −0.008) tags
+  reach a tag distance of 0.798 against 0.768, but cover less of the catalogue (46% vs 51%)
+  and leave the popular share almost unchanged (80% vs 71%).
+- **Past 0.5 accuracy falls fast** for both (vectors 0.7: −0.067).
+
+Files: `results/ablations/final/rerank/final_default_s0_{vectors,tags}.csv`. Re-ranking is
+an evaluation for now; the API does not apply it.
+
 ## API (`archetyperec/serving/api.py`)
 
 `python -m archetyperec serve --run-dir <run>` starts FastAPI on port 8000 (docs at `/docs`).
@@ -799,6 +850,7 @@ the config), which collects all runs in one place for analysis and plotting:
 |---|---|
 | `runs.csv` | one row per run: run name, model, finish time, device, train seconds, epochs run, best epoch, every config setting as a dotted column (`model.dim`, `data.min_playtime_minutes`, ...), and every validation (`val_`) and test (`test_`) metric. Rerunning a run name replaces its row |
 | `per_user/<run>.parquet` | test metrics for every evaluated user (see below) |
+| `rerank/<run>_<similarity>.csv` | written by `rerank`: one row per split and diversity, with the test metrics, `ild@k`, `pop_share@k`, and `delta`, `delta_lo`, `delta_hi` (paired change in nDCG@20 against no re-ranking, 95% CI) |
 | `fold_in/<run>.csv` | written by `fold-in`: one row per input size and method, with the test metrics, `mean_input` (games given on average), `fold_in_seconds`, `arch_tv` and `arch_same_top` |
 | `tuning/<study>/` | written by `tune`: `study.db`, `trials.csv`, `intermediate.csv`, `history.csv`, `importance.csv`, `best.yaml`, `confirm.yaml` (see Hyperparameter tuning) |
 | `history/<run>.csv` | one row per epoch: `epoch`, `bpr_loss`, `seconds`, and `val_` metrics on evaluation epochs (LightGCN only) |

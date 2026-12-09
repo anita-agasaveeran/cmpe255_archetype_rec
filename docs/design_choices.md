@@ -49,6 +49,7 @@ against 53%). They are now the defaults in `configs/default.yaml`. Full table:
 | Archetypes | archetypal analysis on centred user vectors, most distinctive 1% left out of the fit | centring leaves the fit unchanged and makes archetypes distinct (score correlation 0.05 vs 0.54); leaving out 1% stops a few extreme players claiming archetypes (K = 6: 22.4% of variance vs 15.7%) |
 | New users | BPR fold-in with a pull toward the mean vector | from 3 games: 0.278 vs popularity 0.254; without the pull, below popularity |
 | Rule baseline | FP-Growth rules, one game ⇒ one game, max confidence | two-game rules Δ −0.005; ties item-kNN |
+| Diversity re-ranking | MMR over the model's game vectors, diversity 0.3 (evaluated, not served) | coverage 36% to 43% at +0.0002 nDCG@20 (−0.0001 to +0.0005); tag similarity at the same cost covers less (38%) |
 
 ---
 
@@ -356,6 +357,28 @@ are a directional co-ownership similarity. Two-game antecedents: Δ −0.005, wo
 seed. Per-archetype rules: Δ −0.014 but coverage 0.36 vs 0.09. Tuned LightGCN remains ahead
 by +0.038 on average (seed 0, per-user paired 95% interval +0.036 to +0.044). Rules are kept as an explainable baseline: each
 recommendation comes with the rule behind it.
+
+## Diversity re-ranking: MMR over game vectors
+
+**Decision.** Maximal marginal relevance over each player's top 100 games, with similarity
+from the model's game vectors (cosine), at diversity 0.3: the largest weight whose
+validation change in nDCG@20 includes zero.
+
+**Why vectors over tags.** The plan proposed tag similarity, and both were run. They
+diversify different things. Vector similarity says two games are alike when the same people
+play them, so spreading a list across vectors spreads it across audiences and pushes out
+the games everyone plays. Tag similarity spreads a list across genres, which a player can
+see, but popular games span many genres, so popularity barely moves. The independent
+measures favour vectors: at no measurable cost, vectors raise coverage from 36% to 43% and
+cut the top-20 share of the 100 most popular games from 82% to 79%; tags (0.2) reach 38%
+and 82%. At the same small cost (about −0.008), vectors cover 51% against 46%. Tags win only
+on tag distance, the quantity they optimize (0.798 vs 0.768 at that cost). Vectors also need
+no metadata. Their downside is that the variety is not one a player can name.
+
+**Evidence.** Served model, test, paired per-player changes against no re-ranking: vectors
+0.3 +0.0002 (−0.0001 to +0.0005), 0.5 −0.0075, 0.7 −0.067; tags 0.3 −0.0010, 0.5 −0.0080,
+0.7 −0.033. Untuned LightGCN covered 53%, so re-ranking recovers part of the coverage that
+tuning for nDCG cost, without giving back the accuracy.
 
 ---
 
