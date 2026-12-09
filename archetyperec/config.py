@@ -56,6 +56,11 @@ class ModelConfig:
     batch_size: int = 4096
     eval_every: int = 5
     patience: int = 3
+    # Augmentation (models/lightgcn.py); the defaults turn both off.
+    # Share of training edges dropped from the propagation graph each epoch.
+    edge_dropout: float = 0.0
+    neg_sampling: str = "uniform"  # uniform | popularity (p ~ count^neg_alpha)
+    neg_alpha: float = 0.75
     device: str = "auto"  # auto | cpu | cuda | mps
     # PureSVD: few factors work best on this popularity-heavy data (dev sample: 4-8 >> 32-64).
     svd_dim: int = 8

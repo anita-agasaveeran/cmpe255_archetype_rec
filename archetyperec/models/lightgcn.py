@@ -10,6 +10,18 @@ mean over layers 0..L.
 Loss for a sampled (user u, owned game i, random game j) triple:
 
     BPR = -log sigmoid(e_u . e_i - e_u . e_j)  +  reg * ||E^(0)_{u,i,j}||^2 / batch
+
+Two optional augmentations (both off by default, which reproduces the original model):
+
+* Edge dropout (``edge_dropout = p``; DropEdge, the "ED" view of SGL): each epoch the
+  graph used for propagation keeps a random 1 - p of the training edges and is
+  renormalised. Every training pair is still a BPR positive, so the model also has to
+  predict owned games whose edge it did not see. Validation, test and the exported
+  vectors always use the full graph. Image-style augmentation (crops, flips, noise) has
+  no meaning for an interaction graph; perturbing the graph is the equivalent.
+* Popularity negatives (``neg_sampling = "popularity"``): the random game j is drawn
+  with probability proportional to count^alpha (word2vec's alpha = 0.75) instead of
+  uniformly. Popular games are then pushed down harder, which counters popularity bias.
 """
 from __future__ import annotations
 
@@ -43,11 +55,27 @@ def normalized_adjacency(train: sp.csr_matrix) -> torch.Tensor:
                                    check_invariants=False).coalesce()
 
 
+NEG_SAMPLING = ("uniform", "popularity")
+
+
+def drop_edges(train: sp.csr_matrix, p: float, rng: np.random.Generator) -> sp.csr_matrix:
+    """Keep each edge of ``train`` with probability 1 - p."""
+    coo = train.tocoo()
+    keep = rng.random(coo.nnz) >= p
+    return sp.csr_matrix((coo.data[keep], (coo.row[keep], coo.col[keep])), shape=train.shape)
+
+
 class LightGCN(EmbeddingRecommender):
     name = "lightgcn"
 
     def __init__(self, dim=64, layers=3, lr=1e-3, reg=1e-4, epochs=30, batch_size=8192,
-                 eval_every=2, patience=3, device="auto", seed=42):
+                 eval_every=2, patience=3, device="auto", seed=42, edge_dropout=0.0,
+                 neg_sampling="uniform", neg_alpha=0.75):
+        if not 0.0 <= edge_dropout < 1.0:
+            raise ValueError(f"edge_dropout must be in [0, 1), got {edge_dropout}")
+        if neg_sampling not in NEG_SAMPLING:
+            raise ValueError(f"neg_sampling must be one of {NEG_SAMPLING}, got {neg_sampling!r}")
+        self.edge_dropout, self.neg_sampling, self.neg_alpha = edge_dropout, neg_sampling, neg_alpha
         self.dim, self.layers, self.lr, self.reg = dim, layers, lr, reg
         self.epochs, self.batch_size = epochs, batch_size
         self.eval_every, self.patience = eval_every, patience
@@ -62,17 +90,30 @@ class LightGCN(EmbeddingRecommender):
             out.append(layer)
         return torch.stack(out, 0).mean(0)
 
-    def _sample(self, rng, users, items, train):
+    @staticmethod
+    def _negatives(rng, n, n_items, cdf):
+        if cdf is None:
+            return rng.integers(n_items, size=n)
+        return np.minimum(np.searchsorted(cdf, rng.random(n), side="right"), n_items - 1)
+
+    def _sample(self, rng, users, items, train, cdf=None):
         """One BPR epoch: every training pair once, each with one random non-owned game."""
         order = rng.permutation(len(users))
         u, i = users[order], items[order]
-        j = rng.integers(train.shape[1], size=len(u))
+        j = self._negatives(rng, len(u), train.shape[1], cdf)
         for _ in range(5):  # resample negatives that the user actually owns
             owned = np.asarray(train[u, j]).ravel() > 0
             if not owned.any():
                 break
-            j[owned] = rng.integers(train.shape[1], size=owned.sum())
+            j[owned] = self._negatives(rng, owned.sum(), train.shape[1], cdf)
         return u, i, j
+
+    def _negative_cdf(self, train):
+        """Cumulative sampling distribution for popularity negatives (None = uniform)."""
+        if self.neg_sampling == "uniform":
+            return None
+        weights = np.asarray(train.sum(0)).ravel().astype(np.float64) ** self.neg_alpha
+        return np.cumsum(weights) / weights.sum()
 
     def _export(self, emb, adj, n_u):
         with torch.no_grad():
@@ -95,16 +136,22 @@ class LightGCN(EmbeddingRecommender):
         opt = torch.optim.Adam([emb], lr=self.lr)
         coo = train.tocoo()
         users, items = coo.row.astype(np.int64), coo.col.astype(np.int64)
+        cdf = self._negative_cdf(train)
+        # Separate stream for edge dropout, so p = 0 leaves the sampled pairs exactly as before.
+        drop_rng = np.random.default_rng([self.seed, 1])
 
         best, best_state, bad_rounds = -np.inf, None, 0
         for epoch in range(1, self.epochs + 1):
             t0, total, n_batches = time.time(), 0.0, 0
-            u_all, i_all, j_all = self._sample(rng, users, items, train)
+            u_all, i_all, j_all = self._sample(rng, users, items, train, cdf)
+            train_adj = adj
+            if self.edge_dropout > 0:
+                train_adj = normalized_adjacency(drop_edges(train, self.edge_dropout, drop_rng)).to(self.device)
             for s in range(0, len(u_all), self.batch_size):
                 u = torch.from_numpy(u_all[s:s + self.batch_size]).to(self.device)
                 i = torch.from_numpy(i_all[s:s + self.batch_size] + n_u).to(self.device)
                 j = torch.from_numpy(j_all[s:s + self.batch_size] + n_u).to(self.device)
-                final = self._propagate(emb, adj)
+                final = self._propagate(emb, train_adj)
                 eu, ei, ej = final[u], final[i], final[j]
                 bpr = -torch.nn.functional.logsigmoid((eu * ei).sum(1) - (eu * ej).sum(1)).mean()
                 l2 = (emb[u].pow(2).sum() + emb[i].pow(2).sum() + emb[j].pow(2).sum()) / (2 * len(u))
