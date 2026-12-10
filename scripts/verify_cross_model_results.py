@@ -32,12 +32,10 @@ RESULT_CATEGORIES = (
     "failure_cases",
 )
 
-
 # ============================================================
 # DISPLAY SECTION HEADINGS
 # ============================================================
 def print_heading(title):
-
     print("\n" + "=" * 65)
     print(title)
     print("=" * 65)
@@ -90,9 +88,7 @@ def load_verification_settings(config):
 # VALIDATE REQUIRED INPUT FILES
 # ============================================================
 def validate_input_files(paths):
-
     comparison_path = paths["comparison_path"]
-
     beyond_path = (
         get_result_directory(
             paths,
@@ -117,7 +113,6 @@ def validate_input_files(paths):
     )
 
     for path in required_files:
-
         if not path.is_file():
             raise FileNotFoundError(
                 f"Missing verification input: {path}"
@@ -133,15 +128,11 @@ def validate_input_files(paths):
 
     return required_files
 
-
 # ============================================================
 # VALIDATE REQUIRED COLUMNS
 # ============================================================
-
 def require_columns(frame, columns, name):
-
     missing = set(columns) - set(frame.columns)
-
     if missing:
         raise ValueError(
             f"Missing columns in {name}: "
@@ -153,15 +144,11 @@ def require_columns(frame, columns, name):
             f"{name} contains no results."
         )
 
-
 # ============================================================
 # VALIDATE NUMERICAL METRICS
 # ============================================================
-
 def validate_metric_values(frame, columns, name):
-
     for column in columns:
-
         values = pd.to_numeric(
             frame[column],
             errors="raise",
@@ -184,15 +171,11 @@ def validate_metric_values(frame, columns, name):
 
         frame[column] = values
 
-
 # ============================================================
 # VALIDATE INTEGER COUNTS
 # ============================================================
-
 def validate_integer_counts(frame, columns):
-
     for column in columns:
-
         values = pd.to_numeric(
             frame[column],
             errors="raise",
@@ -218,11 +201,9 @@ def validate_integer_counts(frame, columns):
 
         frame[column] = values.astype(np.int64)
 
-
 # ============================================================
 # VERIFY MODEL AND K COMBINATIONS
 # ============================================================
-
 def verify_combinations(
     frame,
     models,
@@ -255,7 +236,6 @@ def verify_combinations(
     )
 
     if actual != expected:
-
         missing = expected - actual
         unexpected = actual - expected
 
@@ -277,13 +257,10 @@ def verify_combinations(
             f"Duplicate model and K combinations in {name}."
         )
 
-
 # ============================================================
 # LOAD AND VALIDATE EXPERIMENTAL RESULTS
 # ============================================================
-
 def load_results(paths, models, ks):
-
     (
         comparison_path,
         beyond_path,
@@ -303,7 +280,6 @@ def load_results(paths, models, ks):
     )
 
     # Validate the original model comparison.
-
     metric_columns = [
         f"{metric}@{k}"
         for metric in ("coverage", "hit")
@@ -333,7 +309,6 @@ def load_results(paths, models, ks):
     )
 
     # Validate beyond-accuracy results.
-
     require_columns(
         beyond,
         ("model", "k", "coverage"),
@@ -354,7 +329,6 @@ def load_results(paths, models, ks):
     )
 
     # Validate recommendation failure results.
-
     require_columns(
         failures,
         (
@@ -395,16 +369,13 @@ def load_results(paths, models, ks):
     print("Original comparison models:", len(original))
     print("Beyond-accuracy result rows:", len(beyond))
     print("Failure result rows:", len(failures))
-
     print("Experimental result validation: PASSED")
 
     return original, beyond, failures
 
-
 # ============================================================
 # VERIFY CATALOG COVERAGE
 # ============================================================
-
 def verify_coverage(
     original,
     beyond,
@@ -426,7 +397,6 @@ def verify_coverage(
     passed = 0
 
     for row in beyond.itertuples():
-
         expected = float(
             original.loc[
                 row.model,
@@ -461,11 +431,9 @@ def verify_coverage(
 
     return passed
 
-
 # ============================================================
 # VERIFY RECOMMENDATION FAILURE RATES
 # ============================================================
-
 def verify_failure_rates(
     original,
     failures,
@@ -487,7 +455,6 @@ def verify_failure_rates(
     passed = 0
 
     # All models must evaluate the same number of players.
-
     if failures["n_users"].nunique() != 1:
         raise ValueError(
             "Failure results contain inconsistent "
@@ -495,7 +462,6 @@ def verify_failure_rates(
         )
 
     for row in failures.itertuples():
-
         expected = 1 - float(
             original.loc[
                 row.model,
@@ -559,7 +525,6 @@ def verify_failure_rates(
             )
 
         passed += 1
-
         print(
             f"{row.model:12} "
             f"failure@{row.k}: PASSED"
@@ -569,17 +534,13 @@ def verify_failure_rates(
 
     return passed
 
-
 # ============================================================
 # COLLECT DATASET-SPECIFIC RESULT DIRECTORIES
 # ============================================================
-
 def collect_result_directories(paths):
-
     directories = []
 
     for category in RESULT_CATEGORIES:
-
         directory = get_result_directory(
             paths,
             category,
@@ -610,18 +571,22 @@ def collect_result_directories(paths):
 
     return directories
 
-
 # ============================================================
 # VERIFY REQUIRED RESULT DIRECTORIES
 # ============================================================
-
 def verify_required_result_directories(paths):
-
     for category in RESULT_CATEGORIES:
+
+        # Full-data failure results use the cross-model directory.
+        use_cross_model = (
+            paths["dataset"] == "full"
+            and category == "failure_cases"
+        )
 
         directory = get_result_directory(
             paths,
             category,
+            cross_model=use_cross_model,
         )
 
         if not directory.is_dir():
@@ -651,13 +616,10 @@ def verify_required_result_directories(paths):
 
     print("Required result directories: PASSED")
 
-
 # ============================================================
 # VERIFY GENERATED RESULT FILES
 # ============================================================
-
 def verify_result_files(paths):
-
     print_heading(
         "RESULTS FILE VERIFICATION"
     )
@@ -674,7 +636,6 @@ def verify_result_files(paths):
     csv_files = set()
 
     for directory in directories:
-
         png_files.update(
             directory.rglob("*.png")
         )
@@ -694,7 +655,6 @@ def verify_result_files(paths):
         )
 
     all_files = png_files | csv_files
-
     empty_files = [
         str(path)
         for path in all_files
@@ -711,30 +671,24 @@ def verify_result_files(paths):
     print("Total PNG files:", len(png_files))
     print("Total CSV files:", len(csv_files))
     print("Empty result files: 0")
-
     print("\nResult file verification: PASSED")
 
     return len(png_files), len(csv_files)
 
-
 # ============================================================
 # MAIN EXECUTION
 # ============================================================
-
 def main():
 
     # Load dataset-specific configuration.
-
     args, config, paths = parse_dataset_arguments(
         "Verify dataset-specific cross-model results."
     )
 
-    # Prevent unverified real-data execution.
-
-    if args.dataset != "synthetic":
+    # Allow verified synthetic and full-data results.
+    if args.dataset not in ("synthetic", "full"):
         raise ValueError(
-            "Real-data consistency verification requires "
-            "verified model artifacts and evaluation splits."
+            "Only synthetic and full-data results are supported."
         )
 
     models, ks = load_verification_settings(
@@ -752,7 +706,6 @@ def main():
     print("Results directory:", paths["results"])
 
     # Load experimental results.
-
     original, beyond, failures = load_results(
         paths,
         models,
@@ -760,7 +713,6 @@ def main():
     )
 
     # Verify catalog coverage.
-
     coverage_checks = verify_coverage(
         original,
         beyond,
@@ -769,7 +721,6 @@ def main():
     )
 
     # Verify recommendation failure rates.
-
     failure_checks = verify_failure_rates(
         original,
         failures,
@@ -778,7 +729,6 @@ def main():
     )
 
     # Verify dataset-specific result files.
-
     png_count, csv_count = verify_result_files(
         paths
     )

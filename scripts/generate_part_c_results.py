@@ -215,8 +215,8 @@ def load_configuration(config_path=None):
 # RESOLVE DATASET PATHS
 # ============================================================
 def resolve_dataset_paths(dataset, config, run_prefix=None):
-    # Real-data execution remains blocked until artifacts are verified.
-    if dataset != "synthetic":
+    # Support verified synthetic and full datasets.
+    if dataset not in ("synthetic", "full"):
         raise ValueError(
             f"Dataset '{dataset}' is not integrated yet. "
             "Synthetic results will not be used as a substitute."
@@ -795,7 +795,7 @@ def main():
         current_stage = "Model evaluation"
         stage_start = time.perf_counter()
 
-        if args.skip_model_evaluation:
+        if args.skip_model_evaluation or args.dataset == "full":
             validate_existing_evaluation(paths)
             stages.append({
                 "stage": current_stage,
@@ -833,7 +833,7 @@ def main():
         current_stage = "Archetype sweep"
         stage_start = time.perf_counter()
 
-        if args.skip_archetype_sweep:
+        if args.skip_archetype_sweep or args.dataset == "full":
             validate_existing_sweep(
                 paths,
                 config,
@@ -926,7 +926,6 @@ def main():
     except Exception as error:
         # Record the failed stage instead of retaining
         # an older successful execution summary.
-
         stages.append({
             "stage": current_stage,
             "status": "failed",
@@ -976,7 +975,6 @@ def main():
     print("=" * 65)
 
     for stage in stages:
-
         print(
             f"{stage['stage']:<45}"
             f"{stage['status']}"
@@ -985,12 +983,14 @@ def main():
     print("\nPNG files:", inventory["png_files"])
     print("CSV files:", inventory["csv_files"])
     print("Empty files:", inventory["empty_files"])
-
     print(
         f"Total execution time: {elapsed:.2f} seconds"
     )
 
-    print("\nCORE SYNTHETIC EVALUATION PIPELINE COMPLETE")
+    print(
+        f"\nCORE {args.dataset.upper()} "
+        "EVALUATION PIPELINE COMPLETE"
+    )
 
     experimental_status = stages[-1]["status"]
 
@@ -999,10 +999,7 @@ def main():
         experimental_status,
     )
 
-    print(
-        "Development and full dataset integration "
-        "remains pending."
-    )
+    print("Development dataset integration remains pending.")
 
 # ============================================================
 # ENTRY POINT
