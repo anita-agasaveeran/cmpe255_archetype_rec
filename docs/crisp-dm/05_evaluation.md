@@ -8,12 +8,12 @@
 - **Statistical significance:** Paired bootstrap confidence intervals and Wilcoxon signed-rank tests on per-user nDCG@20 comparing LightGCN against every baseline (Part C).
 
 ## 5.2 Check Against Business Success Criteria (Phase 1)
-| Phase 1 Criterion | Observed Full-Data Result | Status |
+| Phase 1 Criterion | Observed Full-Data Result (3 seeds) | Status |
 |---|---|---|
-| Beat Item-kNN on test nDCG@20 | LightGCN `0.319` vs. Item-kNN `0.285` (+12%) and Popularity `0.251` (+27%) | Met |
-| Catalogue Coverage@20 ≥ 40% | LightGCN `48.4%` vs. Item-kNN `18.4%` and Popularity `1.5%` | Met |
-| Interpretable & steerable archetypes | Centered AA yields balanced player archetypes with clear tag lifts; remix shifts recommendations cleanly | Met |
-| Unsupervised clustering justification | AA compared against k-means++, GMM, Ward hierarchical clustering, and HDBSCAN (Part C) | Met |
+| Beat Item-kNN on test nDCG@20 | Tuned LightGCN `0.330` vs. tuned Item-kNN `0.290` (+14%) and Popularity `0.250` (+32%). EASE achieves `0.354` (+0.024 above LightGCN) but has no user vectors for archetypes/remixing and trails LightGCN fold-in on 3-game cold-start (`0.311` vs. `0.384`). | Met (documented trade-off) |
+| Catalogue Coverage@20 ≥ 40% | Vector MMR diversity re-ranking (#16) lifts served LightGCN coverage@20 from `36%` to **`43%`** (+0.0002 nDCG@20, top-100 share cut from 82% to 79%). | Met |
+| Interpretable & steerable archetypes | Centered AA yields balanced player archetypes with clear tag lifts, per-item explanations (#15), and live remixing. | Met |
+| Unsupervised clustering justification | AA compared against k-means++, GMM, Ward hierarchical clustering, and HDBSCAN (Part C). | Met |
 
 ## 5.3 Failure Modes & Limitations
 - **Zero-hit / light users:** Users with minimal history receive popularity-leaning lists; addressed by segment analysis (Part C) and cold-start fold-in (Part B/D).
