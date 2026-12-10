@@ -4,317 +4,262 @@
 
 ## 1. Experimental Overview
 
-The purpose of this evaluation is to measure recommendation accuracy, model performance, player preferences, clustering quality, and recommendation diversity.
-Initial experiments use a synthetic development dataset to verify the evaluation and visualization pipeline before conducting final experiments using the real Steam dataset.
+The evaluation measures recommendation accuracy, player preferences, recommendation diversity, and model limitations using the processed Steam dataset.
+Synthetic experiments were used for initial development and testing. The following results are based on the final Steam dataset unless otherwise stated.
 
 ## 2. Experimental Setup
 
 | Parameter | Value |
-|---|---|
-| Dataset | Synthetic |
-| Players | 1,499 |
-| Games | 400 |
-| Embedding dimensions | 32 |
-| Number of archetypes | 4 |
+|---|---:|
+| Players | 56,391 |
+| Games | 4,800 |
+| Interactions | 2,234,249 |
+| Embedding dimensions | 128 |
+| Archetypes | 6 |
 | Evaluation K values | 10, 20, 50 |
-| Primary evaluation metric | nDCG@20 |
-| Random seed | 42 |
+| Primary metric | nDCG@20 |
+| Model and split seed | 0 |
 
 ## 3. Training Performance
 
-The LightGCN model was trained for 10 epochs. Training loss decreased from approximately 0.6880 to 0.3207.
-The best observed validation nDCG@20 was approximately 0.2181 at epoch 4.
-These results demonstrate that the training process successfully learned from player-game interactions.
+LightGCN was trained using the following final settings:
+
+| Parameter | Value |
+|---|---:|
+| Embedding dimension | 128 |
+| Layers | 2 |
+| Learning rate | 0.0079 |
+| Regularization | 0.0036 |
+| Batch size | 4096 |
+| Edge dropout | 0.15 |
+| Maximum epochs | 120 |
+| Early stopping patience | 3 |
+
+Training loss, validation recall, validation nDCG, and early stopping visualizations are available in `results/training/full/`.
 
 ## 4. Model Comparison
-
-Four recommendation models were evaluated:
-
-- Popularity
-- Item-KNN
-- PureSVD
-- LightGCN
 
 ### Results at K = 20
 
 | Model | Recall | Precision | Hit Rate | nDCG |
 |---|---:|---:|---:|---:|
-| Popularity | 0.2550 | 0.0510 | 0.6651 | 0.1982 |
-| Item-KNN | 0.3528 | 0.0719 | 0.7759 | 0.2763 |
-| PureSVD | 0.2730 | 0.0585 | 0.6704 | 0.1869 |
-| LightGCN | 0.3561 | 0.0727 | 0.7765 | 0.2791 |
+| Popularity | 0.3012 | 0.0844 | 0.7624 | 0.2500 |
+| Item-kNN | 0.3473 | 0.0995 | 0.8101 | 0.2891 |
+| PureSVD | 0.3341 | 0.0969 | 0.7939 | 0.2753 |
+| LightGCN | 0.3964 | 0.1181 | 0.8460 | 0.3295 |
 
-LightGCN achieved the highest scores across the four evaluated metrics at K = 20.
+LightGCN achieved the highest ranking scores at K = 10, 20, and 50.
+At K = 20, LightGCN improved nDCG by approximately 31.84% over Popularity, 13.98% over Item-kNN, and 19.71% over PureSVD.
+
+![Model comparison](../results/model_comparison/full/ndcg_confidence_intervals.png)
 
 ## 5. Statistical Significance
 
-Bootstrap confidence intervals and paired Wilcoxon statistical tests were implemented and verified using controlled test data.
-Final statistical comparisons will be conducted once per-user recommendation metrics are available.
+Model comparisons used 95% bootstrap confidence intervals with 2,000 bootstrap samples.
+Paired Wilcoxon tests with Holm correction were used to compare LightGCN against the three baseline models.
+All 36 statistical comparisons were significant at the 0.05 significance level and favored LightGCN.
+Results are available in `results/statistical_tests/full/`.
 
 ## 6. Player Segment Analysis
 
-Player segmentation was implemented to evaluate recommendation performance across different activity levels, popularity preferences, and dominant archetypes.
-Final segment-level results are pending integration with per-user evaluation data.
+Players were grouped by activity level, popularity preference, and dominant archetype.
+
+### Activity Groups
+
+| Segment | Players |
+|---|---:|
+| Light | 16,669 |
+| Moderate | 25,338 |
+| Heavy | 14,384 |
+| Total | 56,391 |
+
+### Popularity Preference Groups
+
+| Segment | Players |
+|---|---:|
+| Niche | 14,098 |
+| Mixed | 28,195 |
+| Mainstream | 14,098 |
+
+Segment-level performance tables and visualizations are available in `results/user_segments/full/`.
 
 ## 7. Beyond-Accuracy Evaluation
 
-The following beyond-accuracy metrics were implemented:
+### Results at K = 20
 
-- Catalog coverage
-- Popularity bias
-- Long-tail recommendation share
-- Novelty
-- Diversity
-- Personalization
+| Model | Coverage | Novelty | Diversity | Personalization |
+|---|---:|---:|---:|---:|
+| Popularity | 1.46% | 7.2143 | 0.6068 | 0.4766 |
+| Item-kNN | 18.48% | 7.4347 | 0.6125 | 0.6697 |
+| PureSVD | 3.06% | 7.5698 | 0.6001 | 0.7877 |
+| LightGCN | 36.23% | 8.0082 | 0.6068 | 0.8752 |
 
-Final results require recommendation-level evaluation data.
+LightGCN achieved the highest catalog coverage, novelty, and personalization. Item-kNN achieved the highest intra-list diversity.
+
+### Popularity Compared with Player History
+
+| Model | K = 10 | K = 20 | K = 50 |
+|---|---:|---:|---:|
+| Popularity | +120.56% | +71.85% | +20.14% |
+| Item-kNN | +102.63% | +58.87% | +12.52% |
+| PureSVD | +78.61% | +42.06% | +1.23% |
+| LightGCN | +60.66% | +25.97% | -11.76% |
+
+LightGCN had the lowest average recommendation popularity relative to player history at all three list sizes.
+At K = 50, LightGCN recommended games that were less popular on average than games in players' training histories.
+
+![Popularity comparison](../results/beyond_accuracy/full/popularity_history_comparison.png)
+
+### Additional MMR Experiment
+
+An additional experiment conducted by Part B evaluated MMR diversity re-ranking.
+Vector-based MMR at 0.3 increased coverage@20 from 36.23% to 43.23%, while nDCG@20 remained nearly unchanged.
+The share of recommendations from the 100 most popular games decreased from 82.11% to 78.86%.
+This experiment is separate from the original four-model evaluation.
 
 ## 8. Hyperparameter Tuning and Ablation Studies
 
-Visualization and analysis functions were implemented to evaluate hyperparameter tuning and ablation experiments.
-Final results will be generated using the completed experimental outputs.
+Saved tuning and ablation results from Part B were used to generate experimental visualizations.
+The LightGCN development tuning study included 21 completed Optuna trials. Trial 20 achieved the highest validation nDCG@20 of 0.238090.
+
+Generated visualizations include:
+
+- Tuning history
+- Parameter importance
+- Individual hyperparameter comparisons
+- Dimension and regularization heatmap
+- Parallel coordinates
+- Ablation comparisons
+- Preprocessing comparisons
+
+Development tuning results are separate from full-data test results.
+
+![Tuning heatmap](../results/experimental/final/tuning/tuning_dim_reg_heatmap.png)
+
+Results are available in `results/experimental/`.
 
 ## 9. Archetype Analysis
 
-Four archetypes were identified from the synthetic LightGCN player embeddings.
-
 ### 9.1 Player Archetypes
 
-| Archetype | Provisional Name | Dominant Players |
-|---|---|---:|
-| 1 | Strategy and Simulation Players | 422 |
-| 2 | Sports and Puzzle Players | 402 |
-| 3 | Horror and Racing Players | 353 |
-| 4 | Action and RPG Players | 322 |
-| **Total** | | **1,499** |
+| Archetype | Name | Players | Share |
+|---|---|---:|---:|
+| 1 | Indie & Platformer | 9,602 | 17.03% |
+| 2 | Online Multiplayer | 9,350 | 16.58% |
+| 3 | Casual & Adventure | 11,158 | 19.79% |
+| 4 | Action & Story | 12,176 | 21.59% |
+| 5 | Simulation & Sandbox | 8,516 | 15.10% |
+| 6 | Strategy & RPG | 5,589 | 9.91% |
 
-The archetype names are provisional and will be reassessed using real Steam game metadata.
+The names were selected using representative games and game tags.
 
 ### 9.2 Archetype Count and Explained Variance
 
-Archetypal analysis was evaluated using four to eight archetypes on the same synthetic LightGCN player embeddings. All configurations used the same fitting settings without retraining the recommendation model.
-
-| Number of Archetypes | Explained Variance |
+| Archetypes | Explained Variance |
 |---:|---:|
-| 4 | 82.73% |
-| 5 | 84.07% |
-| 6 | 84.98% |
-| 7 | 85.36% |
-| 8 | 85.48% |
+| 3 | 10.10% |
+| 4 | 13.15% |
+| 5 | 14.25% |
+| 6 | 22.36% |
+| 7 | 17.05% |
+| 8 | 20.12% |
+| 9 | 22.76% |
+| 10 | 25.19% |
 
-Explained variance increased as more archetypes were introduced. However, the improvement became smaller at higher archetype counts. Increasing from four to eight archetypes improved explained variance by only 2.75 percentage points.
+### 9.3 Archetype Selection
 
-### 9.3 Archetype Redundancy
+Six archetypes were selected because they provided the most balanced player groups among the tested configurations.
+The smallest group contained 9.91% of players, while the largest contained 21.59%.
+Although ten archetypes explained more variance, several other configurations contained groups with very few players.
 
-| Number of Archetypes | Closest-Pair Score Correlation | Top-Game Overlap |
-|---:|---:|---:|
-| 4 | -0.006 | 0% |
-| 5 | 0.230 | 40% |
-| 6 | 0.856 | 80% |
-| 7 | 0.957 | 93.3% |
-| 8 | 0.996 | 100% |
-
-Additional archetypes produced increasingly similar player profiles. The closest pair of archetypes had no top-game overlap when using four archetypes, compared with 100% overlap when using eight.
-
-### 9.4 Archetype Selection
-
-Four archetypes were retained for the synthetic model because they provided distinct player profiles, balanced player groups, and strong explained variance of 82.73%.
-These results demonstrate the importance of balancing reconstruction performance with interpretability. The final number of archetypes will be reassessed using the real Steam dataset.
+![Archetype variance](../results/archetypes/full/archetype_variance.png)
 
 ## 10. Clustering Comparison
 
-Archetypal analysis was compared with four traditional clustering methods using 1,499 player embeddings.
+Clustering methods were compared using a sample of 5,000 player embeddings.
 
-| Method | Silhouette | Davies–Bouldin | Calinski–Harabasz | Coverage |
-|---|---:|---:|---:|---:|
-| Archetypal Analysis | 0.3446 | 1.0155 | 818.2621 | 100% |
-| K-Means++ | 0.3456 | 1.0169 | 823.7663 | 100% |
-| Gaussian Mixture | 0.3311 | 1.0429 | 783.2683 | 100% |
-| Ward Clustering | 0.2948 | 1.1038 | 664.2463 | 100% |
-| HDBSCAN | 0.4231 | 1.0199 | 343.0740 | 27.95% |
+| Method | Silhouette | Davies-Bouldin | Calinski-Harabasz |
+|---|---:|---:|---:|
+| Archetypal Analysis | 0.0346 | 3.7583 | 142.64 |
+| K-means++ | 0.0334 | 3.7049 | 149.52 |
+| Gaussian Mixture | 0.0205 | 4.8133 | 95.77 |
+| Ward | 0.0170 | 4.6368 | 103.91 |
+| HDBSCAN | N/A | N/A | N/A |
 
-Archetypal analysis achieved competitive clustering performance while supporting multiple preference memberships for each player.
-K-Means++ achieved the highest Silhouette and Calinski–Harabasz scores among methods with complete player coverage.
-HDBSCAN classified 1,080 players as noise. Its internal clustering scores were calculated using only the remaining 419 players.
-
-### Elbow Analysis
-
-Cluster counts from 2 to 10 were evaluated using K-Means++. Four clusters achieved the strongest internal clustering metrics among the tested configurations.
+Archetypal analysis achieved the highest silhouette score, while K-means++ performed better on the other two metrics.
+The low silhouette scores indicate considerable overlap between player preference groups.
+HDBSCAN classified all sampled players as noise, preventing calculation of its clustering scores.
 
 ## 11. Dimensionality Reduction
 
-PCA, t-SNE, and UMAP were applied to the 32-dimensional LightGCN player embeddings to visualize player preferences and evaluate lower-dimensional representations.
-All three methods used the same 1,499 synthetic players and dominant archetype labels to ensure consistent comparisons.
+PCA, t-SNE, and UMAP were used to visualize player embeddings.
 
-### 11.1 PCA Explained Variance
-
-| Number of Components | Cumulative Explained Variance |
-|---|---:|
-| 1 | 40.29% |
-| 2 | 65.52% |
-| 3 | 83.81% |
-| 4 | 87.88% |
-| 8 | 90.47% |
-| 10 | 91.58% |
-
-The first three PCA components retained approximately 83.81% of the original embedding variance.
-Three components were required to retain at least 80% of the variance, eight components were required for 90%, and eighteen components were required for 95%.
-
-### 11.2 Player Embedding Projections
-
-PCA, t-SNE, and UMAP successfully generated two-dimensional representations of all 1,499 synthetic players.
-Each player was colored according to their dominant archetype to support visual analysis of player preference relationships.
-These projections provide complementary views of the embedding structure but do not independently establish clustering quality or recommendation accuracy.
-
-### 11.3 Archetypal Analysis vs. PCA
-
-Four archetypes were compared with three PCA components because four archetype memberships have at most three independent affine dimensions.
+### Archetypal Analysis vs. PCA
 
 | Metric | Archetypal Analysis | PCA |
 |---|---:|---:|
-| Effective Dimensions | 3 | 3 |
-| Explained Variance | 82.73% | 83.81% |
-| Mean Squared Error | 0.003523 | 0.003304 |
-| Root Mean Squared Error | 0.059357 | 0.057478 |
-| Mean Reconstruction Error | 0.328864 | 0.318077 |
+| Effective dimensions | 5 | 5 |
+| Explained variance | 22.36% | 26.12% |
+| Mean squared error | 0.0231 | 0.0220 |
+| Root mean squared error | 0.1520 | 0.1483 |
 
-PCA achieved slightly better reconstruction performance. However, archetypal analysis retained a comparable amount of variance while providing interpretable player preference memberships.
-The difference in explained variance was approximately 1.08 percentage points.
+PCA explained more variance, while archetypal analysis provided interpretable player preference profiles.
+Visualizations are available in `results/dimensionality_reduction/full/`.
 
-### 11.4 Generated Visualizations
+## 12. TensorBoard Visualization
 
-The following figures were generated:
+TensorBoard was used to display:
 
-- PCA explained variance
-- PCA player projection
-- t-SNE player projection
-- UMAP player projection
-- Dimensionality reduction comparison
-- Archetypal analysis vs. PCA reconstruction comparison
+- Test metrics for all four recommendation models
+- Final LightGCN hyperparameters
+- 4,800 game embeddings with 128 dimensions
+- Game titles and dominant archetype metadata
 
-All figures and supporting CSV files are stored in `results/dimensionality_reduction/synthetic/`.
+The interactive embedding projector was successfully loaded and verified.
 
-### 11.5 Limitations
+![Game embeddings](../results/tensorboard/screenshots/full_game_embeddings.png)
 
-These results are based on synthetic development data. Final conclusions will require evaluation using the real Steam dataset.
+Additional screenshots are available in `results/tensorboard/screenshots/`.
 
-## 12. TensorBoard Embedding Visualization
+## 13. Failure Analysis
 
-The TensorBoard Embedding Projector was implemented to provide an interactive visualization of game embeddings generated by LightGCN.
+A recommendation was classified as unsuccessful when none of the recommended games matched a player's held-out test interactions.
 
-### 12.1 Experimental Setup
-
-- Dataset: Synthetic Steam dataset
-- Games analyzed: 400
-- Original embedding dimensions: 32
-- TensorBoard version: 2.22.0
-- Metadata fields: 10
-
-### 12.2 Visualization Results
-
-All 400 game embeddings were successfully loaded into the TensorBoard Embedding Projector.
-The three-dimensional PCA visualization retained approximately 84.7% of the original game embedding variance.
-The projector supports interactive exploration, game title searches, metadata-based coloring, nearest-neighbor analysis, and dimensionality reduction methods.
-Game archetype affinities were included as metadata to support the interpretation of game relationships.
-
-### 12.3 Generated Artifacts
-
-- TensorBoard projector configuration
-- Game embedding tensors
-- Game metadata
-- TensorBoard event logs
-
-The generated artifacts are stored in `results/tensorboard/synthetic/`.
-
-### 12.4 Limitations
-
-The current visualization uses synthetic development data. Final analysis will require game embeddings generated from the real Steam dataset.
-Pending implementation and evaluation.
-
-## 13. Failure Case Analysis
-
-Failure case analysis was conducted to identify weaknesses in the LightGCN recommendation model. A recommendation was classified as unsuccessful when none of the recommended games matched a player's held-out test interactions.
-The evaluation included 1,499 synthetic players, 400 games, and 74,950 ranked recommendations. All 12 reconstructed ranking metrics matched the original model evaluation results.
-
-### 13.1 Recommendation Failure Rates
+### LightGCN Failure Rates
 
 | K | Successful Players | Failed Players | Failure Rate |
-|---|---:|---:|---:|
-| 10 | 992 | 507 | 33.82% |
-| 20 | 1,164 | 335 | 22.35% |
-| 50 | 1,330 | 169 | 11.27% |
+|---:|---:|---:|---:|
+| 10 | 43,258 | 13,133 | 23.29% |
+| 20 | 47,707 | 8,684 | 15.40% |
+| 50 | 51,642 | 4,749 | 8.42% |
 
-The failure rate decreased as the number of recommended games increased. Increasing K from 10 to 50 reduced recommendation failures by approximately 66.67%.
+### Model Failure Rates at K = 20
 
-### 13.2 Failure Rates by Player Activity
-
-| Player Segment | Players | Failed Players | Failure Rate |
-|---|---:|---:|---:|
-| Light | 408 | 189 | 46.32% |
-| Moderate | 700 | 123 | 17.57% |
-| Heavy | 391 | 23 | 5.88% |
-
-Light players experienced the highest failure rate, while heavy players experienced the lowest. These results suggest that players with limited interaction history are more difficult to provide relevant recommendations for.
-
-### 13.3 Failure Rates by Popularity Preference
-
-| Player Segment | Failure Rate |
+| Model | Failure Rate |
 |---|---:|
-| Mainstream | 41.87% |
-| Mixed | 14.44% |
-| Niche | 18.62% |
+| Popularity | 23.76% |
+| Item-kNN | 18.99% |
+| PureSVD | 20.62% |
+| LightGCN | 15.40% |
 
-Mainstream players experienced the highest failure rate in the synthetic evaluation, while players with mixed preferences experienced the lowest.
+LightGCN achieved the lowest failure rate among the four evaluated models.
+Failure analysis also examined player activity, popularity preferences, dominant archetypes, and recommendations of popular games to light players.
+Results are available in `results/failure_cases/full_cross_model/`.
 
-### 13.4 Failure Rates by Dominant Archetype
+## 14. Limitations and Future Improvements
 
-| Archetype | Players | Failure Rate |
-|---|---:|---:|
-| Archetype 1 | 422 | 25.83% |
-| Archetype 2 | 402 | 21.14% |
-| Archetype 3 | 353 | 20.40% |
-| Archetype 4 | 322 | 21.43% |
+- Player preference groups overlap.
+- Recommendations remain biased toward popular games at smaller list sizes.
+- Some players receive no successful recommendations.
+- Archetypal analysis explains less variance than PCA.
+- The four-model evaluation uses the saved seed-0 model artifacts.
+- Complete end-to-end execution of the updated full-data pipeline has not been retested.
 
-Archetype 1 experienced the highest failure rate, while Archetype 3 experienced the lowest. Differences between archetypes were smaller than differences between player activity segments.
+Future improvements may include better recommendations for players with limited gaming history, improved recommendation variety, and further evaluation across multiple training seeds.
 
-### 13.5 Popularity Bias Among Light Players
+## 15. Conclusion
 
-| Metric | Result |
-|---|---:|
-| Total light players | 408 |
-| Players with unsuccessful recommendations | 189 |
-| Players receiving only popular games | 238 |
-| Players experiencing both conditions | 116 |
-| Popular-only recommendation rate | 58.33% |
-| Failure and popular-only rate | 28.43% |
-| Average popular-game share | 93.53% |
-
-Popular games were defined as the top 20% of the game catalog based on training interaction counts.
-The results show that recommendations for light players were heavily concentrated among popular games. Improving recommendation diversity may help address this limitation.
-
-### 13.6 Successful and Unsuccessful Players
-
-| Recommendation Outcome | Players | Average Training Games |
-|---|---:|---:|
-| Successful | 1,164 | 17.95 |
-| Unsuccessful | 335 | 12.20 |
-
-Successful players had more training interactions on average than unsuccessful players. This suggests that additional player history may help improve recommendation performance.
-
-### 13.7 Generated Results
-
-Six CSV tables and seven visualizations were generated and stored in:
-
-`results/failure_cases/synthetic/`
-
-The evaluation included recommendation failure rates, player activity, popularity preferences, dominant archetypes, popularity bias, and individual failure cases.
-
-### 13.8 Limitations
-
-These findings are based on synthetic data and the LightGCN model only. Additional evaluation using real Steam data and other recommendation models is required before drawing broader conclusions.
-Future improvements may include better recommendations for players with limited interaction history, increased recommendation diversity, and reduced dependence on popular games.
-
-## 14. Conclusion
-
-Initial synthetic experiments demonstrate that the evaluation pipeline supports recommendation analysis, clustering comparisons, and interpretable player profiling.
-Final conclusions will be based on experiments conducted using the real Steam dataset.
+LightGCN achieved the strongest recommendation accuracy, catalog coverage, novelty, and personalization among the four evaluated models.
+Six archetypes provided balanced and interpretable player preference groups.
+The evaluation also identified limitations involving overlapping player preferences, recommendation failures, and popularity bias.
+These results demonstrate how ArchetypeRec combines game recommendations with understandable player preference profiles.

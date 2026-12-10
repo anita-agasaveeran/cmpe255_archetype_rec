@@ -2,83 +2,114 @@
 
 ## Overview
 
-Part C evaluates the performance, recommendation quality, and interpretability of ArchetypeRec. The evaluation follows the Evaluation phase of the CRISP-DM methodology.
+Part C evaluates the performance, recommendation quality, and interpretability of ArchetypeRec using the Evaluation phase of CRISP-DM.
 
-## Evaluation Objectives
+## Dataset
 
-- Compare recommender models using consistent evaluation metrics.
-- Measure recommendation accuracy and ranking quality.
-- Assess statistical significance between models.
-- Analyze recommendation performance across player groups.
-- Evaluate recommendation diversity, novelty, and personalization.
-- Interpret player archetypes and identify model limitations.
+- Players: 56,391
+- Games: 4,800
+- Processed interactions: 2,234,249
+- LightGCN embedding dimensions: 128
+- Final archetypes: 6
 
-## Evaluation Metrics
+## Model Evaluation
 
-The recommender models are evaluated at K = 10, 20, and 50 using:
+Four recommendation models were evaluated:
 
-- Recall
-- Precision
-- Hit Rate
-- Normalized Discounted Cumulative Gain (nDCG)
-- Catalog Coverage
+- Popularity
+- Item-kNN
+- PureSVD
+- LightGCN
 
-Bootstrap confidence intervals and paired Wilcoxon tests are used to assess the reliability of model comparisons.
+Evaluation was conducted at K = 10, 20, and 50 using recall, precision, hit rate, nDCG, and catalog coverage.
+LightGCN achieved the highest ranking scores at all three recommendation list sizes.
 
-## Beyond-Accuracy Evaluation
+## Statistical Analysis
 
-Additional evaluation metrics include:
+- 95% bootstrap confidence intervals
+- 2,000 bootstrap samples
+- Paired Wilcoxon tests
+- Holm correction for multiple comparisons
 
-- Popularity bias
-- Long-tail recommendation share
-- Novelty
-- Intra-list diversity
-- Personalization
+All 36 statistical comparisons favored LightGCN with statistically significant improvements.
 
-## Player Segmentation
+## Additional Evaluation
 
-Players are analyzed according to their library size, preference for popular or niche games, and dominant archetype.
+- Player activity and preference segments
+- Catalog coverage and popularity bias
+- Popularity compared with player history
+- Long-tail recommendations
+- Novelty, diversity, and personalization
+- Recommendation failure rates
 
-## Archetype and Clustering Analysis
+## Archetype Analysis
 
-Archetypal analysis is compared with:
+Eight configurations were evaluated using 3 to 10 archetypes.
+Six archetypes were selected because they provided balanced player groups and interpretable gaming preferences.
+Archetypal analysis was compared with K-means++, Gaussian Mixture Models, Ward clustering, and HDBSCAN.
+PCA, t-SNE, and UMAP were used to visualize player embeddings.
 
-- K-means++
-- Gaussian Mixture Models
-- Ward hierarchical clustering
-- HDBSCAN
+## TensorBoard
 
-Clustering performance is evaluated using the Silhouette Score, Davies-Bouldin Index, and Calinski-Harabasz Score.
+TensorBoard includes:
 
-PCA, t-SNE, and UMAP are used to examine the structure of player embeddings.
+- Test metrics for all four models
+- Final LightGCN hyperparameters
+- Interactive visualization of 4,800 game embeddings
+- Game titles and archetype metadata
 
-## Failure Analysis
-
-Failure analysis identifies players with zero successful recommendations, performance differences between player groups, and light players receiving only popular games.
+Screenshots are available in `results/tensorboard/screenshots/`.
 
 ## Reproducibility
 
-The synthetic evaluation pipeline can be executed from the project root:
+Run commands from the project root.
+The full-data evaluation requires the processed Steam dataset and saved model artifacts provided by Part B.
+Import and verify saved model evaluations:
 
 ```bash
-python scripts/generate_part_c_results.py --dataset synthetic
+python scripts/import_final_evaluations.py
 ```
 
-The generated figures and evaluation tables are stored in the `results/` directory.
+Validate the full-data pipeline:
 
-## Current Validation Status
+```bash
+python scripts/generate_part_c_results.py \
+  --dataset full \
+  --run-prefix final \
+  --config configs/evaluation_full.yaml \
+  --skip-model-evaluation \
+  --skip-archetype-sweep \
+  --validate-only
+```
 
-The synthetic evaluation pipeline has successfully completed six core stages, producing 63 PNG visualizations and 37 CSV files.
-The last verified regression test run passed 548 automated tests. All 48 ranking metric verification checks and 24 cross-model consistency checks passed.
-Real-data evaluation, tuning and ablation results, and final archetype interpretations require the corresponding experimental artifacts from the team.
-Synthetic results are used for development and verification and are not presented as final Steam dataset findings.
+Verify the generated results:
+
+```bash
+python scripts/verify_cross_model_results.py \
+  --dataset full \
+  --run-prefix final \
+  --config configs/evaluation_full.yaml
+```
+
+## Validation Status
+
+- 48 ranking metric checks passed.
+- 24 cross-model consistency checks passed.
+- 598 automated tests passed before the final supplementary changes.
+- 57 full-data graphs generated.
+- 76 experimental graphs generated.
+- Three TensorBoard screenshots saved.
+- Full-data pipeline input validation passed.
+
+The individual analysis scripts were executed successfully. Complete end-to-end execution of the updated full-data pipeline has not been retested.
+Synthetic results are retained separately for development and testing.
 
 ## Evaluation Artifacts
 
 - `archetyperec/evaluation/`
 - `archetyperec/visualization/`
-- `configs/evaluation.yaml`
-- `scripts/generate_part_c_results.py`
+- `configs/evaluation_full.yaml`
+- `scripts/`
 - `docs/experiments_and_results.md`
 - `docs/archetype_names.md`
 - `results/`
