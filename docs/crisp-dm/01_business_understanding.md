@@ -15,8 +15,8 @@ Steam hosts tens of thousands of PC games across highly skewed popularity tiers.
 ## 1.3 Success Criteria
 | Dimension | Target Criterion |
 |---|---|
-| **Ranking accuracy** | Beat Popularity, PureSVD, and Item-kNN on full-catalogue test **nDCG@20** (achieved: LightGCN `0.319` vs. Item-kNN `0.285`, +12%) |
-| **Catalogue discovery** | Achieve **Coverage@20 ≥ 40%** across the 4,800-game catalogue (achieved: `48.4%` vs. `1.5%` for Popularity) |
+| **Ranking accuracy** | Beat Popularity, PureSVD, and Item-kNN on full-catalogue test **nDCG@20** (3-seed results: EASE `0.354`, tuned LightGCN `0.330` vs. tuned Item-kNN `0.290` and Popularity `0.250`; LightGCN is served because archetypes/remixing require user vectors) |
+| **Catalogue discovery** | Achieve **Coverage@20 ≥ 40%** across the 4,800-game catalogue (achieved: `43%` with vector MMR diversity re-ranking at +0.0002 nDCG@20, vs. `1.5%` for Popularity) |
 | **Explainability & steerability** | Recover distinct, tag-coherent archetypes (positive tag lifts, balanced user shares) where remixing weights visibly shifts top-10 genres |
 | **Cold-start usability** | Support unseen visitors via whole-user holdout validation and real-time `POST /recommend` fold-in |
 | **Operational efficiency** | CPU-only inference from frozen NumPy/Parquet artifacts with sub-10 ms ranking latency |
