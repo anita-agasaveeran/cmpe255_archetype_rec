@@ -1,30 +1,33 @@
+# Pinned to the versions the project was developed and evaluated against.
+# seaborn and umap-learn keep a floor rather than a pin: they are not installed
+# in this environment, so an exact version here would be a guess.
 # Core
-numpy>=1.26
-scipy>=1.11
-pandas>=2.1
-pyarrow>=14
-scikit-learn>=1.4
-pyyaml>=6.0
-tqdm>=4.66
+numpy==2.4.6
+scipy==1.17.1
+pandas==3.1.2
+pyarrow==26.0.1
+scikit-learn==1.9.1
+pyyaml==6.0.4
+tqdm==4.70.1
 
 # Neural model and training dashboards
-torch>=2.2
-tensorboard>=2.15
+torch==2.15.0
+tensorboard==2.22.0
 
 # Hyperparameter tuning (the `tune` command)
-optuna>=3.6
+optuna==5.1.0
 
 # Association rules (FP-Growth)
-mlxtend>=0.23
+mlxtend==0.25.0
 
 # Evaluation and visualization
-matplotlib>=3.8
+matplotlib==3.11.2
 seaborn>=0.13
 umap-learn>=0.5.5
 
 # Serving
-fastapi>=0.110
-uvicorn>=0.27
+fastapi==0.168.0
+uvicorn==0.56.0
 
 # Tests
-pytest>=8.0
+pytest==9.2.0

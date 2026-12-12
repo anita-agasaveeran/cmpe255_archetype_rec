@@ -13,6 +13,21 @@ This repository is the **shared base**: data pipeline, models, evaluation, arche
 and a REST API. Course-specific work (reports, dashboards, cloud pipelines, agents,
 UI) is built on top of it in separate repositories.
 
+## Links
+
+| | |
+|---|---|
+| Live demo | https://archetyperec-site.amplify.app |
+| API | https://otanf4opyfd5bzbnggvy4eoxg40vjfit.lambda-url.us-west-2.on.aws |
+| Report | `report/` |
+| Slides | _add before submission_ |
+| Video | _add before submission_ |
+
+The demo is a static React app on AWS Amplify calling a FastAPI service on AWS Lambda.
+The function scales to zero, so the first request after an idle period takes ten to
+twenty seconds while the container starts; the app shows a waking state while it does.
+Routes are hash-based (`/#/metrics`), because this Amplify tier exposes no rewrite rules.
+
 ## Quick start
 
 Requires Python 3.10+ (tested on 3.12).
