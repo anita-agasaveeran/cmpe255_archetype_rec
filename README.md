@@ -801,9 +801,121 @@ an evaluation for now; the API does not apply it.
 | GET | `/users/{user_id}/recommendations?k=10&explain=false` | top unseen games; `explain=true` adds each score's split by archetype |
 | GET | `/users/{user_id}/archetypes` | the user's archetype weights |
 | POST | `/users/{user_id}/remix` | re-ranked games for body `{"weights": [...], "k": 10, "explain": false}` |
+| POST | `/recommend` | recommendations for a visitor who is not in the dataset, from body `{"item_ids": [...], "k": 10, "weights": null, "explain": false}`; `weights` re-ranks with the remix sliders |
 | GET | `/items/{item_id}/similar?k=10` | most similar games by vector |
 
 The server loads only NumPy files from the run folder, so it needs no GPU or PyTorch at inference time.
+
+## Deployment (`cloud/`, `frontend/`)
+
+Training runs on SageMaker, inference on Lambda, the interface on Amplify. The split
+follows from one property of the model: a saved run is a handful of NumPy arrays and a
+Parquet file, and every endpoint is a dot product against them. Only training needs a
+GPU, and only training is expensive.
+
+![ArchetypeRec architecture](docs/img/architecture.svg)
+
+### Inputs
+
+| Input | Where it comes from | Size |
+|---|---|---|
+| Raw Steam interactions | UCSD dataset, fetched by `archetyperec download` | ~77 MB |
+| Game metadata | same source; tags, genres, price, release year | - |
+| Configuration | `configs/default.yaml`, or `dev.yaml` for the 5,000-player sample | - |
+| Archetype count | `archetypes.k`, currently 6 | - |
+
+### Outputs
+
+| Output | Contents |
+|---|---|
+| Processed split | train, validation and test interactions, one row per player-game pair |
+| Run folder | `embeddings.npz`, `ids.npz`, `seen.npz`, `archetypes.npz`, `archetypes.json`, `items.parquet`, `config.yaml`, `metrics.json` - 34 MB, eight files |
+| Comparison table | test metrics for every model on one split, read by the pipeline quality gate |
+| Serving image | 367 MB compressed in ECR; NumPy and FastAPI, no training stack |
+| Live application | React single-page app on Amplify, calling a Lambda function URL |
+
+The run folder carries no PyTorch checkpoint. Training writes the learned vectors out as
+plain arrays, which is why inference needs neither a GPU nor the training dependencies.
+
+### Key metrics
+
+Served model (`final_default_s0`, LightGCN, 56,391 players, full-catalogue ranking over
+4,800 games, held-out test split):
+
+| Metric | @10 | @20 | @50 |
+|---|---:|---:|---:|
+| Recall | 0.2952 | 0.3964 | 0.5537 |
+| nDCG | 0.3052 | **0.3295** | 0.3806 |
+| Hit rate | 0.7671 | 0.8460 | 0.9158 |
+| Coverage | 0.2465 | 0.3623 | 0.5813 |
+
+MRR 0.5149. Six archetypes explain 22.4% of the variance in the player vectors; the
+smallest is dominant for 9.9% of players and the largest for 21.6%.
+
+**nDCG@20 is the selection metric** - early stopping, the model comparison and the
+pipeline quality gate all use it. Coverage is reported alongside because accuracy alone
+would describe a recommender that only ever suggests what is already popular.
+
+EASE reaches a higher nDCG@20 than LightGCN (0.3536 against 0.3301, means over three seeds). LightGCN is still the
+served model, because archetypes, remixing and new-visitor recommendations all need a
+vector per player and EASE has none. The 0.024 is the price of an explainable system.
+
+### Running it locally
+
+```bash
+make synthetic                                  # generated data, no download, ~1 minute
+make data train compare                         # the real thing
+make serve RUN_DIR=artifacts/final_lightgcn     # REST API on :8000, docs at /docs
+```
+
+```bash
+cd frontend && npm install && npm run dev       # app on :5173, proxies /api to :8000
+```
+
+Or the API in a container, with a run mounted read-only:
+
+```bash
+RUN_DIR=artifacts/final_lightgcn docker compose up --build
+```
+
+### Running it on AWS
+
+`cloud/README.md` has the full sequence and a deploy checklist. In outline:
+
+```bash
+python -m cloud.pipeline --role <role-arn> --bucket <bucket> --config configs/dev.yaml --start
+```
+
+`prepare`, then `train`, then `evaluate`, then the gate, then registration. The gate
+reads test nDCG@20 for every model from the evaluation step and registers the trained
+model only when LightGCN beats item-kNN, so a run that completes without learning
+anything never reaches the registry.
+
+Inference is a Lambda container behind a public function URL, because a static site
+cannot sign the SigV4 request a SageMaker endpoint requires. It pulls the run from S3 on
+the first request of a cold container, which takes ten to twenty seconds; the app shows a
+waking state rather than an error while that happens.
+
+### Reproducibility
+
+Every pull request runs the test suite and a full synthetic pipeline - prepare, train,
+save, serve, query - so a change that breaks training, serialisation or the API is caught
+before review rather than after a merge. Pushes to `main` build the serving image.
+
+`tests/test_serving_footprint.py` imports the API with PyTorch blocked at the module
+loader. Moving the LightGCN import to the top of `models/__init__.py` would add about
+2 GB to the deployed image and push it out of the free tier; the test makes that a
+failure rather than a surprise.
+
+### Cost
+
+| Step | Instance | Typical | Cost |
+|---|---|---|---|
+| prepare | ml.m5.xlarge | 10 min | free tier |
+| train | ml.g4dn.xlarge | 40 min | ~$0.50 |
+| evaluate | ml.m5.xlarge | 5 min | free tier |
+| inference | Lambda | per request | always free at this volume |
+| hosting | Amplify | - | free for 12 months |
 
 ## Layout
 

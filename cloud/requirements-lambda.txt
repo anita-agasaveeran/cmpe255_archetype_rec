@@ -1,0 +1,12 @@
+# Serving only. Adding torch here would quadruple the image and break the free tier.
+# scikit-learn is deliberately absent: nothing on the serving path imports it. Only
+# scipy is needed, for the sparse matrices in fold_in and the saved 'seen' matrix.
+numpy>=1.26
+scipy>=1.11
+pandas>=2.1
+pyarrow>=14
+pyyaml>=6.0
+fastapi>=0.110
+pydantic>=2.6
+mangum>=0.17
+boto3>=1.34
