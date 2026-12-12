@@ -132,10 +132,13 @@ delta of 1 Instances.
 
 New AWS accounts receive no SageMaker instance allowance by default, for CPU as well as
 GPU types, and raising it requires a Service Quotas request with an approval time outside
-this project's schedule. The results reported elsewhere in this work were therefore
-produced by the same stages run locally and on a Colab GPU, not by the SageMaker pipeline.
-The distinction matters: the pipeline is a tested artifact and a reproducible definition,
-not a record of cloud training runs.
+this project's schedule. A request has been filed.
+
+The results reported elsewhere in this work were therefore produced by running the same
+stages outside the pipeline. The served run, `final_default_s0`, records `device: mps`
+and 2,348 seconds of training: it was trained on Apple Silicon hardware and handed over
+as a run folder, not produced by SageMaker. The distinction matters: the pipeline is a
+tested artifact and a reproducible definition, not a record of cloud training runs.
 
 ## Model selection at deployment time
 
