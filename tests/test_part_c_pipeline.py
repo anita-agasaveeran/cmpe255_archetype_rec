@@ -389,7 +389,7 @@ def test_resolve_synthetic_paths(
 
 @pytest.mark.parametrize(
     "dataset",
-    ["dev", "full", "unknown"],
+    ["dev", "unknown"],
 )
 def test_unintegrated_dataset_rejected(
     temporary_project,
@@ -404,6 +404,21 @@ def test_unintegrated_dataset_rejected(
 
         pipeline.resolve_dataset_paths(
             dataset,
+            evaluation_config,
+        )
+
+def test_full_dataset_needs_run_prefix(
+    temporary_project,
+    evaluation_config,
+):
+
+    with pytest.raises(
+        ValueError,
+        match="Run prefix is not configured",
+    ):
+
+        pipeline.resolve_dataset_paths(
+            "full",
             evaluation_config,
         )
 
