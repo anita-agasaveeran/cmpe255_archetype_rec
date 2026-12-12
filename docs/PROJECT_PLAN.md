@@ -19,7 +19,7 @@ lectures and assignments.
 | CRISP-DM artifacts | ❌ | One document per phase |
 | Inputs, outputs and key metrics written up | ⚠️ Scattered through the README | A dedicated section |
 | Report, slides, 5–15 min video | ❌ | All three |
-| Public GitHub repo | ❌ `cmpe255_archetype_rec` is **private** | Make it public |
+| Public GitHub repo | ✅ `cmpe255_archetype_rec` is public (Dec 12) | — |
 
 ---
 
@@ -210,9 +210,8 @@ looks more polished. Pages:
 
 ## Admin and risks to handle first
 
-- **Make `cmpe255_archetype_rec` public.** It is private right now. Remove the `GITHUB_TOKEN`
-  instructions from the README and the notebook afterwards. The upstream `archetype_rec` can
-  stay private.
+- **Make `cmpe255_archetype_rec` public.** Done (Dec 12); the `GITHUB_TOKEN` instructions
+  are gone from the README and the notebook. The upstream `archetype_rec` can stay private.
 - **The same base serves CMPE 256.** Confirm with the instructor that reusing the base across
   two courses is allowed. Then state clearly in the README and report which parts existed
   before (data pipeline, LightGCN, AA solver, API) and which are new for 255. Turnitin is in
