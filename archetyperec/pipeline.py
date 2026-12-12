@@ -38,6 +38,13 @@ def prepare(cfg: Config, synthetic: bool = False) -> dict:
 
         raw, items = load_raw(cfg.data.raw_dir)
     df, outliers, report = clean_interactions(raw, items, cfg.data, seed=cfg.split.seed)
+    if cfg.data.impute_missing_metadata:
+        from .data.impute import impute_missing_metadata
+
+        items, imp_stats = impute_missing_metadata(
+            df, items, k_neighbors=cfg.data.impute_k_neighbors
+        )
+        report["metadata_imputation"] = imp_stats
     df = split_per_user(df, cfg.split.val_frac, cfg.split.test_frac, cfg.split.seed)
     report["split"] = {k: int(v) for k, v in df.split.value_counts().items()}
     save_processed(df, items, cfg.data.processed_dir)

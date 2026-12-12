@@ -33,6 +33,10 @@ class DataConfig:
     min_item_users: int = 10
     # Optional random subset of users for quick development runs (None = all users).
     sample_users: int | None = None
+    # Part A metadata handling: False drops games without Steam metadata (default);
+    # True retains them and imputes tags/genres via co-ownership KNN (data/impute.py).
+    impute_missing_metadata: bool = False
+    impute_k_neighbors: int = 10
     outliers: OutlierConfig = field(default_factory=OutlierConfig)
 
 
