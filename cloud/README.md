@@ -75,6 +75,36 @@ Point the frontend at it:
 echo "VITE_API_BASE=https://<id>.lambda-url.<region>.on.aws" > frontend/.env.production
 ```
 
+## Deploy checklist
+
+The order matters. Doing these out of sequence produces an app that works on your laptop
+and shows "API unreachable" once deployed, which is the most common way this goes wrong.
+
+1. **Upload the model** — `aws s3 sync artifacts/final_lightgcn s3://<bucket>/archetyperec/model/`
+2. **Push the image** to ECR, create the Lambda from it.
+3. **Configure the function**: `MODEL_S3_URI`, memory 2048 MB, timeout 30 s, ephemeral
+   storage 1024 MB, S3 read on the execution role, reserved concurrency 5.
+4. **Create the function URL**, auth NONE. Set CORS allowed origin to `*` for now.
+5. **Check it answers**: `curl https://<id>.lambda-url.<region>.on.aws/health`.
+   The first call takes 10-20 s while the container boots and pulls the run; later calls
+   are fast. The app shows a "waking the model up" state rather than an error during this.
+6. **Point the frontend at it and build**:
+   `cp frontend/.env.production.example frontend/.env.production`, edit the URL, then
+   `npm run build`. Vite inlines the value at build time, so this must happen *before*
+   the build, and a change means rebuilding.
+7. **Deploy** `frontend/dist` to Amplify.
+8. **Narrow CORS** on the function URL from `*` to the Amplify origin, and confirm the
+   deployed app still loads. Do this last: tightening it before step 7 locks you out of
+   your own app with no obvious cause.
+
+Before any demo or grading window, warm the container first:
+
+```bash
+curl https://<id>.lambda-url.<region>.on.aws/health
+```
+
+That buys about fifteen minutes of fast responses.
+
 ## Cost
 
 | Step | Instance | Typical | Cost |

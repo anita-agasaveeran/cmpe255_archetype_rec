@@ -40,11 +40,22 @@ export interface Health {
   archetypes: number;
 }
 
+/** A tag that is over-represented in an archetype's top games. */
+export interface ArchetypeTag {
+  tag: string;
+  /** share of the archetype's top games carrying this tag */
+  share: number;
+  /** how many times more common than in the catalogue at large */
+  lift: number;
+}
+
 export interface ArchetypeInfo {
+  archetype: number;
   label: string;
-  top_items?: { item_id: string; title: string }[];
-  top_tags?: string[];
-  [k: string]: unknown;
+  share_dominant?: number;
+  mean_weight?: number;
+  top_items?: { item_id: string; title: string; item_index?: number }[];
+  top_tags?: ArchetypeTag[];
 }
 
 /** An error carrying the game IDs the catalogue did not recognise. */
@@ -72,6 +83,35 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new UnknownItems((detail as { item_ids: string[] }).item_ids);
   }
   throw new Error(typeof detail === "string" ? detail : JSON.stringify(detail));
+}
+
+/**
+ * Poll /health until it answers.
+ *
+ * Inference runs on Lambda, which scales to zero. The first request after about
+ * fifteen minutes idle pays a cold start: the container boots and pulls the saved run
+ * from S3, which takes ten to twenty seconds. Without this the app would show "API
+ * unreachable" during a perfectly normal wake-up, and a visitor would conclude it is
+ * broken and leave.
+ */
+export async function waitForApi(
+  onWaiting: (seconds: number) => void,
+  timeoutMs = 60_000,
+): Promise<Health> {
+  const started = Date.now();
+  let attempt = 0;
+  for (;;) {
+    try {
+      return await request<Health>("/health");
+    } catch (e) {
+      const waited = Date.now() - started;
+      if (waited > timeoutMs) throw e;
+      attempt += 1;
+      onWaiting(Math.round(waited / 1000));
+      // 0.5s, 1s, 2s, 4s, then every 4s.
+      await new Promise((r) => setTimeout(r, Math.min(500 * 2 ** (attempt - 1), 4000)));
+    }
+  }
 }
 
 export const api = {

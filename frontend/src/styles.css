@@ -43,6 +43,9 @@ header { display: flex; justify-content: space-between; align-items: flex-end; g
   font-variant-numeric: tabular-nums;
 }
 .status.ok::before { content: "●"; color: var(--accent); margin-right: 7px; font-size: 10px; }
+.status.waking { color: var(--warn); border-color: #4a3a1a; }
+.status.waking::before { content: "◐"; margin-right: 7px; display: inline-block; animation: spin 1.1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 .status.bad { color: var(--bad); border-color: #4a2626; }
 .status.bad::before { content: "●"; margin-right: 7px; font-size: 10px; }
 

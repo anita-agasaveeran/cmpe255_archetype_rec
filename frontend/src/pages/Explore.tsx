@@ -38,7 +38,8 @@ export default function Explore() {
       <h2>Archetypes and similar games</h2>
       <p className="hint">
         The archetypes come from the learned player vectors, not from genre labels. Each one is an
-        extreme taste that real players sit between.
+        extreme taste that real players sit between. The multiplier on each tag is its lift: how
+        much more common it is among that archetype's top games than across the whole catalogue.
         {variance !== null && ` They account for ${(variance * 100).toFixed(1)}% of the variance.`}
       </p>
 
@@ -52,7 +53,17 @@ export default function Explore() {
               <div className="title">{a.label}</div>
               {a.top_tags && (
                 <div className="meta">
-                  {a.top_tags.slice(0, 6).map((t) => <span className="tag" key={t}>{t}</span>)}
+                  {a.top_tags.slice(0, 6).map((t) => (
+                    // lift is the interesting number: how much more common this tag is
+                    // here than across the catalogue. 1x would mean the archetype says
+                    // nothing about it.
+                    <span className="tag" key={t.tag} title={`${Math.round(t.share * 100)}% of its top games`}>
+                      {t.tag}
+                      <em style={{ opacity: 0.6, fontStyle: "normal", marginLeft: 5 }}>
+                        {t.lift.toFixed(1)}&times;
+                      </em>
+                    </span>
+                  ))}
                 </div>
               )}
               {a.top_items && (
