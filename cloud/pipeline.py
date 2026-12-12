@@ -25,7 +25,8 @@ import argparse
 
 import sagemaker
 from sagemaker.inputs import TrainingInput
-from sagemaker.processing import ProcessingInput, ProcessingOutput, ScriptProcessor
+from sagemaker.processing import ProcessingInput, ProcessingOutput
+from sagemaker.pytorch.processing import PyTorchProcessor
 from sagemaker.pytorch import PyTorch
 from sagemaker.workflow.condition_step import ConditionStep
 from sagemaker.workflow.conditions import ConditionGreaterThan
@@ -60,9 +61,12 @@ def build(role: str, bucket: str, region: str | None = None, cpu_only: bool = Fa
         "pytorch", region, version=FRAMEWORK_VERSION, py_version=PY_VERSION,
         instance_type="ml.m5.xlarge", image_scope="training")
 
-    processor = ScriptProcessor(
-        image_uri=image, command=["python3"], role=role, sagemaker_session=session,
-        instance_type=cpu_instance, instance_count=cpu_count, base_job_name=f"{PIPELINE_NAME}-proc")
+    # A framework processor, not ScriptProcessor: only this one takes source_dir, and the
+    # steps import the archetyperec package from the repo root they are unpacked into.
+    processor = PyTorchProcessor(
+        image_uri=image, framework_version=FRAMEWORK_VERSION, py_version=PY_VERSION,
+        role=role, sagemaker_session=session, instance_type=cpu_instance,
+        instance_count=cpu_count, base_job_name=f"{PIPELINE_NAME}-proc")
 
     # 1. Download and clean. Cached in S3, so later runs can skip it by pointing
     #    --processed at an existing prefix.
@@ -169,6 +173,10 @@ def main() -> int:
     ap.add_argument("--region", default=None)
     ap.add_argument("--config", default="configs/dev.yaml")
     ap.add_argument("--cpu", action="store_true", help="train on ml.m5.xlarge instead of a GPU")
+    ap.add_argument("--processing-instance", default=None,
+                    help="override ProcessingInstanceType for this run, e.g. ml.t3.xlarge")
+    ap.add_argument("--train-instance", default=None,
+                    help="override TrainInstanceType for this run")
     ap.add_argument("--start", action="store_true", help="start a run after upserting")
     args = ap.parse_args()
 
@@ -177,7 +185,14 @@ def main() -> int:
     print(f"[pipeline] upserted {PIPELINE_NAME}")
 
     if args.start:
-        execution = pipeline.start(parameters={"ConfigFile": args.config})
+        # Instance types are pipeline parameters, so a run can be aimed at whatever the
+        # account actually has quota for without redefining the pipeline.
+        params = {"ConfigFile": args.config}
+        if args.processing_instance:
+            params["ProcessingInstanceType"] = args.processing_instance
+        if args.train_instance:
+            params["TrainInstanceType"] = args.train_instance
+        execution = pipeline.start(parameters=params)
         print(f"[pipeline] started {execution.arn}")
     return 0
 

@@ -12,6 +12,17 @@ export interface Item {
   explanation?: Explanation;
 }
 
+/** /items/{id}/similar returns neighbours scored by cosine similarity, not by the
+ *  ranking score used elsewhere. Separate type so the difference cannot be missed. */
+export interface SimilarItem {
+  item_id: string;
+  title: string;
+  genres?: string[];
+  tags?: string[];
+  price?: number | null;
+  similarity: number;
+}
+
 export interface ArchetypeShare {
   archetype: number;
   label: string;
@@ -146,7 +157,7 @@ export const api = {
     ),
 
   similar: (itemId: string, k = 10) =>
-    request<{ item_id: string; items: Item[] }>(
+    request<{ item_id: string; items: SimilarItem[] }>(
       `/items/${encodeURIComponent(itemId)}/similar?k=${k}`,
     ),
 };

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, type ArchetypeInfo, type Item } from "../api";
+import { api, type ArchetypeInfo, type SimilarItem } from "../api";
 import { colourOf } from "../archetypes";
 
 /** The archetype directory, and a neighbour lookup for any game in the catalogue. */
@@ -9,7 +9,7 @@ export default function Explore() {
   const [error, setError] = useState<string | null>(null);
 
   const [itemId, setItemId] = useState("");
-  const [neighbours, setNeighbours] = useState<Item[] | null>(null);
+  const [neighbours, setNeighbours] = useState<SimilarItem[] | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -106,7 +106,7 @@ export default function Explore() {
                 )}
               </div>
               <div className="right">
-                <div className="score">{item.score.toFixed(2)}</div>
+                <div className="score">{item.similarity.toFixed(2)}</div>
                 <div className="score-cap">similarity</div>
               </div>
             </div>

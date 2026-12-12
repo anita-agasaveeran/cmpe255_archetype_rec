@@ -35,3 +35,4 @@ frontend/public/docs/
 frontend/public/results/
 frontend/.env.local
 frontend/.env.production
+frontend/tsconfig.tsbuildinfo
