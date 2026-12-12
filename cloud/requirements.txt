@@ -1,4 +1,6 @@
 # Only needed where the pipeline is defined and submitted from (your laptop, or a
 # SageMaker notebook). The steps themselves run in AWS's PyTorch images.
-sagemaker>=2.220
+# v3 restructured the package: sagemaker.inputs and sagemaker.workflow.* were removed,
+# and pipeline.py is written against the v2 API. Keep this below 3 until it is ported.
+sagemaker>=2.220,<3
 boto3>=1.34
