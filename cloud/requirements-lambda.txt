@@ -1,0 +1,11 @@
+# Serving only. Adding torch here would quadruple the image and break the free tier.
+numpy>=1.26
+scipy>=1.11
+pandas>=2.1
+pyarrow>=14
+scikit-learn>=1.4
+pyyaml>=6.0
+fastapi>=0.110
+pydantic>=2.6
+mangum>=0.17
+boto3>=1.34

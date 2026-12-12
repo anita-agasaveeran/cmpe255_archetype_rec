@@ -1,0 +1,16 @@
+# Inference image for AWS Lambda.
+#
+# No PyTorch: serving reads saved NumPy arrays, and tests/test_serving_footprint.py
+# enforces that. The difference is roughly 250 MB against 2 GB, which is the difference
+# between a cold start of a couple of seconds and one that times out.
+
+FROM public.ecr.aws/lambda/python:3.12
+
+COPY cloud/requirements-lambda.txt ${LAMBDA_TASK_ROOT}/
+RUN pip install --no-cache-dir -r ${LAMBDA_TASK_ROOT}/requirements-lambda.txt
+
+COPY archetyperec ${LAMBDA_TASK_ROOT}/archetyperec
+COPY configs ${LAMBDA_TASK_ROOT}/configs
+COPY cloud/lambda_handler.py ${LAMBDA_TASK_ROOT}/
+
+CMD ["lambda_handler.handler"]

@@ -1,0 +1,4 @@
+# Only needed where the pipeline is defined and submitted from (your laptop, or a
+# SageMaker notebook). The steps themselves run in AWS's PyTorch images.
+sagemaker>=2.220
+boto3>=1.34

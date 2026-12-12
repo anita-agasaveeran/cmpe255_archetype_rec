@@ -1,0 +1,27 @@
+# Local stack: the REST API over a run built on this machine.
+#
+#   make synthetic                       # produce artifacts/synthetic_lightgcn
+#   RUN_DIR=artifacts/synthetic_lightgcn docker compose up --build
+#
+# RUN_DIR is a path on the host; it is mounted read-only, so the container
+# cannot modify a run and a new run needs no image rebuild.
+
+services:
+  api:
+    build: .
+    image: archetyperec:dev
+    ports:
+      - "${PORT:-8000}:8000"
+    volumes:
+      - "${RUN_DIR:-./artifacts/lightgcn_default}:/run:ro"
+    environment:
+      RUN_DIR: /run
+      HOST: 0.0.0.0
+      PORT: "8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4).status == 200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    restart: unless-stopped

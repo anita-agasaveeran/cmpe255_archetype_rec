@@ -23,3 +23,11 @@ results/**/study.db
 .DS_Store
 .idea/
 .vscode/
+
+# Frontend (Part D)
+frontend/node_modules/
+frontend/dist/
+frontend/public/docs/
+frontend/public/results/
+frontend/.env.local
+frontend/.env.production
