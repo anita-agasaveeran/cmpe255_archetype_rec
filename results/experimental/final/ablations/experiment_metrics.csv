@@ -1,0 +1,9 @@
+variant,group,metric,n_seeds,mean,std,same_test_set,n_paired_seeds,delta_mean,delta_std,overrides
+default,model,test_ndcg@20,3,0.3300869286730834,0.0006367795802225853,True,3,0.0,0.0,{}
+popularity,model,test_ndcg@20,3,0.25033041616735324,0.0008097730733033564,True,3,-0.0797565125057302,0.0003543210406210893,"{""model.name"": ""popularity""}"
+itemknn,model,test_ndcg@20,3,0.29040858795567676,0.0012745094502783006,True,3,-0.03967834071740665,0.0006720546209390146,"{""model.name"": ""itemknn""}"
+svd,model,test_ndcg@20,3,0.2759603112811509,0.0007599866497268012,True,3,-0.05412661739193251,0.00012946643218366807,"{""archetypes.k"": 0, ""model.name"": ""svd""}"
+lightgcn_untuned,model,test_ndcg@20,3,0.31918366125990133,0.0011832469727929731,True,3,-0.010903267413182075,0.0008277260499456141,"{""archetypes.k"": 0, ""model.dim"": 64, ""model.edge_dropout"": 0.0, ""model.layers"": 3, ""model.lr"": 0.005, ""model.reg"": 0.0001}"
+itemknn_untuned,model,test_ndcg@20,3,0.286244956693885,0.0013629983532437398,True,3,-0.0438419719791984,0.0007753542399741506,"{""model.knn_neighbors"": 100, ""model.name"": ""itemknn""}"
+svd_untuned,model,test_ndcg@20,3,0.25016549563486784,0.000611762999739177,True,3,-0.07992143303821554,0.0004999760896872125,"{""archetypes.k"": 0, ""model.name"": ""svd"", ""model.svd_dim"": 8}"
+outliers_off,data,test_ndcg@20,3,0.3289292146719325,0.001751102274941324,False,0,,,"{""archetypes.k"": 0, ""data.outliers.enabled"": false}"

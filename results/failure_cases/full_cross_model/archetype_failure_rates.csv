@@ -1,0 +1,25 @@
+model,segment_type,segment,k,n_users,n_failures,n_successes,failure_rate
+itemknn,dominant_archetype,Archetype 1,20,9602,1321,8281,0.1375755051031035
+itemknn,dominant_archetype,Archetype 2,20,9350,1596,7754,0.1706951871657754
+itemknn,dominant_archetype,Archetype 3,20,11158,3868,7290,0.34665710700842445
+itemknn,dominant_archetype,Archetype 4,20,12176,1872,10304,0.15374507227332457
+itemknn,dominant_archetype,Archetype 5,20,8516,1171,7345,0.13750587130108033
+itemknn,dominant_archetype,Archetype 6,20,5589,880,4709,0.15745213812846662
+lightgcn,dominant_archetype,Archetype 1,20,9602,973,8629,0.10133305561341387
+lightgcn,dominant_archetype,Archetype 2,20,9350,1202,8148,0.12855614973262033
+lightgcn,dominant_archetype,Archetype 3,20,11158,3459,7699,0.3100017924359204
+lightgcn,dominant_archetype,Archetype 4,20,12176,1442,10734,0.11842969776609724
+lightgcn,dominant_archetype,Archetype 5,20,8516,898,7618,0.1054485674025364
+lightgcn,dominant_archetype,Archetype 6,20,5589,710,4879,0.12703524780819467
+popularity,dominant_archetype,Archetype 1,20,9602,1739,7863,0.18110810247865028
+popularity,dominant_archetype,Archetype 2,20,9350,2175,7175,0.232620320855615
+popularity,dominant_archetype,Archetype 3,20,11158,4399,6759,0.39424628069546513
+popularity,dominant_archetype,Archetype 4,20,12176,2386,9790,0.1959592641261498
+popularity,dominant_archetype,Archetype 5,20,8516,1481,7035,0.1739079379990606
+popularity,dominant_archetype,Archetype 6,20,5589,1221,4368,0.21846484165324745
+svd,dominant_archetype,Archetype 1,20,9602,1383,8219,0.14403249323057696
+svd,dominant_archetype,Archetype 2,20,9350,1571,7779,0.16802139037433156
+svd,dominant_archetype,Archetype 3,20,11158,4076,7082,0.36529844058074923
+svd,dominant_archetype,Archetype 4,20,12176,2116,10060,0.173784494086728
+svd,dominant_archetype,Archetype 5,20,8516,1387,7129,0.16286989196806012
+svd,dominant_archetype,Archetype 6,20,5589,1092,4497,0.19538378958668814

@@ -1,0 +1,121 @@
+archetype,item_id,rank,affinity_score,title
+Archetype 1,40800,1,6.383234238455085,Super Meat Boy
+Archetype 1,113200,2,5.601349655394836,The Binding of Isaac
+Archetype 1,224760,3,5.344466283169089,FEZ
+Archetype 1,107100,4,5.029547822999312,Bastion
+Archetype 1,220780,5,4.981143424949381,Thomas Was Alone
+Archetype 1,221910,6,4.834439115809996,The Stanley Parable
+Archetype 1,219890,7,4.812700400685551,Antichamber
+Archetype 1,219150,8,4.8116947977062425,Hotline Miami
+Archetype 1,113020,9,4.718173004619074,Monaco: What's Yours Is Mine
+Archetype 1,250900,10,4.587726435580374,The Binding of Isaac: Rebirth
+Archetype 1,391540,11,4.563793755834686,Undertale
+Archetype 1,63710,12,4.562042554292768,BIT.TRIP RUNNER
+Archetype 1,3830,13,4.474741160794368,Psychonauts
+Archetype 1,239030,14,4.39814725765092,"Papers, Please"
+Archetype 1,239350,15,4.332180835798859,Spelunky
+Archetype 1,248820,16,4.320090525538304,Risk of Rain
+Archetype 1,218060,17,4.251295379584684,BIT.TRIP Presents... Runner2: Future Legend of Rhythm Alien
+Archetype 1,230050,18,4.221476351183271,DLC Quest
+Archetype 1,241600,19,4.203646985642086,Rogue Legacy
+Archetype 1,238460,20,4.202439079045054,BattleBlock Theater®
+Archetype 2,304050,1,7.560316918487668,Trove
+Archetype 2,304930,2,7.557103388039546,Unturned
+Archetype 2,302830,3,6.888196028366159,BLOCKADE 3D
+Archetype 2,291550,4,6.189110320331032,Brawlhalla
+Archetype 2,301520,5,6.095073348535421,Robocraft
+Archetype 2,224260,6,5.950198456191823,No More Room in Hell
+Archetype 2,355180,7,5.611213231587274,Codename CURE
+Archetype 2,51100,8,5.545272025229598,Tactical Intervention
+Archetype 2,335330,9,5.5001703521044565,Brick-Force
+Archetype 2,349700,10,5.491413106322212,Romero's Aftermath
+Archetype 2,242720,11,5.427611425032913,GunZ 2: The Second Duel
+Archetype 2,291480,12,5.383069559049335,Warface
+Archetype 2,230410,13,5.377093390793138,Warframe
+Archetype 2,206500,14,5.22739973735306,AirMech Strike
+Archetype 2,391460,15,5.1631783853724675,WARMODE
+Archetype 2,317470,16,5.058145486600183,Cubic Castles
+Archetype 2,389570,17,5.053322604807434,Mitos.is: The Game
+Archetype 2,312990,18,5.050820960075246,The Expendabros
+Archetype 2,207230,19,5.01099641942474,ArcheBlade™
+Archetype 2,298240,20,4.972568704886702,Red Crucible®: Firestorm
+Archetype 3,319570,1,1.4341101051274763,Heroes of SoulCraft - Arcade MOBA
+Archetype 3,286940,2,1.4034659692249865,S.K.I.L.L. - Special Force 2 (Shooter)
+Archetype 3,386510,3,1.3936635974695888,Pyramid Raid
+Archetype 3,438600,4,1.3579030194750548,Soccer Manager
+Archetype 3,373330,5,1.2819444160537306,All Is Dust
+Archetype 3,363330,6,1.2743601480989208,Mind Snares: Alice's Journey
+Archetype 3,403180,7,1.2563327725173496,Draw a Stickman: EPIC 2
+Archetype 3,368590,8,1.2099680122428798,Albert and Otto
+Archetype 3,340540,9,1.2086270304441613,TDP4:Team Battle
+Archetype 3,454040,10,1.2054298492087518,Jackal
+Archetype 3,356370,11,1.1974899123302627,Soccer Manager 2015
+Archetype 3,284810,12,1.197337768157791,Nightmares from the Deep 3: Davy Jones
+Archetype 3,344770,13,1.169689166068623,fault - milestone two side:above
+Archetype 3,335900,14,1.163271292787965,Angels of Fasaria: Version 2.0
+Archetype 3,399890,15,1.1439881281233006,The Secret Order 2: Masked Intent
+Archetype 3,404700,16,1.1398009684523687,Curvatron
+Archetype 3,431840,17,1.1280120039061634,3DRPG
+Archetype 3,382850,18,1.108174757083082,Piercing Blow
+Archetype 3,414660,19,1.0947145828962639,Vampire Legends: The True Story of Kisilova
+Archetype 3,284870,20,1.093213510285128,9 Clues: The Secret of Serpent Creek
+Archetype 4,203160,1,5.733750005857794,Tomb Raider
+Archetype 4,204100,2,5.616317504866852,Max Payne 3
+Archetype 4,8870,3,5.543105794410222,BioShock Infinite
+Archetype 4,203140,4,5.379014518368037,Hitman: Absolution™
+Archetype 4,220240,5,5.364415297856146,Far Cry 3
+Archetype 4,35140,6,5.330254301767604,Batman: Arkham Asylum Game of the Year Edition
+Archetype 4,202170,7,5.315219059396047,Sleeping Dogs
+Archetype 4,200260,8,5.281341997659419,Batman: Arkham City - Game of the Year Edition
+Archetype 4,55230,9,5.144882294610352,Saints Row: The Third
+Archetype 4,205100,10,5.083992855690299,Dishonored
+Archetype 4,50130,11,5.076697890662016,Mafia II
+Archetype 4,21100,12,5.064844215318929,F.E.A.R. 3
+Archetype 4,7670,13,5.013149202958909,BioShock™
+Archetype 4,8190,14,4.972120002951241,Just Cause 2
+Archetype 4,22380,15,4.964094766639833,Fallout: New Vegas
+Archetype 4,110800,16,4.953645900300337,L.A. Noire
+Archetype 4,209000,17,4.927566819029206,Batman™: Arkham Origins
+Archetype 4,19900,18,4.801600243360049,Far Cry® 2: Fortune's Edition
+Archetype 4,108710,19,4.78099807024409,Alan Wake
+Archetype 4,201810,20,4.751725813329201,Wolfenstein: The New Order
+Archetype 5,220200,1,5.832758300095952,Kerbal Space Program
+Archetype 5,255710,2,5.123016602911123,Cities: Skylines
+Archetype 5,233450,3,5.1208831734229605,Prison Architect
+Archetype 5,107410,4,5.082635025768143,Arma 3
+Archetype 5,227300,5,4.594975935604603,Euro Truck Simulator 2
+Archetype 5,263280,6,4.3066378664589795,SPINTIRES™
+Archetype 5,346010,7,4.150435840278148,Besiege
+Archetype 5,313160,8,4.124558437690836,Farming Simulator 15
+Archetype 5,284160,9,4.059784545557168,BeamNG.drive
+Archetype 5,313120,10,4.044160600591676,Stranded Deep
+Archetype 5,314160,11,3.9899199943971944,Microsoft Flight Simulator X: Steam Edition
+Archetype 5,242920,12,3.9037153669631484,Banished
+Archetype 5,242860,13,3.8632921523638704,Verdun
+Archetype 5,270880,14,3.8328914057932333,American Truck Simulator
+Archetype 5,24010,15,3.7990574771889847,Train Simulator
+Archetype 5,264710,16,3.762665406550116,Subnautica
+Archetype 5,236390,17,3.7271616341905167,War Thunder
+Archetype 5,271590,18,3.692277156861151,Grand Theft Auto V
+Archetype 5,225540,19,3.6817860885663976,Just Cause™ 3
+Archetype 5,221100,20,3.6312384535721898,DayZ
+Archetype 6,200710,1,6.5791150236932685,Torchlight II
+Archetype 6,200510,2,6.5632618933021085,XCOM: Enemy Unknown
+Archetype 6,15620,3,6.491992076867815,"Warhammer 40,000: Dawn of War II"
+Archetype 6,230230,4,6.071375571931834,Divinity: Original Sin (Classic)
+Archetype 6,289130,5,5.831672661270893,Endless Legend™
+Archetype 6,20570,6,5.8193166595161605,"Warhammer® 40,000: Dawn of War® II Chaos Rising"
+Archetype 6,8930,7,5.767534224631597,Sid Meier's Civilization® V
+Archetype 6,268500,8,5.679247475021699,XCOM® 2
+Archetype 6,364360,9,5.619410993020116,Total War: WARHAMMER
+Archetype 6,262060,10,5.570921410736057,Darkest Dungeon®
+Archetype 6,208140,11,5.476307162818034,Endless Space® - Collection
+Archetype 6,291650,12,5.419088408607881,Pillars of Eternity
+Archetype 6,234650,13,5.1744860877119745,Shadowrun Returns
+Archetype 6,235540,14,5.120893399160123,Warhammer: End Times - Vermintide
+Archetype 6,373420,15,5.115334315104395,Divinity: Original Sin - Enhanced Edition
+Archetype 6,41500,16,5.110938072930571,Torchlight
+Archetype 6,65980,17,5.110310395586501,Sid Meier's Civilization®: Beyond Earth™
+Archetype 6,212680,18,5.102480178850991,FTL: Faster Than Light
+Archetype 6,219990,19,5.094893904984481,Grim Dawn
+Archetype 6,48220,20,5.087469196141703,Might & Magic: Heroes VI

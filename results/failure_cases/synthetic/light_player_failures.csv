@@ -1,0 +1,2 @@
+model,k,n_light_players,n_failed,n_popular_only,n_failed_popular_only,failure_rate,popular_only_rate,failed_popular_only_rate,mean_popular_share
+lightgcn,20,408,189,238,116,0.4632352941176471,0.5833333333333334,0.28431372549019607,0.9352941176470588

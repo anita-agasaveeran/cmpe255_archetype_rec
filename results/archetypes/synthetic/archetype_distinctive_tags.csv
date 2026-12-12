@@ -1,0 +1,13 @@
+archetype,tag,archetype_count,archetype_share,catalog_share,lift
+Archetype 1,simulation,10,0.5,0.1375,3.6363636363636362
+Archetype 1,strategy,10,0.5,0.1375,3.6363636363636362
+Archetype 1,singleplayer,15,0.75,0.595,1.2605042016806722
+Archetype 2,sports,12,0.6,0.1375,4.363636363636363
+Archetype 2,puzzle,8,0.4,0.1025,3.9024390243902443
+Archetype 2,multiplayer,12,0.6,0.405,1.4814814814814814
+Archetype 3,horror,11,0.55,0.1325,4.150943396226415
+Archetype 3,racing,9,0.45,0.11,4.090909090909091
+Archetype 3,singleplayer,13,0.65,0.595,1.092436974789916
+Archetype 4,rpg,11,0.55,0.1225,4.4897959183673475
+Archetype 4,action,9,0.45,0.12,3.7500000000000004
+Archetype 4,singleplayer,13,0.65,0.595,1.092436974789916

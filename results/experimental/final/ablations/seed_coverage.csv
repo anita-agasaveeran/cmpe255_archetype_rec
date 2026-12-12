@@ -1,0 +1,9 @@
+variant,group,n_seeds,observed_seeds,missing_seeds,unexpected_seeds,complete
+default,model,3,"0,1,2",,,True
+popularity,model,3,"0,1,2",,,True
+itemknn,model,3,"0,1,2",,,True
+svd,model,3,"0,1,2",,,True
+lightgcn_untuned,model,3,"0,1,2",,,True
+itemknn_untuned,model,3,"0,1,2",,,True
+svd_untuned,model,3,"0,1,2",,,True
+outliers_off,data,3,"0,1,2",,,True

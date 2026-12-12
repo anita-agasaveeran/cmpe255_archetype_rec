@@ -1,0 +1,26 @@
+method,cluster_id,cluster_label,n_users,user_share,is_noise
+archetypal_analysis,0,Cluster 1,850,0.17,False
+archetypal_analysis,1,Cluster 2,813,0.1626,False
+archetypal_analysis,2,Cluster 3,1024,0.2048,False
+archetypal_analysis,3,Cluster 4,1080,0.216,False
+archetypal_analysis,4,Cluster 5,727,0.1454,False
+archetypal_analysis,5,Cluster 6,506,0.1012,False
+kmeans,0,Cluster 1,840,0.168,False
+kmeans,1,Cluster 2,1228,0.2456,False
+kmeans,2,Cluster 3,770,0.154,False
+kmeans,3,Cluster 4,238,0.0476,False
+kmeans,4,Cluster 5,1010,0.202,False
+kmeans,5,Cluster 6,914,0.1828,False
+gaussian_mixture,0,Cluster 1,2207,0.4414,False
+gaussian_mixture,1,Cluster 2,742,0.1484,False
+gaussian_mixture,2,Cluster 3,433,0.0866,False
+gaussian_mixture,3,Cluster 4,645,0.129,False
+gaussian_mixture,4,Cluster 5,399,0.0798,False
+gaussian_mixture,5,Cluster 6,574,0.1148,False
+ward,0,Cluster 1,1075,0.215,False
+ward,1,Cluster 2,1577,0.3154,False
+ward,2,Cluster 3,609,0.1218,False
+ward,3,Cluster 4,1069,0.2138,False
+ward,4,Cluster 5,230,0.046,False
+ward,5,Cluster 6,440,0.088,False
+hdbscan,-1,Noise,5000,1.0,True
