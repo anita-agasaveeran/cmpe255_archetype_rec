@@ -173,6 +173,10 @@ def main() -> int:
     ap.add_argument("--region", default=None)
     ap.add_argument("--config", default="configs/dev.yaml")
     ap.add_argument("--cpu", action="store_true", help="train on ml.m5.xlarge instead of a GPU")
+    ap.add_argument("--processing-instance", default=None,
+                    help="override ProcessingInstanceType for this run, e.g. ml.t3.xlarge")
+    ap.add_argument("--train-instance", default=None,
+                    help="override TrainInstanceType for this run")
     ap.add_argument("--start", action="store_true", help="start a run after upserting")
     args = ap.parse_args()
 
@@ -181,7 +185,14 @@ def main() -> int:
     print(f"[pipeline] upserted {PIPELINE_NAME}")
 
     if args.start:
-        execution = pipeline.start(parameters={"ConfigFile": args.config})
+        # Instance types are pipeline parameters, so a run can be aimed at whatever the
+        # account actually has quota for without redefining the pipeline.
+        params = {"ConfigFile": args.config}
+        if args.processing_instance:
+            params["ProcessingInstanceType"] = args.processing_instance
+        if args.train_instance:
+            params["TrainInstanceType"] = args.train_instance
+        execution = pipeline.start(parameters=params)
         print(f"[pipeline] started {execution.arn}")
     return 0
 

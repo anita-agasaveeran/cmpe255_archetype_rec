@@ -115,6 +115,28 @@ baseline registers nothing. The threshold is item-kNN rather than popularity bec
 popularity is too low a bar to catch a quietly broken training run, and it is not EASE,
 for the reason given below.
 
+### What was and was not executed
+
+The pipeline definition is complete and version-controlled, and the same five stages run
+end to end on synthetic data in continuous integration for every pull request, which is
+what establishes that the chain works. It has also been submitted to SageMaker. It did not
+execute there: every processing and training step was refused at job creation because the
+account's SageMaker instance quotas are zero.
+
+```
+ClientError: Failed to invoke sagemaker:CreateProcessingJob.
+The account-level service limit 'ml.m5.xlarge for processing job usage'
+is 0 Instances, with current utilization of 0 Instances and a request
+delta of 1 Instances.
+```
+
+New AWS accounts receive no SageMaker instance allowance by default, for CPU as well as
+GPU types, and raising it requires a Service Quotas request with an approval time outside
+this project's schedule. The results reported elsewhere in this work were therefore
+produced by the same stages run locally and on a Colab GPU, not by the SageMaker pipeline.
+The distinction matters: the pipeline is a tested artifact and a reproducible definition,
+not a record of cloud training runs.
+
 ## Model selection at deployment time
 
 EASE outranks LightGCN on this dataset. Over three seeds on the full data (56,391 players):
@@ -195,6 +217,8 @@ which is appropriate for a public demonstration and not for anything else. Cold 
 ten to twenty seconds are visible to a first visitor. Model registration is gated
 automatically but approval and promotion remain manual, and no scheduled retraining is
 wired up: the trigger described above is a documented procedure, not an automated one.
-Finally, the archetype labels shown in the interface are editorial, derived from each
-archetype's distinguishing tags and representative games; they are a reading of the
-clusters, not an output of the model.
+The SageMaker pipeline has never completed a run on AWS, for the quota reason given
+above, so its stages are verified on synthetic data rather than against a cloud
+execution. Finally, the archetype labels shown in the interface are editorial, derived
+from each archetype's distinguishing tags and representative games; they are a reading
+of the clusters, not an output of the model.
