@@ -1,0 +1,4 @@
+experiment,best_setting,best_score,worst_setting,worst_score,score_range,n_settings,metric
+assoc_max_len,Default,0.29147429147823817,3,0.2865817429181819,0.004892548560056276,2,test_ndcg@20
+combined_model_settings,itemknn,0.29175693339477915,per_archetype_len3,0.2658154426790455,0.02594149071573365,5,test_ndcg@20
+assoc_segment_run,Default,0.29147429147823817,artifacts/ablations/dev/dev_default_s{seed},0.27797409570680115,0.013500195771437018,2,test_ndcg@20

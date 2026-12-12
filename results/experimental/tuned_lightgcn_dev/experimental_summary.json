@@ -1,0 +1,34 @@
+{
+  "metric": "ndcg@20",
+  "expected_seeds": [
+    0,
+    1,
+    2
+  ],
+  "allow_incomplete": false,
+  "ablation_source": "/Users/olivia145/PycharmProjects/cmpe255_archetype_rec/results/ablations/tuned_lightgcn_dev",
+  "tuning_source": "/Users/olivia145/PycharmProjects/cmpe255_archetype_rec/results/tuning/lightgcn_dev",
+  "generated_files": [
+    "ablations/seed_coverage.csv",
+    "ablations/experiment_metrics.csv",
+    "ablations/comparable_experiments.csv",
+    "ablations/ablation_combined_model_settings.png",
+    "ablations/ablation_summary.png",
+    "ablations/ablation_summary.csv",
+    "ablations/paired_differences.png",
+    "tuning/completed_trials.csv",
+    "tuning/tuning_summary.csv",
+    "tuning/tuning_history.png",
+    "tuning/tuning_lr.png",
+    "tuning/tuning_reg.png",
+    "tuning/tuning_dim.png",
+    "tuning/tuning_layers.png",
+    "tuning/tuning_batch_size.png",
+    "tuning/tuning_edge_dropout.png",
+    "tuning/best_tuning_trial.csv",
+    "tuning/parameter_importance.csv",
+    "tuning/parameter_importance.png"
+  ],
+  "png_files": 11,
+  "csv_files": 8
+}

@@ -1,0 +1,2 @@
+total_trials,completed_trials,pruned_trials,failed_trials,running_trials,waiting_trials,best_trial,best_validation_score,mean_validation_score,metric
+5,5,0,0,0,0,4,0.2027458104519778,0.20088353350765858,val_ndcg@20

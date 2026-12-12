@@ -1,0 +1,2 @@
+experiment,best_setting,best_score,worst_setting,worst_score,score_range,n_settings,metric
+svd_dim,4,0.2752776185951756,Default,0.24851939939046208,0.026758219204713496,2,test_ndcg@20

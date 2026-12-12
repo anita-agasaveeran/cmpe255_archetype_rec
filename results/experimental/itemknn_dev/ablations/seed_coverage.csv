@@ -1,0 +1,3 @@
+variant,group,n_seeds,observed_seeds,missing_seeds,unexpected_seeds,complete
+default,model,3,"0,1,2",,,True
+tuned,model,3,"0,1,2",,,True

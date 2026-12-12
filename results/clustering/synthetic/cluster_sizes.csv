@@ -1,0 +1,20 @@
+method,cluster_id,cluster_label,n_users,user_share,is_noise
+archetypal_analysis,0,Cluster 1,422,0.28152101400933954,False
+archetypal_analysis,1,Cluster 2,402,0.26817878585723814,False
+archetypal_analysis,2,Cluster 3,353,0.23549032688458973,False
+archetypal_analysis,3,Cluster 4,322,0.21480987324883255,False
+kmeans,0,Cluster 1,363,0.24216144096064043,False
+kmeans,1,Cluster 2,420,0.2801867911941294,False
+kmeans,2,Cluster 3,325,0.21681120747164775,False
+kmeans,3,Cluster 4,391,0.2608405603735824,False
+gaussian_mixture,0,Cluster 1,380,0.25350233488992663,False
+gaussian_mixture,1,Cluster 2,403,0.2688458972648432,False
+gaussian_mixture,2,Cluster 3,385,0.256837891927952,False
+gaussian_mixture,3,Cluster 4,331,0.2208138759172782,False
+ward,0,Cluster 1,408,0.27218145430286855,False
+ward,1,Cluster 2,451,0.3008672448298866,False
+ward,2,Cluster 3,355,0.23682454969979988,False
+ward,3,Cluster 4,285,0.19012675116744496,False
+hdbscan,-1,Noise,1080,0.7204803202134756,True
+hdbscan,0,Cluster 1,218,0.14543028685790527,False
+hdbscan,1,Cluster 2,201,0.13408939292861907,False

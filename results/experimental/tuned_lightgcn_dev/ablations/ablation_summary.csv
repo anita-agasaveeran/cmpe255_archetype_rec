@@ -1,0 +1,2 @@
+experiment,best_setting,best_score,worst_setting,worst_score,score_range,n_settings,metric
+combined_model_settings,tuned,0.3290576901847609,Default,0.3179494770229319,0.011108213161828973,2,test_ndcg@20

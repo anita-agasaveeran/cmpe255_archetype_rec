@@ -1,0 +1,27 @@
+{
+  "metric": "ndcg@20",
+  "expected_seeds": [
+    0,
+    1,
+    2
+  ],
+  "allow_incomplete": false,
+  "ablation_source": "/Users/olivia145/PycharmProjects/cmpe255_archetype_rec/results/ablations/tuned_svd_dev",
+  "tuning_source": "/Users/olivia145/PycharmProjects/cmpe255_archetype_rec/results/tuning/svd_dev",
+  "generated_files": [
+    "ablations/seed_coverage.csv",
+    "ablations/experiment_metrics.csv",
+    "ablations/comparable_experiments.csv",
+    "ablations/ablation_svd_dim.png",
+    "ablations/ablation_summary.png",
+    "ablations/ablation_summary.csv",
+    "ablations/paired_differences.png",
+    "tuning/completed_trials.csv",
+    "tuning/tuning_summary.csv",
+    "tuning/tuning_history.png",
+    "tuning/tuning_svd_dim.png",
+    "tuning/best_tuning_trial.csv"
+  ],
+  "png_files": 5,
+  "csv_files": 7
+}

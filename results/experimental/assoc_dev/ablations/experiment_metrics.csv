@@ -1,0 +1,8 @@
+variant,group,metric,n_seeds,mean,std,same_test_set,n_paired_seeds,delta_mean,delta_std,overrides
+default,model,test_ndcg@20,3,0.29147429147823817,0.003879340314806249,True,3,0.0,0.0,{}
+len3,model,test_ndcg@20,3,0.2865817429181819,0.004038592344540632,True,3,-0.004892548560056276,0.0004341080629147095,"{""model.assoc_max_len"": 3}"
+untuned,model,test_ndcg@20,3,0.272774402516657,0.004285893661328515,True,3,-0.018699888961581163,0.0008760378058731156,"{""model.assoc_agg"": ""sum"", ""model.assoc_max_len"": 3, ""model.assoc_min_support"": 0.02}"
+per_archetype,model,test_ndcg@20,3,0.27797409570680115,0.004593411496409867,True,3,-0.013500195771437037,0.0007144050465841086,"{""model.assoc_segment_run"": ""artifacts/ablations/dev/dev_default_s{seed}""}"
+per_archetype_len3,model,test_ndcg@20,3,0.2658154426790455,0.0032882075114810155,True,3,-0.02565884879919267,0.0012884241984871911,"{""model.assoc_max_len"": 3, ""model.assoc_segment_run"": ""artifacts/ablations/dev/dev_default_s{seed}""}"
+per_archetype_sum,model,test_ndcg@20,3,0.2853165691006006,0.004928405206467395,True,3,-0.0061577223776375645,0.0011329740400746891,"{""model.assoc_agg"": ""sum"", ""model.assoc_max_len"": 3, ""model.assoc_min_support"": 0.02, ""model.assoc_segment_run"": ""artifacts/ablations/dev/dev_default_s{seed}""}"
+itemknn,model,test_ndcg@20,3,0.29175693339477915,0.004784217824916284,True,3,0.0002826419165409451,0.001435329929763958,"{""model.knn_neighbors"": 400, ""model.name"": ""itemknn""}"

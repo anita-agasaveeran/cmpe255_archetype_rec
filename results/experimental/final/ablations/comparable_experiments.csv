@@ -1,0 +1,9 @@
+experiment,setting,test_ndcg@20
+name,Default,0.3300869286730834
+name,popularity,0.25033041616735324
+name,itemknn,0.29040858795567676
+combined_model_settings,Default,0.3300869286730834
+combined_model_settings,svd,0.2759603112811509
+combined_model_settings,lightgcn_untuned,0.31918366125990133
+combined_model_settings,itemknn_untuned,0.286244956693885
+combined_model_settings,svd_untuned,0.25016549563486784

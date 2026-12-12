@@ -1,0 +1,3 @@
+experiment,setting,test_ndcg@20
+combined_model_settings,Default,0.3179494770229319
+combined_model_settings,tuned,0.3290576901847609

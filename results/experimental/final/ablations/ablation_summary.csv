@@ -1,0 +1,3 @@
+experiment,best_setting,best_score,worst_setting,worst_score,score_range,n_settings,metric
+name,Default,0.3300869286730834,popularity,0.25033041616735324,0.07975651250573018,3,test_ndcg@20
+combined_model_settings,Default,0.3300869286730834,svd_untuned,0.25016549563486784,0.07992143303821558,5,test_ndcg@20

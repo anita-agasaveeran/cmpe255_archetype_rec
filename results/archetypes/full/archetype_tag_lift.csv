@@ -1,0 +1,1993 @@
+archetype,tag,archetype_count,archetype_share,catalog_share,lift
+Archetype 1,1980s,1,0.05,0.00625,8.0
+Archetype 1,1990's,0,0.0,0.015833333333333335,0.0
+Archetype 1,2.5d,2,0.1,0.010625,9.411764705882353
+Archetype 1,2d,17,0.85,0.19145833333333334,4.4396082698585415
+Archetype 1,2d fighter,0,0.0,0.0075,0.0
+Archetype 1,3d platformer,1,0.05,0.012708333333333334,3.9344262295081966
+Archetype 1,3d vision,1,0.05,0.011875,4.2105263157894735
+Archetype 1,4 player local,0,0.0,0.020625,0.0
+Archetype 1,4x,0,0.0,0.013333333333333334,0.0
+Archetype 1,6dof,0,0.0,0.0020833333333333333,0.0
+Archetype 1,abstract,1,0.05,0.005208333333333333,9.600000000000001
+Archetype 1,action,15,0.75,0.570625,1.3143483023001095
+Archetype 1,action rpg,1,0.05,0.042083333333333334,1.188118811881188
+Archetype 1,action-adventure,1,0.05,0.014791666666666667,3.3802816901408455
+Archetype 1,adventure,15,0.75,0.48104166666666665,1.559116500649632
+Archetype 1,agriculture,0,0.0,0.0033333333333333335,0.0
+Archetype 1,aliens,0,0.0,0.018958333333333334,0.0
+Archetype 1,alternate history,0,0.0,0.005208333333333333,0.0
+Archetype 1,america,0,0.0,0.00375,0.0
+Archetype 1,animation & modeling,0,0.0,0.0035416666666666665,0.0
+Archetype 1,anime,0,0.0,0.08208333333333333,0.0
+Archetype 1,arcade,3,0.15,0.07729166666666666,1.940700808625337
+Archetype 1,arena shooter,1,0.05,0.008333333333333333,6.0
+Archetype 1,artificial intelligence,0,0.0,0.0004166666666666667,0.0
+Archetype 1,assassin,0,0.0,0.005625,0.0
+Archetype 1,asynchronous multiplayer,0,0.0,0.0027083333333333334,0.0
+Archetype 1,atmospheric,9,0.45,0.196875,2.285714285714286
+Archetype 1,audio production,0,0.0,0.001875,0.0
+Archetype 1,base building,0,0.0,0.0175,0.0
+Archetype 1,based on a novel,0,0.0,0.00375,0.0
+Archetype 1,basketball,0,0.0,0.000625,0.0
+Archetype 1,batman,0,0.0,0.0027083333333333334,0.0
+Archetype 1,beat 'em up,0,0.0,0.021458333333333333,0.0
+Archetype 1,benchmark,0,0.0,0.0016666666666666668,0.0
+Archetype 1,blood,0,0.0,0.006875,0.0
+Archetype 1,board game,0,0.0,0.013333333333333334,0.0
+Archetype 1,bowling,0,0.0,0.000625,0.0
+Archetype 1,building,0,0.0,0.03666666666666667,0.0
+Archetype 1,bullet hell,2,0.1,0.02375,4.2105263157894735
+Archetype 1,bullet time,0,0.0,0.004791666666666666,0.0
+Archetype 1,capitalism,0,0.0,0.0022916666666666667,0.0
+Archetype 1,card game,0,0.0,0.015833333333333335,0.0
+Archetype 1,cartoon,0,0.0,0.004791666666666666,0.0
+Archetype 1,cartoony,1,0.05,0.0075,6.666666666666667
+Archetype 1,casual,10,0.5,0.288125,1.7353579175704987
+Archetype 1,character action game,0,0.0,0.004166666666666667,0.0
+Archetype 1,character customization,0,0.0,0.0225,0.0
+Archetype 1,chess,0,0.0,0.001875,0.0
+Archetype 1,choices matter,2,0.1,0.018541666666666668,5.393258426966292
+Archetype 1,choose your own adventure,0,0.0,0.0125,0.0
+Archetype 1,cinematic,0,0.0,0.005625,0.0
+Archetype 1,city builder,0,0.0,0.015625,0.0
+Archetype 1,class-based,0,0.0,0.005416666666666667,0.0
+Archetype 1,classic,1,0.05,0.099375,0.5031446540880503
+Archetype 1,clicker,0,0.0,0.005208333333333333,0.0
+Archetype 1,co-op,5,0.25,0.16416666666666666,1.5228426395939088
+Archetype 1,co-op campaign,0,0.0,0.0022916666666666667,0.0
+Archetype 1,cold war,0,0.0,0.006458333333333333,0.0
+Archetype 1,colorful,4,0.2,0.018125,11.03448275862069
+Archetype 1,comedy,8,0.4,0.096875,4.129032258064516
+Archetype 1,comic book,0,0.0,0.005833333333333334,0.0
+Archetype 1,competitive,0,0.0,0.021875,0.0
+Archetype 1,conspiracy,0,0.0,0.003958333333333334,0.0
+Archetype 1,controller,8,0.4,0.05,8.0
+Archetype 1,conversation,0,0.0,0.00020833333333333335,0.0
+Archetype 1,crafting,0,0.0,0.033125,0.0
+Archetype 1,crime,1,0.05,0.011041666666666667,4.528301886792453
+Archetype 1,crowdfunded,0,0.0,0.004375,0.0
+Archetype 1,crpg,0,0.0,0.0077083333333333335,0.0
+Archetype 1,cult classic,1,0.05,0.012708333333333334,3.9344262295081966
+Archetype 1,cute,3,0.15,0.04770833333333333,3.1441048034934496
+Archetype 1,cyberpunk,0,0.0,0.021041666666666667,0.0
+Archetype 1,cycling,0,0.0,0.00020833333333333335,0.0
+Archetype 1,dark,3,0.15,0.03229166666666667,4.64516129032258
+Archetype 1,dark comedy,0,0.0,0.0016666666666666668,0.0
+Archetype 1,dark fantasy,0,0.0,0.0175,0.0
+Archetype 1,dark humor,0,0.0,0.012708333333333334,0.0
+Archetype 1,dating sim,1,0.05,0.012916666666666667,3.870967741935484
+Archetype 1,demons,0,0.0,0.005,0.0
+Archetype 1,design & illustration,0,0.0,0.004166666666666667,0.0
+Archetype 1,destruction,0,0.0,0.011666666666666667,0.0
+Archetype 1,detective,0,0.0,0.014583333333333334,0.0
+Archetype 1,difficult,12,0.6,0.12604166666666666,4.760330578512397
+Archetype 1,dinosaurs,0,0.0,0.005833333333333334,0.0
+Archetype 1,diplomacy,0,0.0,0.0022916666666666667,0.0
+Archetype 1,documentary,0,0.0,0.001875,0.0
+Archetype 1,dragons,0,0.0,0.00625,0.0
+Archetype 1,drama,0,0.0,0.0027083333333333334,0.0
+Archetype 1,driving,0,0.0,0.015625,0.0
+Archetype 1,dungeon crawler,2,0.1,0.020416666666666666,4.8979591836734695
+Archetype 1,dynamic narration,2,0.1,0.00125,80.0
+Archetype 1,dystopian,1,0.05,0.009375,5.333333333333334
+Archetype 1,e-sports,0,0.0,0.004583333333333333,0.0
+Archetype 1,early access,0,0.0,0.04125,0.0
+Archetype 1,economy,0,0.0,0.018125,0.0
+Archetype 1,education,0,0.0,0.011458333333333333,0.0
+Archetype 1,episodic,0,0.0,0.01,0.0
+Archetype 1,experience,0,0.0,0.000625,0.0
+Archetype 1,experimental,0,0.0,0.008333333333333333,0.0
+Archetype 1,exploration,6,0.3,0.06041666666666667,4.9655172413793105
+Archetype 1,family friendly,1,0.05,0.053125,0.9411764705882354
+Archetype 1,fantasy,3,0.15,0.13666666666666666,1.0975609756097562
+Archetype 1,fast-paced,2,0.1,0.03229166666666667,3.096774193548387
+Archetype 1,female protagonist,0,0.0,0.11145833333333334,0.0
+Archetype 1,fighting,0,0.0,0.021458333333333333,0.0
+Archetype 1,first-person,2,0.1,0.1325,0.7547169811320755
+Archetype 1,fishing,0,0.0,0.0020833333333333333,0.0
+Archetype 1,flight,0,0.0,0.012708333333333334,0.0
+Archetype 1,fmv,0,0.0,0.004791666666666666,0.0
+Archetype 1,football,0,0.0,0.0035416666666666665,0.0
+Archetype 1,fps,0,0.0,0.11145833333333334,0.0
+Archetype 1,free to play,0,0.0,0.099375,0.0
+Archetype 1,funny,8,0.4,0.11916666666666667,3.3566433566433567
+Archetype 1,futuristic,0,0.0,0.017291666666666667,0.0
+Archetype 1,gambling,0,0.0,0.00125,0.0
+Archetype 1,game development,0,0.0,0.004583333333333333,0.0
+Archetype 1,gamemaker,0,0.0,0.006666666666666667,0.0
+Archetype 1,games workshop,0,0.0,0.0060416666666666665,0.0
+Archetype 1,gaming,0,0.0,0.0008333333333333334,0.0
+Archetype 1,god game,0,0.0,0.005416666666666667,0.0
+Archetype 1,golf,0,0.0,0.0010416666666666667,0.0
+Archetype 1,gore,3,0.15,0.058541666666666665,2.562277580071174
+Archetype 1,gothic,0,0.0,0.006875,0.0
+Archetype 1,grand strategy,0,0.0,0.014583333333333334,0.0
+Archetype 1,great soundtrack,17,0.85,0.23145833333333332,3.6723672367236726
+Archetype 1,grid-based movement,0,0.0,0.0020833333333333333,0.0
+Archetype 1,gun customization,0,0.0,0.0022916666666666667,0.0
+Archetype 1,hack and slash,1,0.05,0.03791666666666667,1.3186813186813187
+Archetype 1,hacking,0,0.0,0.005416666666666667,0.0
+Archetype 1,hand-drawn,0,0.0,0.009583333333333333,0.0
+Archetype 1,heist,1,0.05,0.0035416666666666665,14.11764705882353
+Archetype 1,hex grid,0,0.0,0.0077083333333333335,0.0
+Archetype 1,hidden object,0,0.0,0.017291666666666667,0.0
+Archetype 1,historical,0,0.0,0.03958333333333333,0.0
+Archetype 1,horror,2,0.1,0.11041666666666666,0.9056603773584907
+Archetype 1,horses,0,0.0,0.0010416666666666667,0.0
+Archetype 1,hunting,0,0.0,0.004166666666666667,0.0
+Archetype 1,illuminati,0,0.0,0.012916666666666667,0.0
+Archetype 1,indie,20,1.0,0.64125,1.5594541910331385
+Archetype 1,intentionally awkward controls,0,0.0,0.0008333333333333334,0.0
+Archetype 1,interactive fiction,0,0.0,0.008125,0.0
+Archetype 1,inventory management,0,0.0,0.0025,0.0
+Archetype 1,investigation,0,0.0,0.000625,0.0
+Archetype 1,isometric,1,0.05,0.031041666666666665,1.6107382550335572
+Archetype 1,jrpg,0,0.0,0.027083333333333334,0.0
+Archetype 1,kickstarter,0,0.0,0.019791666666666666,0.0
+Archetype 1,lara croft,0,0.0,0.0027083333333333334,0.0
+Archetype 1,lego,0,0.0,0.003958333333333334,0.0
+Archetype 1,lemmings,0,0.0,0.0008333333333333334,0.0
+Archetype 1,level editor,2,0.1,0.014166666666666666,7.058823529411765
+Archetype 1,linear,0,0.0,0.0075,0.0
+Archetype 1,local co-op,5,0.25,0.06333333333333334,3.9473684210526314
+Archetype 1,local multiplayer,3,0.15,0.04604166666666667,3.257918552036199
+Archetype 1,loot,1,0.05,0.010416666666666666,4.800000000000001
+Archetype 1,lore-rich,0,0.0,0.0022916666666666667,0.0
+Archetype 1,lovecraftian,0,0.0,0.0077083333333333335,0.0
+Archetype 1,magic,0,0.0,0.015208333333333334,0.0
+Archetype 1,management,0,0.0,0.03125,0.0
+Archetype 1,mars,0,0.0,0.002916666666666667,0.0
+Archetype 1,martial arts,0,0.0,0.0027083333333333334,0.0
+Archetype 1,massively multiplayer,0,0.0,0.059166666666666666,0.0
+Archetype 1,match 3,0,0.0,0.010625,0.0
+Archetype 1,mature,0,0.0,0.021875,0.0
+Archetype 1,mechs,0,0.0,0.010208333333333333,0.0
+Archetype 1,medieval,1,0.05,0.023958333333333335,2.0869565217391304
+Archetype 1,memes,2,0.1,0.029583333333333333,3.3802816901408455
+Archetype 1,metroidvania,4,0.2,0.01875,10.666666666666668
+Archetype 1,military,0,0.0,0.023958333333333335,0.0
+Archetype 1,mini golf,0,0.0,0.0010416666666666667,0.0
+Archetype 1,minimalist,3,0.15,0.011875,12.631578947368421
+Archetype 1,mining,0,0.0,0.0010416666666666667,0.0
+Archetype 1,mmorpg,0,0.0,0.021875,0.0
+Archetype 1,moba,0,0.0,0.008958333333333334,0.0
+Archetype 1,mod,0,0.0,0.00875,0.0
+Archetype 1,moddable,0,0.0,0.035,0.0
+Archetype 1,modern,0,0.0,0.001875,0.0
+Archetype 1,mouse only,0,0.0,0.003958333333333334,0.0
+Archetype 1,movie,0,0.0,0.0014583333333333334,0.0
+Archetype 1,multiplayer,4,0.2,0.2920833333333333,0.6847360912981456
+Archetype 1,multiple endings,3,0.15,0.013125,11.428571428571429
+Archetype 1,music,4,0.2,0.018125,11.03448275862069
+Archetype 1,music-based procedural generation,0,0.0,0.002916666666666667,0.0
+Archetype 1,mystery,1,0.05,0.033125,1.509433962264151
+Archetype 1,mythology,0,0.0,0.004583333333333333,0.0
+Archetype 1,narration,3,0.15,0.004375,34.285714285714285
+Archetype 1,naval,0,0.0,0.008541666666666666,0.0
+Archetype 1,ninja,0,0.0,0.006666666666666667,0.0
+Archetype 1,noir,0,0.0,0.00875,0.0
+Archetype 1,nonlinear,1,0.05,0.0008333333333333334,60.0
+Archetype 1,nsfw,0,0.0,0.00020833333333333335,0.0
+Archetype 1,nudity,0,0.0,0.035833333333333335,0.0
+Archetype 1,offroad,0,0.0,0.002916666666666667,0.0
+Archetype 1,on-rails shooter,0,0.0,0.00125,0.0
+Archetype 1,online co-op,3,0.15,0.05229166666666667,2.8685258964143423
+Archetype 1,open world,0,0.0,0.15458333333333332,0.0
+Archetype 1,otome,0,0.0,0.004375,0.0
+Archetype 1,parkour,0,0.0,0.018125,0.0
+Archetype 1,parody,1,0.05,0.006666666666666667,7.5
+Archetype 1,party-based rpg,0,0.0,0.0077083333333333335,0.0
+Archetype 1,perma death,4,0.2,0.015833333333333335,12.631578947368421
+Archetype 1,philisophical,0,0.0,0.0008333333333333334,0.0
+Archetype 1,photo editing,0,0.0,0.000625,0.0
+Archetype 1,physics,0,0.0,0.03166666666666667,0.0
+Archetype 1,pinball,0,0.0,0.0014583333333333334,0.0
+Archetype 1,pirates,0,0.0,0.009166666666666667,0.0
+Archetype 1,pixel graphics,11,0.55,0.10875,5.057471264367816
+Archetype 1,platformer,12,0.6,0.12541666666666668,4.784053156146179
+Archetype 1,point & click,1,0.05,0.07125,0.7017543859649124
+Archetype 1,political,1,0.05,0.0033333333333333335,15.0
+Archetype 1,politics,0,0.0,0.004375,0.0
+Archetype 1,pool,0,0.0,0.0010416666666666667,0.0
+Archetype 1,post-apocalyptic,1,0.05,0.025625,1.9512195121951221
+Archetype 1,procedural generation,4,0.2,0.021458333333333333,9.320388349514564
+Archetype 1,programming,0,0.0,0.00375,0.0
+Archetype 1,psychedelic,2,0.1,0.005625,17.77777777777778
+Archetype 1,psychological,3,0.15,0.005416666666666667,27.69230769230769
+Archetype 1,psychological horror,1,0.05,0.034583333333333334,1.4457831325301205
+Archetype 1,puzzle,6,0.3,0.16458333333333333,1.8227848101265822
+Archetype 1,puzzle-platformer,2,0.1,0.022291666666666668,4.485981308411215
+Archetype 1,pve,0,0.0,0.003958333333333334,0.0
+Archetype 1,pvp,0,0.0,0.02625,0.0
+Archetype 1,quick-time events,0,0.0,0.0060416666666666665,0.0
+Archetype 1,racing,0,0.0,0.043125,0.0
+Archetype 1,real time tactics,0,0.0,0.005833333333333334,0.0
+Archetype 1,real-time,0,0.0,0.0075,0.0
+Archetype 1,real-time with pause,0,0.0,0.013958333333333333,0.0
+Archetype 1,realistic,0,0.0,0.028125,0.0
+Archetype 1,relaxing,2,0.1,0.017708333333333333,5.647058823529412
+Archetype 1,remake,1,0.05,0.018125,2.7586206896551726
+Archetype 1,replay value,9,0.45,0.03333333333333333,13.5
+Archetype 1,resource management,0,0.0,0.011458333333333333,0.0
+Archetype 1,retro,8,0.4,0.08166666666666667,4.8979591836734695
+Archetype 1,rhythm,2,0.1,0.010416666666666666,9.600000000000001
+Archetype 1,robots,0,0.0,0.019166666666666665,0.0
+Archetype 1,rogue-like,5,0.25,0.048125,5.194805194805195
+Archetype 1,rogue-lite,5,0.25,0.024583333333333332,10.16949152542373
+Archetype 1,romance,0,0.0,0.013541666666666667,0.0
+Archetype 1,rome,0,0.0,0.00375,0.0
+Archetype 1,rpg,5,0.25,0.24625,1.015228426395939
+Archetype 1,rpgmaker,0,0.0,0.019583333333333335,0.0
+Archetype 1,rts,0,0.0,0.0525,0.0
+Archetype 1,runner,2,0.1,0.004375,22.857142857142858
+Archetype 1,sailing,0,0.0,0.0022916666666666667,0.0
+Archetype 1,sandbox,1,0.05,0.100625,0.4968944099378882
+Archetype 1,satire,2,0.1,0.004375,22.857142857142858
+Archetype 1,sci-fi,3,0.15,0.1525,0.9836065573770492
+Archetype 1,science,0,0.0,0.004166666666666667,0.0
+Archetype 1,score attack,1,0.05,0.005416666666666667,9.230769230769232
+Archetype 1,sexual content,0,0.0,0.008333333333333333,0.0
+Archetype 1,shoot 'em up,0,0.0,0.03958333333333333,0.0
+Archetype 1,shooter,1,0.05,0.14895833333333333,0.3356643356643357
+Archetype 1,short,3,0.15,0.04416666666666667,3.3962264150943393
+Archetype 1,side scroller,7,0.35,0.03895833333333333,8.983957219251337
+Archetype 1,silent protagonist,0,0.0,0.0033333333333333335,0.0
+Archetype 1,simulation,1,0.05,0.199375,0.25078369905956116
+Archetype 1,singleplayer,20,1.0,0.5366666666666666,1.863354037267081
+Archetype 1,sniper,0,0.0,0.0022916666666666667,0.0
+Archetype 1,soccer,0,0.0,0.003125,0.0
+Archetype 1,software,0,0.0,0.005208333333333333,0.0
+Archetype 1,software training,0,0.0,0.0022916666666666667,0.0
+Archetype 1,sokoban,0,0.0,0.00125,0.0
+Archetype 1,soundtrack,0,0.0,0.001875,0.0
+Archetype 1,space,0,0.0,0.0675,0.0
+Archetype 1,space sim,0,0.0,0.01,0.0
+Archetype 1,spectacle fighter,0,0.0,0.003958333333333334,0.0
+Archetype 1,spelling,0,0.0,0.000625,0.0
+Archetype 1,split screen,0,0.0,0.01,0.0
+Archetype 1,sports,0,0.0,0.034583333333333334,0.0
+Archetype 1,star wars,0,0.0,0.005,0.0
+Archetype 1,stealth,1,0.05,0.038125,1.3114754098360657
+Archetype 1,steam machine,0,0.0,0.0004166666666666667,0.0
+Archetype 1,steampunk,0,0.0,0.017291666666666667,0.0
+Archetype 1,story rich,6,0.3,0.13729166666666667,2.1851289833080423
+Archetype 1,strategy,2,0.1,0.295,0.33898305084745767
+Archetype 1,strategy rpg,0,0.0,0.005625,0.0
+Archetype 1,stylized,0,0.0,0.006458333333333333,0.0
+Archetype 1,superhero,0,0.0,0.007916666666666667,0.0
+Archetype 1,supernatural,0,0.0,0.004583333333333333,0.0
+Archetype 1,surreal,5,0.25,0.017291666666666667,14.457831325301205
+Archetype 1,survival,2,0.1,0.08854166666666667,1.1294117647058823
+Archetype 1,survival horror,0,0.0,0.030625,0.0
+Archetype 1,swordplay,0,0.0,0.004375,0.0
+Archetype 1,tactical,0,0.0,0.05875,0.0
+Archetype 1,tactical rpg,0,0.0,0.006458333333333333,0.0
+Archetype 1,tanks,0,0.0,0.006875,0.0
+Archetype 1,team-based,1,0.05,0.015833333333333335,3.1578947368421053
+Archetype 1,text-based,0,0.0,0.005,0.0
+Archetype 1,third person,1,0.05,0.09583333333333334,0.5217391304347826
+Archetype 1,third-person shooter,0,0.0,0.034375,0.0
+Archetype 1,thriller,0,0.0,0.0025,0.0
+Archetype 1,time attack,1,0.05,0.003125,16.0
+Archetype 1,time manipulation,0,0.0,0.004166666666666667,0.0
+Archetype 1,time travel,0,0.0,0.007291666666666667,0.0
+Archetype 1,top-down,3,0.15,0.027916666666666666,5.3731343283582085
+Archetype 1,top-down shooter,1,0.05,0.011041666666666667,4.528301886792453
+Archetype 1,touch-friendly,0,0.0,0.014583333333333334,0.0
+Archetype 1,tower defense,0,0.0,0.029166666666666667,0.0
+Archetype 1,trackir,0,0.0,0.004166666666666667,0.0
+Archetype 1,trading,0,0.0,0.006666666666666667,0.0
+Archetype 1,trading card game,0,0.0,0.005833333333333334,0.0
+Archetype 1,trains,0,0.0,0.0035416666666666665,0.0
+Archetype 1,transhumanism,0,0.0,0.0010416666666666667,0.0
+Archetype 1,turn-based,0,0.0,0.07708333333333334,0.0
+Archetype 1,turn-based combat,0,0.0,0.015833333333333335,0.0
+Archetype 1,turn-based strategy,0,0.0,0.044375,0.0
+Archetype 1,turn-based tactics,0,0.0,0.014375,0.0
+Archetype 1,tutorial,0,0.0,0.00020833333333333335,0.0
+Archetype 1,twin stick shooter,2,0.1,0.013333333333333334,7.5
+Archetype 1,typing,0,0.0,0.0016666666666666668,0.0
+Archetype 1,underground,0,0.0,0.00020833333333333335,0.0
+Archetype 1,underwater,0,0.0,0.005625,0.0
+Archetype 1,utilities,0,0.0,0.0077083333333333335,0.0
+Archetype 1,vampire,0,0.0,0.0060416666666666665,0.0
+Archetype 1,video production,0,0.0,0.0025,0.0
+Archetype 1,villain protagonist,0,0.0,0.006875,0.0
+Archetype 1,violent,1,0.05,0.014166666666666666,3.5294117647058827
+Archetype 1,visual novel,0,0.0,0.03333333333333333,0.0
+Archetype 1,voice control,0,0.0,0.000625,0.0
+Archetype 1,voxel,0,0.0,0.00875,0.0
+Archetype 1,vr,0,0.0,0.023333333333333334,0.0
+Archetype 1,walking simulator,1,0.05,0.028541666666666667,1.7518248175182483
+Archetype 1,war,0,0.0,0.031875,0.0
+Archetype 1,wargame,0,0.0,0.005,0.0
+Archetype 1,warhammer 40k,0,0.0,0.00375,0.0
+Archetype 1,web publishing,0,0.0,0.0027083333333333334,0.0
+Archetype 1,werewolves,0,0.0,0.001875,0.0
+Archetype 1,western,0,0.0,0.005416666666666667,0.0
+Archetype 1,word game,0,0.0,0.00125,0.0
+Archetype 1,world war i,0,0.0,0.004791666666666666,0.0
+Archetype 1,world war ii,0,0.0,0.023333333333333334,0.0
+Archetype 1,wrestling,0,0.0,0.0004166666666666667,0.0
+Archetype 1,zombies,1,0.05,0.05354166666666667,0.933852140077821
+Archetype 2,1980s,0,0.0,0.00625,0.0
+Archetype 2,1990's,0,0.0,0.015833333333333335,0.0
+Archetype 2,2.5d,0,0.0,0.010625,0.0
+Archetype 2,2d,4,0.2,0.19145833333333334,1.0446137105549511
+Archetype 2,2d fighter,1,0.05,0.0075,6.666666666666667
+Archetype 2,3d platformer,1,0.05,0.012708333333333334,3.9344262295081966
+Archetype 2,3d vision,1,0.05,0.011875,4.2105263157894735
+Archetype 2,4 player local,1,0.05,0.020625,2.4242424242424243
+Archetype 2,4x,0,0.0,0.013333333333333334,0.0
+Archetype 2,6dof,0,0.0,0.0020833333333333333,0.0
+Archetype 2,abstract,0,0.0,0.005208333333333333,0.0
+Archetype 2,action,20,1.0,0.570625,1.7524644030668126
+Archetype 2,action rpg,0,0.0,0.042083333333333334,0.0
+Archetype 2,action-adventure,0,0.0,0.014791666666666667,0.0
+Archetype 2,adventure,19,0.95,0.48104166666666665,1.974880900822867
+Archetype 2,agriculture,0,0.0,0.0033333333333333335,0.0
+Archetype 2,aliens,0,0.0,0.018958333333333334,0.0
+Archetype 2,alternate history,0,0.0,0.005208333333333333,0.0
+Archetype 2,america,1,0.05,0.00375,13.333333333333334
+Archetype 2,animation & modeling,0,0.0,0.0035416666666666665,0.0
+Archetype 2,anime,2,0.1,0.08208333333333333,1.218274111675127
+Archetype 2,arcade,0,0.0,0.07729166666666666,0.0
+Archetype 2,arena shooter,0,0.0,0.008333333333333333,0.0
+Archetype 2,artificial intelligence,0,0.0,0.0004166666666666667,0.0
+Archetype 2,assassin,0,0.0,0.005625,0.0
+Archetype 2,asynchronous multiplayer,0,0.0,0.0027083333333333334,0.0
+Archetype 2,atmospheric,3,0.15,0.196875,0.7619047619047619
+Archetype 2,audio production,0,0.0,0.001875,0.0
+Archetype 2,base building,0,0.0,0.0175,0.0
+Archetype 2,based on a novel,0,0.0,0.00375,0.0
+Archetype 2,basketball,0,0.0,0.000625,0.0
+Archetype 2,batman,0,0.0,0.0027083333333333334,0.0
+Archetype 2,beat 'em up,1,0.05,0.021458333333333333,2.330097087378641
+Archetype 2,benchmark,0,0.0,0.0016666666666666668,0.0
+Archetype 2,blood,0,0.0,0.006875,0.0
+Archetype 2,board game,0,0.0,0.013333333333333334,0.0
+Archetype 2,bowling,0,0.0,0.000625,0.0
+Archetype 2,building,5,0.25,0.03666666666666667,6.818181818181818
+Archetype 2,bullet hell,0,0.0,0.02375,0.0
+Archetype 2,bullet time,0,0.0,0.004791666666666666,0.0
+Archetype 2,capitalism,0,0.0,0.0022916666666666667,0.0
+Archetype 2,card game,0,0.0,0.015833333333333335,0.0
+Archetype 2,cartoon,0,0.0,0.004791666666666666,0.0
+Archetype 2,cartoony,0,0.0,0.0075,0.0
+Archetype 2,casual,8,0.4,0.288125,1.3882863340563991
+Archetype 2,character action game,0,0.0,0.004166666666666667,0.0
+Archetype 2,character customization,0,0.0,0.0225,0.0
+Archetype 2,chess,0,0.0,0.001875,0.0
+Archetype 2,choices matter,0,0.0,0.018541666666666668,0.0
+Archetype 2,choose your own adventure,0,0.0,0.0125,0.0
+Archetype 2,cinematic,0,0.0,0.005625,0.0
+Archetype 2,city builder,0,0.0,0.015625,0.0
+Archetype 2,class-based,0,0.0,0.005416666666666667,0.0
+Archetype 2,classic,1,0.05,0.099375,0.5031446540880503
+Archetype 2,clicker,0,0.0,0.005208333333333333,0.0
+Archetype 2,co-op,19,0.95,0.16416666666666666,5.786802030456853
+Archetype 2,co-op campaign,0,0.0,0.0022916666666666667,0.0
+Archetype 2,cold war,0,0.0,0.006458333333333333,0.0
+Archetype 2,colorful,0,0.0,0.018125,0.0
+Archetype 2,comedy,2,0.1,0.096875,1.032258064516129
+Archetype 2,comic book,0,0.0,0.005833333333333334,0.0
+Archetype 2,competitive,1,0.05,0.021875,2.285714285714286
+Archetype 2,conspiracy,0,0.0,0.003958333333333334,0.0
+Archetype 2,controller,5,0.25,0.05,5.0
+Archetype 2,conversation,0,0.0,0.00020833333333333335,0.0
+Archetype 2,crafting,5,0.25,0.033125,7.547169811320754
+Archetype 2,crime,0,0.0,0.011041666666666667,0.0
+Archetype 2,crowdfunded,0,0.0,0.004375,0.0
+Archetype 2,crpg,0,0.0,0.0077083333333333335,0.0
+Archetype 2,cult classic,0,0.0,0.012708333333333334,0.0
+Archetype 2,cute,1,0.05,0.04770833333333333,1.0480349344978166
+Archetype 2,cyberpunk,1,0.05,0.021041666666666667,2.376237623762376
+Archetype 2,cycling,0,0.0,0.00020833333333333335,0.0
+Archetype 2,dark,0,0.0,0.03229166666666667,0.0
+Archetype 2,dark comedy,0,0.0,0.0016666666666666668,0.0
+Archetype 2,dark fantasy,0,0.0,0.0175,0.0
+Archetype 2,dark humor,0,0.0,0.012708333333333334,0.0
+Archetype 2,dating sim,0,0.0,0.012916666666666667,0.0
+Archetype 2,demons,0,0.0,0.005,0.0
+Archetype 2,design & illustration,0,0.0,0.004166666666666667,0.0
+Archetype 2,destruction,0,0.0,0.011666666666666667,0.0
+Archetype 2,detective,0,0.0,0.014583333333333334,0.0
+Archetype 2,difficult,1,0.05,0.12604166666666666,0.39669421487603307
+Archetype 2,dinosaurs,0,0.0,0.005833333333333334,0.0
+Archetype 2,diplomacy,0,0.0,0.0022916666666666667,0.0
+Archetype 2,documentary,0,0.0,0.001875,0.0
+Archetype 2,dragons,0,0.0,0.00625,0.0
+Archetype 2,drama,0,0.0,0.0027083333333333334,0.0
+Archetype 2,driving,0,0.0,0.015625,0.0
+Archetype 2,dungeon crawler,1,0.05,0.020416666666666666,2.4489795918367347
+Archetype 2,dynamic narration,0,0.0,0.00125,0.0
+Archetype 2,dystopian,0,0.0,0.009375,0.0
+Archetype 2,e-sports,0,0.0,0.004583333333333333,0.0
+Archetype 2,early access,3,0.15,0.04125,3.6363636363636362
+Archetype 2,economy,0,0.0,0.018125,0.0
+Archetype 2,education,0,0.0,0.011458333333333333,0.0
+Archetype 2,episodic,0,0.0,0.01,0.0
+Archetype 2,experience,0,0.0,0.000625,0.0
+Archetype 2,experimental,0,0.0,0.008333333333333333,0.0
+Archetype 2,exploration,1,0.05,0.06041666666666667,0.8275862068965517
+Archetype 2,family friendly,1,0.05,0.053125,0.9411764705882354
+Archetype 2,fantasy,1,0.05,0.13666666666666666,0.3658536585365854
+Archetype 2,fast-paced,2,0.1,0.03229166666666667,3.096774193548387
+Archetype 2,female protagonist,1,0.05,0.11145833333333334,0.4485981308411215
+Archetype 2,fighting,3,0.15,0.021458333333333333,6.990291262135922
+Archetype 2,first-person,10,0.5,0.1325,3.773584905660377
+Archetype 2,fishing,0,0.0,0.0020833333333333333,0.0
+Archetype 2,flight,0,0.0,0.012708333333333334,0.0
+Archetype 2,fmv,0,0.0,0.004791666666666666,0.0
+Archetype 2,football,0,0.0,0.0035416666666666665,0.0
+Archetype 2,fps,15,0.75,0.11145833333333334,6.728971962616822
+Archetype 2,free to play,20,1.0,0.099375,10.062893081761006
+Archetype 2,funny,8,0.4,0.11916666666666667,3.3566433566433567
+Archetype 2,futuristic,1,0.05,0.017291666666666667,2.891566265060241
+Archetype 2,gambling,0,0.0,0.00125,0.0
+Archetype 2,game development,0,0.0,0.004583333333333333,0.0
+Archetype 2,gamemaker,0,0.0,0.006666666666666667,0.0
+Archetype 2,games workshop,0,0.0,0.0060416666666666665,0.0
+Archetype 2,gaming,0,0.0,0.0008333333333333334,0.0
+Archetype 2,god game,0,0.0,0.005416666666666667,0.0
+Archetype 2,golf,0,0.0,0.0010416666666666667,0.0
+Archetype 2,gore,3,0.15,0.058541666666666665,2.562277580071174
+Archetype 2,gothic,0,0.0,0.006875,0.0
+Archetype 2,grand strategy,0,0.0,0.014583333333333334,0.0
+Archetype 2,great soundtrack,1,0.05,0.23145833333333332,0.21602160216021604
+Archetype 2,grid-based movement,0,0.0,0.0020833333333333333,0.0
+Archetype 2,gun customization,0,0.0,0.0022916666666666667,0.0
+Archetype 2,hack and slash,3,0.15,0.03791666666666667,3.9560439560439558
+Archetype 2,hacking,0,0.0,0.005416666666666667,0.0
+Archetype 2,hand-drawn,0,0.0,0.009583333333333333,0.0
+Archetype 2,heist,0,0.0,0.0035416666666666665,0.0
+Archetype 2,hex grid,0,0.0,0.0077083333333333335,0.0
+Archetype 2,hidden object,0,0.0,0.017291666666666667,0.0
+Archetype 2,historical,0,0.0,0.03958333333333333,0.0
+Archetype 2,horror,4,0.2,0.11041666666666666,1.8113207547169814
+Archetype 2,horses,0,0.0,0.0010416666666666667,0.0
+Archetype 2,hunting,0,0.0,0.004166666666666667,0.0
+Archetype 2,illuminati,1,0.05,0.012916666666666667,3.870967741935484
+Archetype 2,indie,14,0.7,0.64125,1.0916179337231968
+Archetype 2,intentionally awkward controls,0,0.0,0.0008333333333333334,0.0
+Archetype 2,interactive fiction,0,0.0,0.008125,0.0
+Archetype 2,inventory management,0,0.0,0.0025,0.0
+Archetype 2,investigation,0,0.0,0.000625,0.0
+Archetype 2,isometric,0,0.0,0.031041666666666665,0.0
+Archetype 2,jrpg,0,0.0,0.027083333333333334,0.0
+Archetype 2,kickstarter,0,0.0,0.019791666666666666,0.0
+Archetype 2,lara croft,0,0.0,0.0027083333333333334,0.0
+Archetype 2,lego,0,0.0,0.003958333333333334,0.0
+Archetype 2,lemmings,0,0.0,0.0008333333333333334,0.0
+Archetype 2,level editor,0,0.0,0.014166666666666666,0.0
+Archetype 2,linear,0,0.0,0.0075,0.0
+Archetype 2,local co-op,2,0.1,0.06333333333333334,1.5789473684210527
+Archetype 2,local multiplayer,2,0.1,0.04604166666666667,2.171945701357466
+Archetype 2,loot,0,0.0,0.010416666666666666,0.0
+Archetype 2,lore-rich,0,0.0,0.0022916666666666667,0.0
+Archetype 2,lovecraftian,0,0.0,0.0077083333333333335,0.0
+Archetype 2,magic,0,0.0,0.015208333333333334,0.0
+Archetype 2,management,0,0.0,0.03125,0.0
+Archetype 2,mars,0,0.0,0.002916666666666667,0.0
+Archetype 2,martial arts,0,0.0,0.0027083333333333334,0.0
+Archetype 2,massively multiplayer,18,0.9,0.059166666666666666,15.211267605633804
+Archetype 2,match 3,0,0.0,0.010625,0.0
+Archetype 2,mature,0,0.0,0.021875,0.0
+Archetype 2,mechs,1,0.05,0.010208333333333333,4.8979591836734695
+Archetype 2,medieval,0,0.0,0.023958333333333335,0.0
+Archetype 2,memes,0,0.0,0.029583333333333333,0.0
+Archetype 2,metroidvania,0,0.0,0.01875,0.0
+Archetype 2,military,1,0.05,0.023958333333333335,2.0869565217391304
+Archetype 2,mini golf,0,0.0,0.0010416666666666667,0.0
+Archetype 2,minimalist,0,0.0,0.011875,0.0
+Archetype 2,mining,0,0.0,0.0010416666666666667,0.0
+Archetype 2,mmorpg,3,0.15,0.021875,6.857142857142858
+Archetype 2,moba,2,0.1,0.008958333333333334,11.162790697674419
+Archetype 2,mod,2,0.1,0.00875,11.428571428571429
+Archetype 2,moddable,0,0.0,0.035,0.0
+Archetype 2,modern,0,0.0,0.001875,0.0
+Archetype 2,mouse only,0,0.0,0.003958333333333334,0.0
+Archetype 2,movie,0,0.0,0.0014583333333333334,0.0
+Archetype 2,multiplayer,20,1.0,0.2920833333333333,3.423680456490728
+Archetype 2,multiple endings,0,0.0,0.013125,0.0
+Archetype 2,music,0,0.0,0.018125,0.0
+Archetype 2,music-based procedural generation,0,0.0,0.002916666666666667,0.0
+Archetype 2,mystery,0,0.0,0.033125,0.0
+Archetype 2,mythology,0,0.0,0.004583333333333333,0.0
+Archetype 2,narration,0,0.0,0.004375,0.0
+Archetype 2,naval,0,0.0,0.008541666666666666,0.0
+Archetype 2,ninja,1,0.05,0.006666666666666667,7.5
+Archetype 2,noir,0,0.0,0.00875,0.0
+Archetype 2,nonlinear,0,0.0,0.0008333333333333334,0.0
+Archetype 2,nsfw,0,0.0,0.00020833333333333335,0.0
+Archetype 2,nudity,0,0.0,0.035833333333333335,0.0
+Archetype 2,offroad,0,0.0,0.002916666666666667,0.0
+Archetype 2,on-rails shooter,0,0.0,0.00125,0.0
+Archetype 2,online co-op,11,0.55,0.05229166666666667,10.517928286852591
+Archetype 2,open world,14,0.7,0.15458333333333332,4.528301886792453
+Archetype 2,otome,0,0.0,0.004375,0.0
+Archetype 2,parkour,2,0.1,0.018125,5.517241379310345
+Archetype 2,parody,0,0.0,0.006666666666666667,0.0
+Archetype 2,party-based rpg,0,0.0,0.0077083333333333335,0.0
+Archetype 2,perma death,0,0.0,0.015833333333333335,0.0
+Archetype 2,philisophical,0,0.0,0.0008333333333333334,0.0
+Archetype 2,photo editing,0,0.0,0.000625,0.0
+Archetype 2,physics,0,0.0,0.03166666666666667,0.0
+Archetype 2,pinball,0,0.0,0.0014583333333333334,0.0
+Archetype 2,pirates,0,0.0,0.009166666666666667,0.0
+Archetype 2,pixel graphics,3,0.15,0.10875,1.379310344827586
+Archetype 2,platformer,2,0.1,0.12541666666666668,0.7973421926910299
+Archetype 2,point & click,0,0.0,0.07125,0.0
+Archetype 2,political,0,0.0,0.0033333333333333335,0.0
+Archetype 2,politics,0,0.0,0.004375,0.0
+Archetype 2,pool,0,0.0,0.0010416666666666667,0.0
+Archetype 2,post-apocalyptic,2,0.1,0.025625,3.9024390243902443
+Archetype 2,procedural generation,0,0.0,0.021458333333333333,0.0
+Archetype 2,programming,0,0.0,0.00375,0.0
+Archetype 2,psychedelic,0,0.0,0.005625,0.0
+Archetype 2,psychological,0,0.0,0.005416666666666667,0.0
+Archetype 2,psychological horror,0,0.0,0.034583333333333334,0.0
+Archetype 2,puzzle,0,0.0,0.16458333333333333,0.0
+Archetype 2,puzzle-platformer,0,0.0,0.022291666666666668,0.0
+Archetype 2,pve,1,0.05,0.003958333333333334,12.631578947368421
+Archetype 2,pvp,8,0.4,0.02625,15.238095238095239
+Archetype 2,quick-time events,0,0.0,0.0060416666666666665,0.0
+Archetype 2,racing,0,0.0,0.043125,0.0
+Archetype 2,real time tactics,0,0.0,0.005833333333333334,0.0
+Archetype 2,real-time,0,0.0,0.0075,0.0
+Archetype 2,real-time with pause,0,0.0,0.013958333333333333,0.0
+Archetype 2,realistic,1,0.05,0.028125,1.777777777777778
+Archetype 2,relaxing,0,0.0,0.017708333333333333,0.0
+Archetype 2,remake,0,0.0,0.018125,0.0
+Archetype 2,replay value,0,0.0,0.03333333333333333,0.0
+Archetype 2,resource management,0,0.0,0.011458333333333333,0.0
+Archetype 2,retro,0,0.0,0.08166666666666667,0.0
+Archetype 2,rhythm,0,0.0,0.010416666666666666,0.0
+Archetype 2,robots,2,0.1,0.019166666666666665,5.217391304347827
+Archetype 2,rogue-like,0,0.0,0.048125,0.0
+Archetype 2,rogue-lite,0,0.0,0.024583333333333332,0.0
+Archetype 2,romance,0,0.0,0.013541666666666667,0.0
+Archetype 2,rome,0,0.0,0.00375,0.0
+Archetype 2,rpg,9,0.45,0.24625,1.8274111675126905
+Archetype 2,rpgmaker,0,0.0,0.019583333333333335,0.0
+Archetype 2,rts,1,0.05,0.0525,0.9523809523809524
+Archetype 2,runner,0,0.0,0.004375,0.0
+Archetype 2,sailing,0,0.0,0.0022916666666666667,0.0
+Archetype 2,sandbox,8,0.4,0.100625,3.9751552795031055
+Archetype 2,satire,0,0.0,0.004375,0.0
+Archetype 2,sci-fi,3,0.15,0.1525,0.9836065573770492
+Archetype 2,science,0,0.0,0.004166666666666667,0.0
+Archetype 2,score attack,0,0.0,0.005416666666666667,0.0
+Archetype 2,sexual content,0,0.0,0.008333333333333333,0.0
+Archetype 2,shoot 'em up,0,0.0,0.03958333333333333,0.0
+Archetype 2,shooter,15,0.75,0.14895833333333333,5.034965034965035
+Archetype 2,short,0,0.0,0.04416666666666667,0.0
+Archetype 2,side scroller,1,0.05,0.03895833333333333,1.2834224598930484
+Archetype 2,silent protagonist,0,0.0,0.0033333333333333335,0.0
+Archetype 2,simulation,5,0.25,0.199375,1.2539184952978057
+Archetype 2,singleplayer,14,0.7,0.5366666666666666,1.3043478260869565
+Archetype 2,sniper,0,0.0,0.0022916666666666667,0.0
+Archetype 2,soccer,0,0.0,0.003125,0.0
+Archetype 2,software,0,0.0,0.005208333333333333,0.0
+Archetype 2,software training,0,0.0,0.0022916666666666667,0.0
+Archetype 2,sokoban,0,0.0,0.00125,0.0
+Archetype 2,soundtrack,0,0.0,0.001875,0.0
+Archetype 2,space,1,0.05,0.0675,0.7407407407407407
+Archetype 2,space sim,0,0.0,0.01,0.0
+Archetype 2,spectacle fighter,0,0.0,0.003958333333333334,0.0
+Archetype 2,spelling,0,0.0,0.000625,0.0
+Archetype 2,split screen,0,0.0,0.01,0.0
+Archetype 2,sports,0,0.0,0.034583333333333334,0.0
+Archetype 2,star wars,0,0.0,0.005,0.0
+Archetype 2,stealth,0,0.0,0.038125,0.0
+Archetype 2,steam machine,0,0.0,0.0004166666666666667,0.0
+Archetype 2,steampunk,0,0.0,0.017291666666666667,0.0
+Archetype 2,story rich,0,0.0,0.13729166666666667,0.0
+Archetype 2,strategy,6,0.3,0.295,1.0169491525423728
+Archetype 2,strategy rpg,0,0.0,0.005625,0.0
+Archetype 2,stylized,0,0.0,0.006458333333333333,0.0
+Archetype 2,superhero,0,0.0,0.007916666666666667,0.0
+Archetype 2,supernatural,0,0.0,0.004583333333333333,0.0
+Archetype 2,surreal,0,0.0,0.017291666666666667,0.0
+Archetype 2,survival,10,0.5,0.08854166666666667,5.647058823529411
+Archetype 2,survival horror,3,0.15,0.030625,4.8979591836734695
+Archetype 2,swordplay,0,0.0,0.004375,0.0
+Archetype 2,tactical,2,0.1,0.05875,1.7021276595744683
+Archetype 2,tactical rpg,0,0.0,0.006458333333333333,0.0
+Archetype 2,tanks,1,0.05,0.006875,7.272727272727273
+Archetype 2,team-based,2,0.1,0.015833333333333335,6.315789473684211
+Archetype 2,text-based,0,0.0,0.005,0.0
+Archetype 2,third person,6,0.3,0.09583333333333334,3.1304347826086953
+Archetype 2,third-person shooter,5,0.25,0.034375,7.2727272727272725
+Archetype 2,thriller,0,0.0,0.0025,0.0
+Archetype 2,time attack,0,0.0,0.003125,0.0
+Archetype 2,time manipulation,0,0.0,0.004166666666666667,0.0
+Archetype 2,time travel,0,0.0,0.007291666666666667,0.0
+Archetype 2,top-down,0,0.0,0.027916666666666666,0.0
+Archetype 2,top-down shooter,0,0.0,0.011041666666666667,0.0
+Archetype 2,touch-friendly,0,0.0,0.014583333333333334,0.0
+Archetype 2,tower defense,0,0.0,0.029166666666666667,0.0
+Archetype 2,trackir,0,0.0,0.004166666666666667,0.0
+Archetype 2,trading,0,0.0,0.006666666666666667,0.0
+Archetype 2,trading card game,0,0.0,0.005833333333333334,0.0
+Archetype 2,trains,0,0.0,0.0035416666666666665,0.0
+Archetype 2,transhumanism,0,0.0,0.0010416666666666667,0.0
+Archetype 2,turn-based,0,0.0,0.07708333333333334,0.0
+Archetype 2,turn-based combat,0,0.0,0.015833333333333335,0.0
+Archetype 2,turn-based strategy,0,0.0,0.044375,0.0
+Archetype 2,turn-based tactics,0,0.0,0.014375,0.0
+Archetype 2,tutorial,0,0.0,0.00020833333333333335,0.0
+Archetype 2,twin stick shooter,0,0.0,0.013333333333333334,0.0
+Archetype 2,typing,0,0.0,0.0016666666666666668,0.0
+Archetype 2,underground,0,0.0,0.00020833333333333335,0.0
+Archetype 2,underwater,0,0.0,0.005625,0.0
+Archetype 2,utilities,0,0.0,0.0077083333333333335,0.0
+Archetype 2,vampire,0,0.0,0.0060416666666666665,0.0
+Archetype 2,video production,0,0.0,0.0025,0.0
+Archetype 2,villain protagonist,0,0.0,0.006875,0.0
+Archetype 2,violent,0,0.0,0.014166666666666666,0.0
+Archetype 2,visual novel,0,0.0,0.03333333333333333,0.0
+Archetype 2,voice control,0,0.0,0.000625,0.0
+Archetype 2,voxel,1,0.05,0.00875,5.714285714285714
+Archetype 2,vr,0,0.0,0.023333333333333334,0.0
+Archetype 2,walking simulator,1,0.05,0.028541666666666667,1.7518248175182483
+Archetype 2,war,3,0.15,0.031875,4.705882352941177
+Archetype 2,wargame,0,0.0,0.005,0.0
+Archetype 2,warhammer 40k,0,0.0,0.00375,0.0
+Archetype 2,web publishing,0,0.0,0.0027083333333333334,0.0
+Archetype 2,werewolves,0,0.0,0.001875,0.0
+Archetype 2,western,0,0.0,0.005416666666666667,0.0
+Archetype 2,word game,0,0.0,0.00125,0.0
+Archetype 2,world war i,0,0.0,0.004791666666666666,0.0
+Archetype 2,world war ii,0,0.0,0.023333333333333334,0.0
+Archetype 2,wrestling,0,0.0,0.0004166666666666667,0.0
+Archetype 2,zombies,9,0.45,0.05354166666666667,8.40466926070039
+Archetype 3,1980s,0,0.0,0.00625,0.0
+Archetype 3,1990's,0,0.0,0.015833333333333335,0.0
+Archetype 3,2.5d,0,0.0,0.010625,0.0
+Archetype 3,2d,7,0.35,0.19145833333333334,1.828073993471164
+Archetype 3,2d fighter,0,0.0,0.0075,0.0
+Archetype 3,3d platformer,0,0.0,0.012708333333333334,0.0
+Archetype 3,3d vision,0,0.0,0.011875,0.0
+Archetype 3,4 player local,0,0.0,0.020625,0.0
+Archetype 3,4x,0,0.0,0.013333333333333334,0.0
+Archetype 3,6dof,0,0.0,0.0020833333333333333,0.0
+Archetype 3,abstract,0,0.0,0.005208333333333333,0.0
+Archetype 3,action,9,0.45,0.570625,0.7886089813800656
+Archetype 3,action rpg,0,0.0,0.042083333333333334,0.0
+Archetype 3,action-adventure,0,0.0,0.014791666666666667,0.0
+Archetype 3,adventure,15,0.75,0.48104166666666665,1.559116500649632
+Archetype 3,agriculture,0,0.0,0.0033333333333333335,0.0
+Archetype 3,aliens,0,0.0,0.018958333333333334,0.0
+Archetype 3,alternate history,0,0.0,0.005208333333333333,0.0
+Archetype 3,america,0,0.0,0.00375,0.0
+Archetype 3,animation & modeling,0,0.0,0.0035416666666666665,0.0
+Archetype 3,anime,1,0.05,0.08208333333333333,0.6091370558375635
+Archetype 3,arcade,1,0.05,0.07729166666666666,0.646900269541779
+Archetype 3,arena shooter,0,0.0,0.008333333333333333,0.0
+Archetype 3,artificial intelligence,0,0.0,0.0004166666666666667,0.0
+Archetype 3,assassin,0,0.0,0.005625,0.0
+Archetype 3,asynchronous multiplayer,0,0.0,0.0027083333333333334,0.0
+Archetype 3,atmospheric,6,0.3,0.196875,1.5238095238095237
+Archetype 3,audio production,0,0.0,0.001875,0.0
+Archetype 3,base building,0,0.0,0.0175,0.0
+Archetype 3,based on a novel,0,0.0,0.00375,0.0
+Archetype 3,basketball,0,0.0,0.000625,0.0
+Archetype 3,batman,0,0.0,0.0027083333333333334,0.0
+Archetype 3,beat 'em up,0,0.0,0.021458333333333333,0.0
+Archetype 3,benchmark,0,0.0,0.0016666666666666668,0.0
+Archetype 3,blood,0,0.0,0.006875,0.0
+Archetype 3,board game,0,0.0,0.013333333333333334,0.0
+Archetype 3,bowling,0,0.0,0.000625,0.0
+Archetype 3,building,1,0.05,0.03666666666666667,1.3636363636363638
+Archetype 3,bullet hell,0,0.0,0.02375,0.0
+Archetype 3,bullet time,0,0.0,0.004791666666666666,0.0
+Archetype 3,capitalism,0,0.0,0.0022916666666666667,0.0
+Archetype 3,card game,0,0.0,0.015833333333333335,0.0
+Archetype 3,cartoon,0,0.0,0.004791666666666666,0.0
+Archetype 3,cartoony,0,0.0,0.0075,0.0
+Archetype 3,casual,11,0.55,0.288125,1.9088937093275489
+Archetype 3,character action game,0,0.0,0.004166666666666667,0.0
+Archetype 3,character customization,0,0.0,0.0225,0.0
+Archetype 3,chess,0,0.0,0.001875,0.0
+Archetype 3,choices matter,0,0.0,0.018541666666666668,0.0
+Archetype 3,choose your own adventure,0,0.0,0.0125,0.0
+Archetype 3,cinematic,1,0.05,0.005625,8.88888888888889
+Archetype 3,city builder,0,0.0,0.015625,0.0
+Archetype 3,class-based,0,0.0,0.005416666666666667,0.0
+Archetype 3,classic,0,0.0,0.099375,0.0
+Archetype 3,clicker,0,0.0,0.005208333333333333,0.0
+Archetype 3,co-op,3,0.15,0.16416666666666666,0.9137055837563453
+Archetype 3,co-op campaign,0,0.0,0.0022916666666666667,0.0
+Archetype 3,cold war,0,0.0,0.006458333333333333,0.0
+Archetype 3,colorful,0,0.0,0.018125,0.0
+Archetype 3,comedy,1,0.05,0.096875,0.5161290322580645
+Archetype 3,comic book,0,0.0,0.005833333333333334,0.0
+Archetype 3,competitive,0,0.0,0.021875,0.0
+Archetype 3,conspiracy,0,0.0,0.003958333333333334,0.0
+Archetype 3,controller,2,0.1,0.05,2.0
+Archetype 3,conversation,0,0.0,0.00020833333333333335,0.0
+Archetype 3,crafting,0,0.0,0.033125,0.0
+Archetype 3,crime,0,0.0,0.011041666666666667,0.0
+Archetype 3,crowdfunded,0,0.0,0.004375,0.0
+Archetype 3,crpg,0,0.0,0.0077083333333333335,0.0
+Archetype 3,cult classic,0,0.0,0.012708333333333334,0.0
+Archetype 3,cute,0,0.0,0.04770833333333333,0.0
+Archetype 3,cyberpunk,0,0.0,0.021041666666666667,0.0
+Archetype 3,cycling,0,0.0,0.00020833333333333335,0.0
+Archetype 3,dark,2,0.1,0.03229166666666667,3.096774193548387
+Archetype 3,dark comedy,0,0.0,0.0016666666666666668,0.0
+Archetype 3,dark fantasy,0,0.0,0.0175,0.0
+Archetype 3,dark humor,0,0.0,0.012708333333333334,0.0
+Archetype 3,dating sim,0,0.0,0.012916666666666667,0.0
+Archetype 3,demons,0,0.0,0.005,0.0
+Archetype 3,design & illustration,0,0.0,0.004166666666666667,0.0
+Archetype 3,destruction,0,0.0,0.011666666666666667,0.0
+Archetype 3,detective,1,0.05,0.014583333333333334,3.428571428571429
+Archetype 3,difficult,2,0.1,0.12604166666666666,0.7933884297520661
+Archetype 3,dinosaurs,0,0.0,0.005833333333333334,0.0
+Archetype 3,diplomacy,0,0.0,0.0022916666666666667,0.0
+Archetype 3,documentary,0,0.0,0.001875,0.0
+Archetype 3,dragons,0,0.0,0.00625,0.0
+Archetype 3,drama,0,0.0,0.0027083333333333334,0.0
+Archetype 3,driving,0,0.0,0.015625,0.0
+Archetype 3,dungeon crawler,0,0.0,0.020416666666666666,0.0
+Archetype 3,dynamic narration,0,0.0,0.00125,0.0
+Archetype 3,dystopian,0,0.0,0.009375,0.0
+Archetype 3,e-sports,0,0.0,0.004583333333333333,0.0
+Archetype 3,early access,0,0.0,0.04125,0.0
+Archetype 3,economy,0,0.0,0.018125,0.0
+Archetype 3,education,0,0.0,0.011458333333333333,0.0
+Archetype 3,episodic,0,0.0,0.01,0.0
+Archetype 3,experience,0,0.0,0.000625,0.0
+Archetype 3,experimental,0,0.0,0.008333333333333333,0.0
+Archetype 3,exploration,0,0.0,0.06041666666666667,0.0
+Archetype 3,family friendly,5,0.25,0.053125,4.705882352941177
+Archetype 3,fantasy,7,0.35,0.13666666666666666,2.5609756097560976
+Archetype 3,fast-paced,0,0.0,0.03229166666666667,0.0
+Archetype 3,female protagonist,6,0.3,0.11145833333333334,2.691588785046729
+Archetype 3,fighting,0,0.0,0.021458333333333333,0.0
+Archetype 3,first-person,3,0.15,0.1325,1.1320754716981132
+Archetype 3,fishing,0,0.0,0.0020833333333333333,0.0
+Archetype 3,flight,0,0.0,0.012708333333333334,0.0
+Archetype 3,fmv,0,0.0,0.004791666666666666,0.0
+Archetype 3,football,2,0.1,0.0035416666666666665,28.23529411764706
+Archetype 3,fps,3,0.15,0.11145833333333334,1.3457943925233644
+Archetype 3,free to play,8,0.4,0.099375,4.0251572327044025
+Archetype 3,funny,0,0.0,0.11916666666666667,0.0
+Archetype 3,futuristic,0,0.0,0.017291666666666667,0.0
+Archetype 3,gambling,0,0.0,0.00125,0.0
+Archetype 3,game development,0,0.0,0.004583333333333333,0.0
+Archetype 3,gamemaker,0,0.0,0.006666666666666667,0.0
+Archetype 3,games workshop,0,0.0,0.0060416666666666665,0.0
+Archetype 3,gaming,0,0.0,0.0008333333333333334,0.0
+Archetype 3,god game,0,0.0,0.005416666666666667,0.0
+Archetype 3,golf,0,0.0,0.0010416666666666667,0.0
+Archetype 3,gore,0,0.0,0.058541666666666665,0.0
+Archetype 3,gothic,0,0.0,0.006875,0.0
+Archetype 3,grand strategy,0,0.0,0.014583333333333334,0.0
+Archetype 3,great soundtrack,8,0.4,0.23145833333333332,1.7281728172817283
+Archetype 3,grid-based movement,0,0.0,0.0020833333333333333,0.0
+Archetype 3,gun customization,0,0.0,0.0022916666666666667,0.0
+Archetype 3,hack and slash,0,0.0,0.03791666666666667,0.0
+Archetype 3,hacking,0,0.0,0.005416666666666667,0.0
+Archetype 3,hand-drawn,0,0.0,0.009583333333333333,0.0
+Archetype 3,heist,0,0.0,0.0035416666666666665,0.0
+Archetype 3,hex grid,0,0.0,0.0077083333333333335,0.0
+Archetype 3,hidden object,5,0.25,0.017291666666666667,14.457831325301205
+Archetype 3,historical,0,0.0,0.03958333333333333,0.0
+Archetype 3,horror,7,0.35,0.11041666666666666,3.1698113207547167
+Archetype 3,horses,0,0.0,0.0010416666666666667,0.0
+Archetype 3,hunting,0,0.0,0.004166666666666667,0.0
+Archetype 3,illuminati,0,0.0,0.012916666666666667,0.0
+Archetype 3,indie,16,0.8,0.64125,1.2475633528265109
+Archetype 3,intentionally awkward controls,0,0.0,0.0008333333333333334,0.0
+Archetype 3,interactive fiction,0,0.0,0.008125,0.0
+Archetype 3,inventory management,0,0.0,0.0025,0.0
+Archetype 3,investigation,0,0.0,0.000625,0.0
+Archetype 3,isometric,0,0.0,0.031041666666666665,0.0
+Archetype 3,jrpg,1,0.05,0.027083333333333334,1.8461538461538463
+Archetype 3,kickstarter,0,0.0,0.019791666666666666,0.0
+Archetype 3,lara croft,0,0.0,0.0027083333333333334,0.0
+Archetype 3,lego,0,0.0,0.003958333333333334,0.0
+Archetype 3,lemmings,0,0.0,0.0008333333333333334,0.0
+Archetype 3,level editor,0,0.0,0.014166666666666666,0.0
+Archetype 3,linear,0,0.0,0.0075,0.0
+Archetype 3,local co-op,0,0.0,0.06333333333333334,0.0
+Archetype 3,local multiplayer,0,0.0,0.04604166666666667,0.0
+Archetype 3,loot,0,0.0,0.010416666666666666,0.0
+Archetype 3,lore-rich,0,0.0,0.0022916666666666667,0.0
+Archetype 3,lovecraftian,0,0.0,0.0077083333333333335,0.0
+Archetype 3,magic,0,0.0,0.015208333333333334,0.0
+Archetype 3,management,0,0.0,0.03125,0.0
+Archetype 3,mars,0,0.0,0.002916666666666667,0.0
+Archetype 3,martial arts,0,0.0,0.0027083333333333334,0.0
+Archetype 3,massively multiplayer,5,0.25,0.059166666666666666,4.225352112676056
+Archetype 3,match 3,0,0.0,0.010625,0.0
+Archetype 3,mature,1,0.05,0.021875,2.285714285714286
+Archetype 3,mechs,0,0.0,0.010208333333333333,0.0
+Archetype 3,medieval,0,0.0,0.023958333333333335,0.0
+Archetype 3,memes,0,0.0,0.029583333333333333,0.0
+Archetype 3,metroidvania,0,0.0,0.01875,0.0
+Archetype 3,military,1,0.05,0.023958333333333335,2.0869565217391304
+Archetype 3,mini golf,0,0.0,0.0010416666666666667,0.0
+Archetype 3,minimalist,0,0.0,0.011875,0.0
+Archetype 3,mining,0,0.0,0.0010416666666666667,0.0
+Archetype 3,mmorpg,1,0.05,0.021875,2.285714285714286
+Archetype 3,moba,1,0.05,0.008958333333333334,5.5813953488372094
+Archetype 3,mod,0,0.0,0.00875,0.0
+Archetype 3,moddable,0,0.0,0.035,0.0
+Archetype 3,modern,0,0.0,0.001875,0.0
+Archetype 3,mouse only,0,0.0,0.003958333333333334,0.0
+Archetype 3,movie,0,0.0,0.0014583333333333334,0.0
+Archetype 3,multiplayer,8,0.4,0.2920833333333333,1.3694721825962912
+Archetype 3,multiple endings,0,0.0,0.013125,0.0
+Archetype 3,music,0,0.0,0.018125,0.0
+Archetype 3,music-based procedural generation,0,0.0,0.002916666666666667,0.0
+Archetype 3,mystery,5,0.25,0.033125,7.547169811320754
+Archetype 3,mythology,0,0.0,0.004583333333333333,0.0
+Archetype 3,narration,0,0.0,0.004375,0.0
+Archetype 3,naval,0,0.0,0.008541666666666666,0.0
+Archetype 3,ninja,0,0.0,0.006666666666666667,0.0
+Archetype 3,noir,0,0.0,0.00875,0.0
+Archetype 3,nonlinear,0,0.0,0.0008333333333333334,0.0
+Archetype 3,nsfw,0,0.0,0.00020833333333333335,0.0
+Archetype 3,nudity,1,0.05,0.035833333333333335,1.3953488372093024
+Archetype 3,offroad,0,0.0,0.002916666666666667,0.0
+Archetype 3,on-rails shooter,0,0.0,0.00125,0.0
+Archetype 3,online co-op,1,0.05,0.05229166666666667,0.9561752988047809
+Archetype 3,open world,3,0.15,0.15458333333333332,0.9703504043126685
+Archetype 3,otome,0,0.0,0.004375,0.0
+Archetype 3,parkour,0,0.0,0.018125,0.0
+Archetype 3,parody,0,0.0,0.006666666666666667,0.0
+Archetype 3,party-based rpg,0,0.0,0.0077083333333333335,0.0
+Archetype 3,perma death,0,0.0,0.015833333333333335,0.0
+Archetype 3,philisophical,0,0.0,0.0008333333333333334,0.0
+Archetype 3,photo editing,0,0.0,0.000625,0.0
+Archetype 3,physics,0,0.0,0.03166666666666667,0.0
+Archetype 3,pinball,0,0.0,0.0014583333333333334,0.0
+Archetype 3,pirates,1,0.05,0.009166666666666667,5.454545454545455
+Archetype 3,pixel graphics,0,0.0,0.10875,0.0
+Archetype 3,platformer,2,0.1,0.12541666666666668,0.7973421926910299
+Archetype 3,point & click,5,0.25,0.07125,3.5087719298245617
+Archetype 3,political,0,0.0,0.0033333333333333335,0.0
+Archetype 3,politics,0,0.0,0.004375,0.0
+Archetype 3,pool,0,0.0,0.0010416666666666667,0.0
+Archetype 3,post-apocalyptic,0,0.0,0.025625,0.0
+Archetype 3,procedural generation,0,0.0,0.021458333333333333,0.0
+Archetype 3,programming,0,0.0,0.00375,0.0
+Archetype 3,psychedelic,0,0.0,0.005625,0.0
+Archetype 3,psychological,0,0.0,0.005416666666666667,0.0
+Archetype 3,psychological horror,0,0.0,0.034583333333333334,0.0
+Archetype 3,puzzle,7,0.35,0.16458333333333333,2.1265822784810124
+Archetype 3,puzzle-platformer,1,0.05,0.022291666666666668,2.2429906542056073
+Archetype 3,pve,0,0.0,0.003958333333333334,0.0
+Archetype 3,pvp,0,0.0,0.02625,0.0
+Archetype 3,quick-time events,0,0.0,0.0060416666666666665,0.0
+Archetype 3,racing,0,0.0,0.043125,0.0
+Archetype 3,real time tactics,0,0.0,0.005833333333333334,0.0
+Archetype 3,real-time,0,0.0,0.0075,0.0
+Archetype 3,real-time with pause,0,0.0,0.013958333333333333,0.0
+Archetype 3,realistic,1,0.05,0.028125,1.777777777777778
+Archetype 3,relaxing,0,0.0,0.017708333333333333,0.0
+Archetype 3,remake,0,0.0,0.018125,0.0
+Archetype 3,replay value,0,0.0,0.03333333333333333,0.0
+Archetype 3,resource management,0,0.0,0.011458333333333333,0.0
+Archetype 3,retro,1,0.05,0.08166666666666667,0.6122448979591837
+Archetype 3,rhythm,0,0.0,0.010416666666666666,0.0
+Archetype 3,robots,0,0.0,0.019166666666666665,0.0
+Archetype 3,rogue-like,0,0.0,0.048125,0.0
+Archetype 3,rogue-lite,0,0.0,0.024583333333333332,0.0
+Archetype 3,romance,0,0.0,0.013541666666666667,0.0
+Archetype 3,rome,0,0.0,0.00375,0.0
+Archetype 3,rpg,3,0.15,0.24625,0.6091370558375634
+Archetype 3,rpgmaker,1,0.05,0.019583333333333335,2.5531914893617023
+Archetype 3,rts,0,0.0,0.0525,0.0
+Archetype 3,runner,0,0.0,0.004375,0.0
+Archetype 3,sailing,0,0.0,0.0022916666666666667,0.0
+Archetype 3,sandbox,0,0.0,0.100625,0.0
+Archetype 3,satire,0,0.0,0.004375,0.0
+Archetype 3,sci-fi,0,0.0,0.1525,0.0
+Archetype 3,science,0,0.0,0.004166666666666667,0.0
+Archetype 3,score attack,0,0.0,0.005416666666666667,0.0
+Archetype 3,sexual content,0,0.0,0.008333333333333333,0.0
+Archetype 3,shoot 'em up,0,0.0,0.03958333333333333,0.0
+Archetype 3,shooter,3,0.15,0.14895833333333333,1.0069930069930069
+Archetype 3,short,1,0.05,0.04416666666666667,1.1320754716981132
+Archetype 3,side scroller,1,0.05,0.03895833333333333,1.2834224598930484
+Archetype 3,silent protagonist,0,0.0,0.0033333333333333335,0.0
+Archetype 3,simulation,2,0.1,0.199375,0.5015673981191223
+Archetype 3,singleplayer,11,0.55,0.5366666666666666,1.0248447204968947
+Archetype 3,sniper,0,0.0,0.0022916666666666667,0.0
+Archetype 3,soccer,2,0.1,0.003125,32.0
+Archetype 3,software,0,0.0,0.005208333333333333,0.0
+Archetype 3,software training,0,0.0,0.0022916666666666667,0.0
+Archetype 3,sokoban,0,0.0,0.00125,0.0
+Archetype 3,soundtrack,0,0.0,0.001875,0.0
+Archetype 3,space,0,0.0,0.0675,0.0
+Archetype 3,space sim,0,0.0,0.01,0.0
+Archetype 3,spectacle fighter,0,0.0,0.003958333333333334,0.0
+Archetype 3,spelling,0,0.0,0.000625,0.0
+Archetype 3,split screen,0,0.0,0.01,0.0
+Archetype 3,sports,3,0.15,0.034583333333333334,4.337349397590361
+Archetype 3,star wars,0,0.0,0.005,0.0
+Archetype 3,stealth,0,0.0,0.038125,0.0
+Archetype 3,steam machine,0,0.0,0.0004166666666666667,0.0
+Archetype 3,steampunk,0,0.0,0.017291666666666667,0.0
+Archetype 3,story rich,6,0.3,0.13729166666666667,2.1851289833080423
+Archetype 3,strategy,4,0.2,0.295,0.6779661016949153
+Archetype 3,strategy rpg,1,0.05,0.005625,8.88888888888889
+Archetype 3,stylized,0,0.0,0.006458333333333333,0.0
+Archetype 3,superhero,0,0.0,0.007916666666666667,0.0
+Archetype 3,supernatural,0,0.0,0.004583333333333333,0.0
+Archetype 3,surreal,1,0.05,0.017291666666666667,2.891566265060241
+Archetype 3,survival,3,0.15,0.08854166666666667,1.6941176470588233
+Archetype 3,survival horror,1,0.05,0.030625,1.6326530612244898
+Archetype 3,swordplay,0,0.0,0.004375,0.0
+Archetype 3,tactical,1,0.05,0.05875,0.8510638297872342
+Archetype 3,tactical rpg,0,0.0,0.006458333333333333,0.0
+Archetype 3,tanks,0,0.0,0.006875,0.0
+Archetype 3,team-based,1,0.05,0.015833333333333335,3.1578947368421053
+Archetype 3,text-based,0,0.0,0.005,0.0
+Archetype 3,third person,0,0.0,0.09583333333333334,0.0
+Archetype 3,third-person shooter,0,0.0,0.034375,0.0
+Archetype 3,thriller,0,0.0,0.0025,0.0
+Archetype 3,time attack,0,0.0,0.003125,0.0
+Archetype 3,time manipulation,0,0.0,0.004166666666666667,0.0
+Archetype 3,time travel,0,0.0,0.007291666666666667,0.0
+Archetype 3,top-down,0,0.0,0.027916666666666666,0.0
+Archetype 3,top-down shooter,0,0.0,0.011041666666666667,0.0
+Archetype 3,touch-friendly,0,0.0,0.014583333333333334,0.0
+Archetype 3,tower defense,0,0.0,0.029166666666666667,0.0
+Archetype 3,trackir,0,0.0,0.004166666666666667,0.0
+Archetype 3,trading,0,0.0,0.006666666666666667,0.0
+Archetype 3,trading card game,0,0.0,0.005833333333333334,0.0
+Archetype 3,trains,0,0.0,0.0035416666666666665,0.0
+Archetype 3,transhumanism,0,0.0,0.0010416666666666667,0.0
+Archetype 3,turn-based,0,0.0,0.07708333333333334,0.0
+Archetype 3,turn-based combat,0,0.0,0.015833333333333335,0.0
+Archetype 3,turn-based strategy,1,0.05,0.044375,1.1267605633802817
+Archetype 3,turn-based tactics,0,0.0,0.014375,0.0
+Archetype 3,tutorial,0,0.0,0.00020833333333333335,0.0
+Archetype 3,twin stick shooter,0,0.0,0.013333333333333334,0.0
+Archetype 3,typing,0,0.0,0.0016666666666666668,0.0
+Archetype 3,underground,0,0.0,0.00020833333333333335,0.0
+Archetype 3,underwater,0,0.0,0.005625,0.0
+Archetype 3,utilities,0,0.0,0.0077083333333333335,0.0
+Archetype 3,vampire,1,0.05,0.0060416666666666665,8.275862068965518
+Archetype 3,video production,0,0.0,0.0025,0.0
+Archetype 3,villain protagonist,0,0.0,0.006875,0.0
+Archetype 3,violent,0,0.0,0.014166666666666666,0.0
+Archetype 3,visual novel,1,0.05,0.03333333333333333,1.5
+Archetype 3,voice control,0,0.0,0.000625,0.0
+Archetype 3,voxel,1,0.05,0.00875,5.714285714285714
+Archetype 3,vr,1,0.05,0.023333333333333334,2.142857142857143
+Archetype 3,walking simulator,1,0.05,0.028541666666666667,1.7518248175182483
+Archetype 3,war,1,0.05,0.031875,1.5686274509803921
+Archetype 3,wargame,0,0.0,0.005,0.0
+Archetype 3,warhammer 40k,0,0.0,0.00375,0.0
+Archetype 3,web publishing,0,0.0,0.0027083333333333334,0.0
+Archetype 3,werewolves,0,0.0,0.001875,0.0
+Archetype 3,western,0,0.0,0.005416666666666667,0.0
+Archetype 3,word game,0,0.0,0.00125,0.0
+Archetype 3,world war i,0,0.0,0.004791666666666666,0.0
+Archetype 3,world war ii,0,0.0,0.023333333333333334,0.0
+Archetype 3,wrestling,0,0.0,0.0004166666666666667,0.0
+Archetype 3,zombies,3,0.15,0.05354166666666667,2.801556420233463
+Archetype 4,1980s,0,0.0,0.00625,0.0
+Archetype 4,1990's,0,0.0,0.015833333333333335,0.0
+Archetype 4,2.5d,0,0.0,0.010625,0.0
+Archetype 4,2d,0,0.0,0.19145833333333334,0.0
+Archetype 4,2d fighter,0,0.0,0.0075,0.0
+Archetype 4,3d platformer,0,0.0,0.012708333333333334,0.0
+Archetype 4,3d vision,8,0.4,0.011875,33.68421052631579
+Archetype 4,4 player local,0,0.0,0.020625,0.0
+Archetype 4,4x,0,0.0,0.013333333333333334,0.0
+Archetype 4,6dof,0,0.0,0.0020833333333333333,0.0
+Archetype 4,abstract,0,0.0,0.005208333333333333,0.0
+Archetype 4,action,20,1.0,0.570625,1.7524644030668126
+Archetype 4,action rpg,2,0.1,0.042083333333333334,2.376237623762376
+Archetype 4,action-adventure,4,0.2,0.014791666666666667,13.521126760563382
+Archetype 4,adventure,20,1.0,0.48104166666666665,2.0788220008661757
+Archetype 4,agriculture,0,0.0,0.0033333333333333335,0.0
+Archetype 4,aliens,0,0.0,0.018958333333333334,0.0
+Archetype 4,alternate history,3,0.15,0.005208333333333333,28.8
+Archetype 4,america,1,0.05,0.00375,13.333333333333334
+Archetype 4,animation & modeling,0,0.0,0.0035416666666666665,0.0
+Archetype 4,anime,0,0.0,0.08208333333333333,0.0
+Archetype 4,arcade,0,0.0,0.07729166666666666,0.0
+Archetype 4,arena shooter,0,0.0,0.008333333333333333,0.0
+Archetype 4,artificial intelligence,0,0.0,0.0004166666666666667,0.0
+Archetype 4,assassin,2,0.1,0.005625,17.77777777777778
+Archetype 4,asynchronous multiplayer,0,0.0,0.0027083333333333334,0.0
+Archetype 4,atmospheric,19,0.95,0.196875,4.825396825396825
+Archetype 4,audio production,0,0.0,0.001875,0.0
+Archetype 4,base building,0,0.0,0.0175,0.0
+Archetype 4,based on a novel,0,0.0,0.00375,0.0
+Archetype 4,basketball,0,0.0,0.000625,0.0
+Archetype 4,batman,3,0.15,0.0027083333333333334,55.38461538461538
+Archetype 4,beat 'em up,3,0.15,0.021458333333333333,6.990291262135922
+Archetype 4,benchmark,0,0.0,0.0016666666666666668,0.0
+Archetype 4,blood,0,0.0,0.006875,0.0
+Archetype 4,board game,0,0.0,0.013333333333333334,0.0
+Archetype 4,bowling,0,0.0,0.000625,0.0
+Archetype 4,building,0,0.0,0.03666666666666667,0.0
+Archetype 4,bullet hell,0,0.0,0.02375,0.0
+Archetype 4,bullet time,2,0.1,0.004791666666666666,20.869565217391308
+Archetype 4,capitalism,0,0.0,0.0022916666666666667,0.0
+Archetype 4,card game,0,0.0,0.015833333333333335,0.0
+Archetype 4,cartoon,0,0.0,0.004791666666666666,0.0
+Archetype 4,cartoony,0,0.0,0.0075,0.0
+Archetype 4,casual,0,0.0,0.288125,0.0
+Archetype 4,character action game,0,0.0,0.004166666666666667,0.0
+Archetype 4,character customization,2,0.1,0.0225,4.444444444444445
+Archetype 4,chess,0,0.0,0.001875,0.0
+Archetype 4,choices matter,0,0.0,0.018541666666666668,0.0
+Archetype 4,choose your own adventure,0,0.0,0.0125,0.0
+Archetype 4,cinematic,6,0.3,0.005625,53.333333333333336
+Archetype 4,city builder,0,0.0,0.015625,0.0
+Archetype 4,class-based,0,0.0,0.005416666666666667,0.0
+Archetype 4,classic,2,0.1,0.099375,1.0062893081761006
+Archetype 4,clicker,0,0.0,0.005208333333333333,0.0
+Archetype 4,co-op,6,0.3,0.16416666666666666,1.8274111675126905
+Archetype 4,co-op campaign,0,0.0,0.0022916666666666667,0.0
+Archetype 4,cold war,0,0.0,0.006458333333333333,0.0
+Archetype 4,colorful,1,0.05,0.018125,2.7586206896551726
+Archetype 4,comedy,2,0.1,0.096875,1.032258064516129
+Archetype 4,comic book,3,0.15,0.005833333333333334,25.71428571428571
+Archetype 4,competitive,0,0.0,0.021875,0.0
+Archetype 4,conspiracy,0,0.0,0.003958333333333334,0.0
+Archetype 4,controller,7,0.35,0.05,6.999999999999999
+Archetype 4,conversation,0,0.0,0.00020833333333333335,0.0
+Archetype 4,crafting,1,0.05,0.033125,1.509433962264151
+Archetype 4,crime,5,0.25,0.011041666666666667,22.641509433962263
+Archetype 4,crowdfunded,0,0.0,0.004375,0.0
+Archetype 4,crpg,0,0.0,0.0077083333333333335,0.0
+Archetype 4,cult classic,0,0.0,0.012708333333333334,0.0
+Archetype 4,cute,0,0.0,0.04770833333333333,0.0
+Archetype 4,cyberpunk,0,0.0,0.021041666666666667,0.0
+Archetype 4,cycling,0,0.0,0.00020833333333333335,0.0
+Archetype 4,dark,4,0.2,0.03229166666666667,6.193548387096774
+Archetype 4,dark comedy,0,0.0,0.0016666666666666668,0.0
+Archetype 4,dark fantasy,0,0.0,0.0175,0.0
+Archetype 4,dark humor,0,0.0,0.012708333333333334,0.0
+Archetype 4,dating sim,0,0.0,0.012916666666666667,0.0
+Archetype 4,demons,0,0.0,0.005,0.0
+Archetype 4,design & illustration,0,0.0,0.004166666666666667,0.0
+Archetype 4,destruction,1,0.05,0.011666666666666667,4.285714285714286
+Archetype 4,detective,4,0.2,0.014583333333333334,13.714285714285715
+Archetype 4,difficult,1,0.05,0.12604166666666666,0.39669421487603307
+Archetype 4,dinosaurs,0,0.0,0.005833333333333334,0.0
+Archetype 4,diplomacy,0,0.0,0.0022916666666666667,0.0
+Archetype 4,documentary,0,0.0,0.001875,0.0
+Archetype 4,dragons,0,0.0,0.00625,0.0
+Archetype 4,drama,0,0.0,0.0027083333333333334,0.0
+Archetype 4,driving,2,0.1,0.015625,6.4
+Archetype 4,dungeon crawler,0,0.0,0.020416666666666666,0.0
+Archetype 4,dynamic narration,0,0.0,0.00125,0.0
+Archetype 4,dystopian,4,0.2,0.009375,21.333333333333336
+Archetype 4,e-sports,0,0.0,0.004583333333333333,0.0
+Archetype 4,early access,0,0.0,0.04125,0.0
+Archetype 4,economy,0,0.0,0.018125,0.0
+Archetype 4,education,0,0.0,0.011458333333333333,0.0
+Archetype 4,episodic,1,0.05,0.01,5.0
+Archetype 4,experience,0,0.0,0.000625,0.0
+Archetype 4,experimental,0,0.0,0.008333333333333333,0.0
+Archetype 4,exploration,4,0.2,0.06041666666666667,3.310344827586207
+Archetype 4,family friendly,0,0.0,0.053125,0.0
+Archetype 4,fantasy,2,0.1,0.13666666666666666,0.7317073170731708
+Archetype 4,fast-paced,0,0.0,0.03229166666666667,0.0
+Archetype 4,female protagonist,2,0.1,0.11145833333333334,0.897196261682243
+Archetype 4,fighting,4,0.2,0.021458333333333333,9.320388349514564
+Archetype 4,first-person,8,0.4,0.1325,3.018867924528302
+Archetype 4,fishing,0,0.0,0.0020833333333333333,0.0
+Archetype 4,flight,0,0.0,0.012708333333333334,0.0
+Archetype 4,fmv,0,0.0,0.004791666666666666,0.0
+Archetype 4,football,0,0.0,0.0035416666666666665,0.0
+Archetype 4,fps,9,0.45,0.11145833333333334,4.037383177570093
+Archetype 4,free to play,0,0.0,0.099375,0.0
+Archetype 4,funny,2,0.1,0.11916666666666667,0.8391608391608392
+Archetype 4,futuristic,0,0.0,0.017291666666666667,0.0
+Archetype 4,gambling,0,0.0,0.00125,0.0
+Archetype 4,game development,0,0.0,0.004583333333333333,0.0
+Archetype 4,gamemaker,0,0.0,0.006666666666666667,0.0
+Archetype 4,games workshop,0,0.0,0.0060416666666666665,0.0
+Archetype 4,gaming,0,0.0,0.0008333333333333334,0.0
+Archetype 4,god game,0,0.0,0.005416666666666667,0.0
+Archetype 4,golf,0,0.0,0.0010416666666666667,0.0
+Archetype 4,gore,3,0.15,0.058541666666666665,2.562277580071174
+Archetype 4,gothic,0,0.0,0.006875,0.0
+Archetype 4,grand strategy,0,0.0,0.014583333333333334,0.0
+Archetype 4,great soundtrack,9,0.45,0.23145833333333332,1.9441944194419443
+Archetype 4,grid-based movement,0,0.0,0.0020833333333333333,0.0
+Archetype 4,gun customization,0,0.0,0.0022916666666666667,0.0
+Archetype 4,hack and slash,0,0.0,0.03791666666666667,0.0
+Archetype 4,hacking,0,0.0,0.005416666666666667,0.0
+Archetype 4,hand-drawn,0,0.0,0.009583333333333333,0.0
+Archetype 4,heist,0,0.0,0.0035416666666666665,0.0
+Archetype 4,hex grid,0,0.0,0.0077083333333333335,0.0
+Archetype 4,hidden object,0,0.0,0.017291666666666667,0.0
+Archetype 4,historical,1,0.05,0.03958333333333333,1.2631578947368423
+Archetype 4,horror,5,0.25,0.11041666666666666,2.2641509433962264
+Archetype 4,horses,0,0.0,0.0010416666666666667,0.0
+Archetype 4,hunting,1,0.05,0.004166666666666667,12.0
+Archetype 4,illuminati,0,0.0,0.012916666666666667,0.0
+Archetype 4,indie,0,0.0,0.64125,0.0
+Archetype 4,intentionally awkward controls,0,0.0,0.0008333333333333334,0.0
+Archetype 4,interactive fiction,0,0.0,0.008125,0.0
+Archetype 4,inventory management,0,0.0,0.0025,0.0
+Archetype 4,investigation,1,0.05,0.000625,80.0
+Archetype 4,isometric,0,0.0,0.031041666666666665,0.0
+Archetype 4,jrpg,0,0.0,0.027083333333333334,0.0
+Archetype 4,kickstarter,0,0.0,0.019791666666666666,0.0
+Archetype 4,lara croft,1,0.05,0.0027083333333333334,18.461538461538463
+Archetype 4,lego,0,0.0,0.003958333333333334,0.0
+Archetype 4,lemmings,0,0.0,0.0008333333333333334,0.0
+Archetype 4,level editor,1,0.05,0.014166666666666666,3.5294117647058827
+Archetype 4,linear,3,0.15,0.0075,20.0
+Archetype 4,local co-op,0,0.0,0.06333333333333334,0.0
+Archetype 4,local multiplayer,0,0.0,0.04604166666666667,0.0
+Archetype 4,loot,0,0.0,0.010416666666666666,0.0
+Archetype 4,lore-rich,0,0.0,0.0022916666666666667,0.0
+Archetype 4,lovecraftian,0,0.0,0.0077083333333333335,0.0
+Archetype 4,magic,1,0.05,0.015208333333333334,3.287671232876712
+Archetype 4,management,0,0.0,0.03125,0.0
+Archetype 4,mars,0,0.0,0.002916666666666667,0.0
+Archetype 4,martial arts,1,0.05,0.0027083333333333334,18.461538461538463
+Archetype 4,massively multiplayer,1,0.05,0.059166666666666666,0.8450704225352114
+Archetype 4,match 3,0,0.0,0.010625,0.0
+Archetype 4,mature,1,0.05,0.021875,2.285714285714286
+Archetype 4,mechs,1,0.05,0.010208333333333333,4.8979591836734695
+Archetype 4,medieval,0,0.0,0.023958333333333335,0.0
+Archetype 4,memes,0,0.0,0.029583333333333333,0.0
+Archetype 4,metroidvania,2,0.1,0.01875,5.333333333333334
+Archetype 4,military,0,0.0,0.023958333333333335,0.0
+Archetype 4,mini golf,0,0.0,0.0010416666666666667,0.0
+Archetype 4,minimalist,0,0.0,0.011875,0.0
+Archetype 4,mining,0,0.0,0.0010416666666666667,0.0
+Archetype 4,mmorpg,0,0.0,0.021875,0.0
+Archetype 4,moba,0,0.0,0.008958333333333334,0.0
+Archetype 4,mod,0,0.0,0.00875,0.0
+Archetype 4,moddable,2,0.1,0.035,2.857142857142857
+Archetype 4,modern,0,0.0,0.001875,0.0
+Archetype 4,mouse only,0,0.0,0.003958333333333334,0.0
+Archetype 4,movie,0,0.0,0.0014583333333333334,0.0
+Archetype 4,multiplayer,12,0.6,0.2920833333333333,2.0542082738944365
+Archetype 4,multiple endings,1,0.05,0.013125,3.8095238095238098
+Archetype 4,music,1,0.05,0.018125,2.7586206896551726
+Archetype 4,music-based procedural generation,0,0.0,0.002916666666666667,0.0
+Archetype 4,mystery,2,0.1,0.033125,3.018867924528302
+Archetype 4,mythology,0,0.0,0.004583333333333333,0.0
+Archetype 4,narration,1,0.05,0.004375,11.428571428571429
+Archetype 4,naval,0,0.0,0.008541666666666666,0.0
+Archetype 4,ninja,0,0.0,0.006666666666666667,0.0
+Archetype 4,noir,2,0.1,0.00875,11.428571428571429
+Archetype 4,nonlinear,0,0.0,0.0008333333333333334,0.0
+Archetype 4,nsfw,0,0.0,0.00020833333333333335,0.0
+Archetype 4,nudity,4,0.2,0.035833333333333335,5.5813953488372094
+Archetype 4,offroad,0,0.0,0.002916666666666667,0.0
+Archetype 4,on-rails shooter,0,0.0,0.00125,0.0
+Archetype 4,online co-op,3,0.15,0.05229166666666667,2.8685258964143423
+Archetype 4,open world,13,0.65,0.15458333333333332,4.204851752021564
+Archetype 4,otome,0,0.0,0.004375,0.0
+Archetype 4,parkour,1,0.05,0.018125,2.7586206896551726
+Archetype 4,parody,0,0.0,0.006666666666666667,0.0
+Archetype 4,party-based rpg,0,0.0,0.0077083333333333335,0.0
+Archetype 4,perma death,0,0.0,0.015833333333333335,0.0
+Archetype 4,philisophical,0,0.0,0.0008333333333333334,0.0
+Archetype 4,photo editing,0,0.0,0.000625,0.0
+Archetype 4,physics,1,0.05,0.03166666666666667,1.5789473684210527
+Archetype 4,pinball,0,0.0,0.0014583333333333334,0.0
+Archetype 4,pirates,0,0.0,0.009166666666666667,0.0
+Archetype 4,pixel graphics,0,0.0,0.10875,0.0
+Archetype 4,platformer,1,0.05,0.12541666666666668,0.39867109634551495
+Archetype 4,point & click,0,0.0,0.07125,0.0
+Archetype 4,political,2,0.1,0.0033333333333333335,30.0
+Archetype 4,politics,0,0.0,0.004375,0.0
+Archetype 4,pool,0,0.0,0.0010416666666666667,0.0
+Archetype 4,post-apocalyptic,1,0.05,0.025625,1.9512195121951221
+Archetype 4,procedural generation,0,0.0,0.021458333333333333,0.0
+Archetype 4,programming,0,0.0,0.00375,0.0
+Archetype 4,psychedelic,0,0.0,0.005625,0.0
+Archetype 4,psychological,0,0.0,0.005416666666666667,0.0
+Archetype 4,psychological horror,1,0.05,0.034583333333333334,1.4457831325301205
+Archetype 4,puzzle,3,0.15,0.16458333333333333,0.9113924050632911
+Archetype 4,puzzle-platformer,0,0.0,0.022291666666666668,0.0
+Archetype 4,pve,0,0.0,0.003958333333333334,0.0
+Archetype 4,pvp,0,0.0,0.02625,0.0
+Archetype 4,quick-time events,1,0.05,0.0060416666666666665,8.275862068965518
+Archetype 4,racing,1,0.05,0.043125,1.1594202898550727
+Archetype 4,real time tactics,0,0.0,0.005833333333333334,0.0
+Archetype 4,real-time,0,0.0,0.0075,0.0
+Archetype 4,real-time with pause,0,0.0,0.013958333333333333,0.0
+Archetype 4,realistic,1,0.05,0.028125,1.777777777777778
+Archetype 4,relaxing,0,0.0,0.017708333333333333,0.0
+Archetype 4,remake,0,0.0,0.018125,0.0
+Archetype 4,replay value,2,0.1,0.03333333333333333,3.0
+Archetype 4,resource management,0,0.0,0.011458333333333333,0.0
+Archetype 4,retro,0,0.0,0.08166666666666667,0.0
+Archetype 4,rhythm,0,0.0,0.010416666666666666,0.0
+Archetype 4,robots,1,0.05,0.019166666666666665,2.6086956521739135
+Archetype 4,rogue-like,0,0.0,0.048125,0.0
+Archetype 4,rogue-lite,0,0.0,0.024583333333333332,0.0
+Archetype 4,romance,0,0.0,0.013541666666666667,0.0
+Archetype 4,rome,0,0.0,0.00375,0.0
+Archetype 4,rpg,10,0.5,0.24625,2.030456852791878
+Archetype 4,rpgmaker,0,0.0,0.019583333333333335,0.0
+Archetype 4,rts,0,0.0,0.0525,0.0
+Archetype 4,runner,0,0.0,0.004375,0.0
+Archetype 4,sailing,0,0.0,0.0022916666666666667,0.0
+Archetype 4,sandbox,9,0.45,0.100625,4.472049689440993
+Archetype 4,satire,1,0.05,0.004375,11.428571428571429
+Archetype 4,sci-fi,6,0.3,0.1525,1.9672131147540983
+Archetype 4,science,0,0.0,0.004166666666666667,0.0
+Archetype 4,score attack,1,0.05,0.005416666666666667,9.230769230769232
+Archetype 4,sexual content,0,0.0,0.008333333333333333,0.0
+Archetype 4,shoot 'em up,0,0.0,0.03958333333333333,0.0
+Archetype 4,shooter,16,0.8,0.14895833333333333,5.370629370629371
+Archetype 4,short,1,0.05,0.04416666666666667,1.1320754716981132
+Archetype 4,side scroller,0,0.0,0.03895833333333333,0.0
+Archetype 4,silent protagonist,0,0.0,0.0033333333333333335,0.0
+Archetype 4,simulation,0,0.0,0.199375,0.0
+Archetype 4,singleplayer,20,1.0,0.5366666666666666,1.863354037267081
+Archetype 4,sniper,0,0.0,0.0022916666666666667,0.0
+Archetype 4,soccer,0,0.0,0.003125,0.0
+Archetype 4,software,0,0.0,0.005208333333333333,0.0
+Archetype 4,software training,0,0.0,0.0022916666666666667,0.0
+Archetype 4,sokoban,0,0.0,0.00125,0.0
+Archetype 4,soundtrack,0,0.0,0.001875,0.0
+Archetype 4,space,0,0.0,0.0675,0.0
+Archetype 4,space sim,0,0.0,0.01,0.0
+Archetype 4,spectacle fighter,0,0.0,0.003958333333333334,0.0
+Archetype 4,spelling,0,0.0,0.000625,0.0
+Archetype 4,split screen,0,0.0,0.01,0.0
+Archetype 4,sports,0,0.0,0.034583333333333334,0.0
+Archetype 4,star wars,0,0.0,0.005,0.0
+Archetype 4,stealth,9,0.45,0.038125,11.80327868852459
+Archetype 4,steam machine,0,0.0,0.0004166666666666667,0.0
+Archetype 4,steampunk,3,0.15,0.017291666666666667,8.674698795180722
+Archetype 4,story rich,18,0.9,0.13729166666666667,6.555386949924127
+Archetype 4,strategy,3,0.15,0.295,0.5084745762711864
+Archetype 4,strategy rpg,0,0.0,0.005625,0.0
+Archetype 4,stylized,0,0.0,0.006458333333333333,0.0
+Archetype 4,superhero,3,0.15,0.007916666666666667,18.94736842105263
+Archetype 4,supernatural,1,0.05,0.004583333333333333,10.90909090909091
+Archetype 4,surreal,0,0.0,0.017291666666666667,0.0
+Archetype 4,survival,4,0.2,0.08854166666666667,2.2588235294117647
+Archetype 4,survival horror,1,0.05,0.030625,1.6326530612244898
+Archetype 4,swordplay,0,0.0,0.004375,0.0
+Archetype 4,tactical,1,0.05,0.05875,0.8510638297872342
+Archetype 4,tactical rpg,0,0.0,0.006458333333333333,0.0
+Archetype 4,tanks,0,0.0,0.006875,0.0
+Archetype 4,team-based,0,0.0,0.015833333333333335,0.0
+Archetype 4,text-based,0,0.0,0.005,0.0
+Archetype 4,third person,13,0.65,0.09583333333333334,6.782608695652174
+Archetype 4,third-person shooter,10,0.5,0.034375,14.545454545454545
+Archetype 4,thriller,1,0.05,0.0025,20.0
+Archetype 4,time attack,0,0.0,0.003125,0.0
+Archetype 4,time manipulation,0,0.0,0.004166666666666667,0.0
+Archetype 4,time travel,1,0.05,0.007291666666666667,6.857142857142858
+Archetype 4,top-down,0,0.0,0.027916666666666666,0.0
+Archetype 4,top-down shooter,0,0.0,0.011041666666666667,0.0
+Archetype 4,touch-friendly,0,0.0,0.014583333333333334,0.0
+Archetype 4,tower defense,0,0.0,0.029166666666666667,0.0
+Archetype 4,trackir,0,0.0,0.004166666666666667,0.0
+Archetype 4,trading,0,0.0,0.006666666666666667,0.0
+Archetype 4,trading card game,0,0.0,0.005833333333333334,0.0
+Archetype 4,trains,0,0.0,0.0035416666666666665,0.0
+Archetype 4,transhumanism,0,0.0,0.0010416666666666667,0.0
+Archetype 4,turn-based,0,0.0,0.07708333333333334,0.0
+Archetype 4,turn-based combat,0,0.0,0.015833333333333335,0.0
+Archetype 4,turn-based strategy,0,0.0,0.044375,0.0
+Archetype 4,turn-based tactics,0,0.0,0.014375,0.0
+Archetype 4,tutorial,0,0.0,0.00020833333333333335,0.0
+Archetype 4,twin stick shooter,0,0.0,0.013333333333333334,0.0
+Archetype 4,typing,0,0.0,0.0016666666666666668,0.0
+Archetype 4,underground,0,0.0,0.00020833333333333335,0.0
+Archetype 4,underwater,1,0.05,0.005625,8.88888888888889
+Archetype 4,utilities,0,0.0,0.0077083333333333335,0.0
+Archetype 4,vampire,0,0.0,0.0060416666666666665,0.0
+Archetype 4,video production,0,0.0,0.0025,0.0
+Archetype 4,villain protagonist,0,0.0,0.006875,0.0
+Archetype 4,violent,2,0.1,0.014166666666666666,7.058823529411765
+Archetype 4,visual novel,0,0.0,0.03333333333333333,0.0
+Archetype 4,voice control,0,0.0,0.000625,0.0
+Archetype 4,voxel,0,0.0,0.00875,0.0
+Archetype 4,vr,0,0.0,0.023333333333333334,0.0
+Archetype 4,walking simulator,0,0.0,0.028541666666666667,0.0
+Archetype 4,war,1,0.05,0.031875,1.5686274509803921
+Archetype 4,wargame,0,0.0,0.005,0.0
+Archetype 4,warhammer 40k,0,0.0,0.00375,0.0
+Archetype 4,web publishing,0,0.0,0.0027083333333333334,0.0
+Archetype 4,werewolves,0,0.0,0.001875,0.0
+Archetype 4,western,1,0.05,0.005416666666666667,9.230769230769232
+Archetype 4,word game,0,0.0,0.00125,0.0
+Archetype 4,world war i,0,0.0,0.004791666666666666,0.0
+Archetype 4,world war ii,1,0.05,0.023333333333333334,2.142857142857143
+Archetype 4,wrestling,0,0.0,0.0004166666666666667,0.0
+Archetype 4,zombies,2,0.1,0.05354166666666667,1.867704280155642
+Archetype 5,1980s,0,0.0,0.00625,0.0
+Archetype 5,1990's,0,0.0,0.015833333333333335,0.0
+Archetype 5,2.5d,0,0.0,0.010625,0.0
+Archetype 5,2d,1,0.05,0.19145833333333334,0.2611534276387378
+Archetype 5,2d fighter,0,0.0,0.0075,0.0
+Archetype 5,3d platformer,0,0.0,0.012708333333333334,0.0
+Archetype 5,3d vision,0,0.0,0.011875,0.0
+Archetype 5,4 player local,0,0.0,0.020625,0.0
+Archetype 5,4x,0,0.0,0.013333333333333334,0.0
+Archetype 5,6dof,0,0.0,0.0020833333333333333,0.0
+Archetype 5,abstract,0,0.0,0.005208333333333333,0.0
+Archetype 5,action,17,0.85,0.570625,1.4895947426067906
+Archetype 5,action rpg,0,0.0,0.042083333333333334,0.0
+Archetype 5,action-adventure,0,0.0,0.014791666666666667,0.0
+Archetype 5,adventure,13,0.65,0.48104166666666665,1.3512343005630143
+Archetype 5,agriculture,1,0.05,0.0033333333333333335,15.0
+Archetype 5,aliens,1,0.05,0.018958333333333334,2.6373626373626373
+Archetype 5,alternate history,0,0.0,0.005208333333333333,0.0
+Archetype 5,america,1,0.05,0.00375,13.333333333333334
+Archetype 5,animation & modeling,0,0.0,0.0035416666666666665,0.0
+Archetype 5,anime,0,0.0,0.08208333333333333,0.0
+Archetype 5,arcade,1,0.05,0.07729166666666666,0.646900269541779
+Archetype 5,arena shooter,0,0.0,0.008333333333333333,0.0
+Archetype 5,artificial intelligence,0,0.0,0.0004166666666666667,0.0
+Archetype 5,assassin,0,0.0,0.005625,0.0
+Archetype 5,asynchronous multiplayer,0,0.0,0.0027083333333333334,0.0
+Archetype 5,atmospheric,13,0.65,0.196875,3.301587301587302
+Archetype 5,audio production,0,0.0,0.001875,0.0
+Archetype 5,base building,2,0.1,0.0175,5.714285714285714
+Archetype 5,based on a novel,0,0.0,0.00375,0.0
+Archetype 5,basketball,0,0.0,0.000625,0.0
+Archetype 5,batman,0,0.0,0.0027083333333333334,0.0
+Archetype 5,beat 'em up,1,0.05,0.021458333333333333,2.330097087378641
+Archetype 5,benchmark,0,0.0,0.0016666666666666668,0.0
+Archetype 5,blood,1,0.05,0.006875,7.272727272727273
+Archetype 5,board game,0,0.0,0.013333333333333334,0.0
+Archetype 5,bowling,0,0.0,0.000625,0.0
+Archetype 5,building,7,0.35,0.03666666666666667,9.545454545454545
+Archetype 5,bullet hell,0,0.0,0.02375,0.0
+Archetype 5,bullet time,0,0.0,0.004791666666666666,0.0
+Archetype 5,capitalism,0,0.0,0.0022916666666666667,0.0
+Archetype 5,card game,0,0.0,0.015833333333333335,0.0
+Archetype 5,cartoon,0,0.0,0.004791666666666666,0.0
+Archetype 5,cartoony,0,0.0,0.0075,0.0
+Archetype 5,casual,8,0.4,0.288125,1.3882863340563991
+Archetype 5,character action game,0,0.0,0.004166666666666667,0.0
+Archetype 5,character customization,0,0.0,0.0225,0.0
+Archetype 5,chess,0,0.0,0.001875,0.0
+Archetype 5,choices matter,0,0.0,0.018541666666666668,0.0
+Archetype 5,choose your own adventure,0,0.0,0.0125,0.0
+Archetype 5,cinematic,0,0.0,0.005625,0.0
+Archetype 5,city builder,4,0.2,0.015625,12.8
+Archetype 5,class-based,0,0.0,0.005416666666666667,0.0
+Archetype 5,classic,0,0.0,0.099375,0.0
+Archetype 5,clicker,0,0.0,0.005208333333333333,0.0
+Archetype 5,co-op,10,0.5,0.16416666666666666,3.0456852791878175
+Archetype 5,co-op campaign,0,0.0,0.0022916666666666667,0.0
+Archetype 5,cold war,0,0.0,0.006458333333333333,0.0
+Archetype 5,colorful,0,0.0,0.018125,0.0
+Archetype 5,comedy,4,0.2,0.096875,2.064516129032258
+Archetype 5,comic book,0,0.0,0.005833333333333334,0.0
+Archetype 5,competitive,0,0.0,0.021875,0.0
+Archetype 5,conspiracy,0,0.0,0.003958333333333334,0.0
+Archetype 5,controller,0,0.0,0.05,0.0
+Archetype 5,conversation,0,0.0,0.00020833333333333335,0.0
+Archetype 5,crafting,2,0.1,0.033125,3.018867924528302
+Archetype 5,crime,1,0.05,0.011041666666666667,4.528301886792453
+Archetype 5,crowdfunded,0,0.0,0.004375,0.0
+Archetype 5,crpg,0,0.0,0.0077083333333333335,0.0
+Archetype 5,cult classic,0,0.0,0.012708333333333334,0.0
+Archetype 5,cute,0,0.0,0.04770833333333333,0.0
+Archetype 5,cyberpunk,0,0.0,0.021041666666666667,0.0
+Archetype 5,cycling,0,0.0,0.00020833333333333335,0.0
+Archetype 5,dark,0,0.0,0.03229166666666667,0.0
+Archetype 5,dark comedy,0,0.0,0.0016666666666666668,0.0
+Archetype 5,dark fantasy,0,0.0,0.0175,0.0
+Archetype 5,dark humor,0,0.0,0.012708333333333334,0.0
+Archetype 5,dating sim,0,0.0,0.012916666666666667,0.0
+Archetype 5,demons,0,0.0,0.005,0.0
+Archetype 5,design & illustration,0,0.0,0.004166666666666667,0.0
+Archetype 5,destruction,3,0.15,0.011666666666666667,12.857142857142856
+Archetype 5,detective,0,0.0,0.014583333333333334,0.0
+Archetype 5,difficult,4,0.2,0.12604166666666666,1.5867768595041323
+Archetype 5,dinosaurs,0,0.0,0.005833333333333334,0.0
+Archetype 5,diplomacy,0,0.0,0.0022916666666666667,0.0
+Archetype 5,documentary,0,0.0,0.001875,0.0
+Archetype 5,dragons,0,0.0,0.00625,0.0
+Archetype 5,drama,0,0.0,0.0027083333333333334,0.0
+Archetype 5,driving,6,0.3,0.015625,19.2
+Archetype 5,dungeon crawler,0,0.0,0.020416666666666666,0.0
+Archetype 5,dynamic narration,0,0.0,0.00125,0.0
+Archetype 5,dystopian,0,0.0,0.009375,0.0
+Archetype 5,e-sports,0,0.0,0.004583333333333333,0.0
+Archetype 5,early access,5,0.25,0.04125,6.0606060606060606
+Archetype 5,economy,6,0.3,0.018125,16.551724137931036
+Archetype 5,education,1,0.05,0.011458333333333333,4.363636363636364
+Archetype 5,episodic,0,0.0,0.01,0.0
+Archetype 5,experience,0,0.0,0.000625,0.0
+Archetype 5,experimental,0,0.0,0.008333333333333333,0.0
+Archetype 5,exploration,7,0.35,0.06041666666666667,5.793103448275862
+Archetype 5,family friendly,3,0.15,0.053125,2.823529411764706
+Archetype 5,fantasy,0,0.0,0.13666666666666666,0.0
+Archetype 5,fast-paced,0,0.0,0.03229166666666667,0.0
+Archetype 5,female protagonist,0,0.0,0.11145833333333334,0.0
+Archetype 5,fighting,0,0.0,0.021458333333333333,0.0
+Archetype 5,first-person,9,0.45,0.1325,3.3962264150943398
+Archetype 5,fishing,2,0.1,0.0020833333333333333,48.0
+Archetype 5,flight,2,0.1,0.012708333333333334,7.868852459016393
+Archetype 5,fmv,0,0.0,0.004791666666666666,0.0
+Archetype 5,football,0,0.0,0.0035416666666666665,0.0
+Archetype 5,fps,5,0.25,0.11145833333333334,2.2429906542056073
+Archetype 5,free to play,2,0.1,0.099375,1.0062893081761006
+Archetype 5,funny,7,0.35,0.11916666666666667,2.9370629370629366
+Archetype 5,futuristic,0,0.0,0.017291666666666667,0.0
+Archetype 5,gambling,0,0.0,0.00125,0.0
+Archetype 5,game development,0,0.0,0.004583333333333333,0.0
+Archetype 5,gamemaker,0,0.0,0.006666666666666667,0.0
+Archetype 5,games workshop,0,0.0,0.0060416666666666665,0.0
+Archetype 5,gaming,0,0.0,0.0008333333333333334,0.0
+Archetype 5,god game,0,0.0,0.005416666666666667,0.0
+Archetype 5,golf,0,0.0,0.0010416666666666667,0.0
+Archetype 5,gore,2,0.1,0.058541666666666665,1.708185053380783
+Archetype 5,gothic,0,0.0,0.006875,0.0
+Archetype 5,grand strategy,0,0.0,0.014583333333333334,0.0
+Archetype 5,great soundtrack,3,0.15,0.23145833333333332,0.6480648064806481
+Archetype 5,grid-based movement,0,0.0,0.0020833333333333333,0.0
+Archetype 5,gun customization,0,0.0,0.0022916666666666667,0.0
+Archetype 5,hack and slash,0,0.0,0.03791666666666667,0.0
+Archetype 5,hacking,0,0.0,0.005416666666666667,0.0
+Archetype 5,hand-drawn,0,0.0,0.009583333333333333,0.0
+Archetype 5,heist,0,0.0,0.0035416666666666665,0.0
+Archetype 5,hex grid,0,0.0,0.0077083333333333335,0.0
+Archetype 5,hidden object,0,0.0,0.017291666666666667,0.0
+Archetype 5,historical,3,0.15,0.03958333333333333,3.7894736842105265
+Archetype 5,horror,2,0.1,0.11041666666666666,0.9056603773584907
+Archetype 5,horses,0,0.0,0.0010416666666666667,0.0
+Archetype 5,hunting,0,0.0,0.004166666666666667,0.0
+Archetype 5,illuminati,0,0.0,0.012916666666666667,0.0
+Archetype 5,indie,11,0.55,0.64125,0.8576998050682262
+Archetype 5,intentionally awkward controls,0,0.0,0.0008333333333333334,0.0
+Archetype 5,interactive fiction,0,0.0,0.008125,0.0
+Archetype 5,inventory management,0,0.0,0.0025,0.0
+Archetype 5,investigation,0,0.0,0.000625,0.0
+Archetype 5,isometric,0,0.0,0.031041666666666665,0.0
+Archetype 5,jrpg,0,0.0,0.027083333333333334,0.0
+Archetype 5,kickstarter,0,0.0,0.019791666666666666,0.0
+Archetype 5,lara croft,0,0.0,0.0027083333333333334,0.0
+Archetype 5,lego,0,0.0,0.003958333333333334,0.0
+Archetype 5,lemmings,0,0.0,0.0008333333333333334,0.0
+Archetype 5,level editor,1,0.05,0.014166666666666666,3.5294117647058827
+Archetype 5,linear,0,0.0,0.0075,0.0
+Archetype 5,local co-op,0,0.0,0.06333333333333334,0.0
+Archetype 5,local multiplayer,1,0.05,0.04604166666666667,1.085972850678733
+Archetype 5,loot,0,0.0,0.010416666666666666,0.0
+Archetype 5,lore-rich,0,0.0,0.0022916666666666667,0.0
+Archetype 5,lovecraftian,0,0.0,0.0077083333333333335,0.0
+Archetype 5,magic,0,0.0,0.015208333333333334,0.0
+Archetype 5,management,6,0.3,0.03125,9.6
+Archetype 5,mars,0,0.0,0.002916666666666667,0.0
+Archetype 5,martial arts,0,0.0,0.0027083333333333334,0.0
+Archetype 5,massively multiplayer,5,0.25,0.059166666666666666,4.225352112676056
+Archetype 5,match 3,0,0.0,0.010625,0.0
+Archetype 5,mature,1,0.05,0.021875,2.285714285714286
+Archetype 5,mechs,0,0.0,0.010208333333333333,0.0
+Archetype 5,medieval,2,0.1,0.023958333333333335,4.173913043478261
+Archetype 5,memes,0,0.0,0.029583333333333333,0.0
+Archetype 5,metroidvania,0,0.0,0.01875,0.0
+Archetype 5,military,5,0.25,0.023958333333333335,10.434782608695652
+Archetype 5,mini golf,0,0.0,0.0010416666666666667,0.0
+Archetype 5,minimalist,0,0.0,0.011875,0.0
+Archetype 5,mining,0,0.0,0.0010416666666666667,0.0
+Archetype 5,mmorpg,0,0.0,0.021875,0.0
+Archetype 5,moba,0,0.0,0.008958333333333334,0.0
+Archetype 5,mod,2,0.1,0.00875,11.428571428571429
+Archetype 5,moddable,13,0.65,0.035,18.57142857142857
+Archetype 5,modern,1,0.05,0.001875,26.666666666666668
+Archetype 5,mouse only,0,0.0,0.003958333333333334,0.0
+Archetype 5,movie,0,0.0,0.0014583333333333334,0.0
+Archetype 5,multiplayer,13,0.65,0.2920833333333333,2.225392296718973
+Archetype 5,multiple endings,0,0.0,0.013125,0.0
+Archetype 5,music,0,0.0,0.018125,0.0
+Archetype 5,music-based procedural generation,0,0.0,0.002916666666666667,0.0
+Archetype 5,mystery,0,0.0,0.033125,0.0
+Archetype 5,mythology,0,0.0,0.004583333333333333,0.0
+Archetype 5,narration,0,0.0,0.004375,0.0
+Archetype 5,naval,0,0.0,0.008541666666666666,0.0
+Archetype 5,ninja,0,0.0,0.006666666666666667,0.0
+Archetype 5,noir,0,0.0,0.00875,0.0
+Archetype 5,nonlinear,0,0.0,0.0008333333333333334,0.0
+Archetype 5,nsfw,0,0.0,0.00020833333333333335,0.0
+Archetype 5,nudity,0,0.0,0.035833333333333335,0.0
+Archetype 5,offroad,1,0.05,0.002916666666666667,17.142857142857142
+Archetype 5,on-rails shooter,0,0.0,0.00125,0.0
+Archetype 5,online co-op,3,0.15,0.05229166666666667,2.8685258964143423
+Archetype 5,open world,17,0.85,0.15458333333333332,5.498652291105121
+Archetype 5,otome,0,0.0,0.004375,0.0
+Archetype 5,parkour,1,0.05,0.018125,2.7586206896551726
+Archetype 5,parody,0,0.0,0.006666666666666667,0.0
+Archetype 5,party-based rpg,0,0.0,0.0077083333333333335,0.0
+Archetype 5,perma death,0,0.0,0.015833333333333335,0.0
+Archetype 5,philisophical,0,0.0,0.0008333333333333334,0.0
+Archetype 5,photo editing,0,0.0,0.000625,0.0
+Archetype 5,physics,6,0.3,0.03166666666666667,9.473684210526315
+Archetype 5,pinball,0,0.0,0.0014583333333333334,0.0
+Archetype 5,pirates,0,0.0,0.009166666666666667,0.0
+Archetype 5,pixel graphics,0,0.0,0.10875,0.0
+Archetype 5,platformer,0,0.0,0.12541666666666668,0.0
+Archetype 5,point & click,0,0.0,0.07125,0.0
+Archetype 5,political,0,0.0,0.0033333333333333335,0.0
+Archetype 5,politics,0,0.0,0.004375,0.0
+Archetype 5,pool,0,0.0,0.0010416666666666667,0.0
+Archetype 5,post-apocalyptic,1,0.05,0.025625,1.9512195121951221
+Archetype 5,procedural generation,2,0.1,0.021458333333333333,4.660194174757282
+Archetype 5,programming,0,0.0,0.00375,0.0
+Archetype 5,psychedelic,0,0.0,0.005625,0.0
+Archetype 5,psychological,0,0.0,0.005416666666666667,0.0
+Archetype 5,psychological horror,0,0.0,0.034583333333333334,0.0
+Archetype 5,puzzle,1,0.05,0.16458333333333333,0.3037974683544304
+Archetype 5,puzzle-platformer,0,0.0,0.022291666666666668,0.0
+Archetype 5,pve,0,0.0,0.003958333333333334,0.0
+Archetype 5,pvp,1,0.05,0.02625,1.9047619047619049
+Archetype 5,quick-time events,0,0.0,0.0060416666666666665,0.0
+Archetype 5,racing,4,0.2,0.043125,4.637681159420291
+Archetype 5,real time tactics,0,0.0,0.005833333333333334,0.0
+Archetype 5,real-time,0,0.0,0.0075,0.0
+Archetype 5,real-time with pause,1,0.05,0.013958333333333333,3.582089552238806
+Archetype 5,realistic,12,0.6,0.028125,21.333333333333332
+Archetype 5,relaxing,5,0.25,0.017708333333333333,14.117647058823529
+Archetype 5,remake,0,0.0,0.018125,0.0
+Archetype 5,replay value,3,0.15,0.03333333333333333,4.5
+Archetype 5,resource management,3,0.15,0.011458333333333333,13.090909090909092
+Archetype 5,retro,0,0.0,0.08166666666666667,0.0
+Archetype 5,rhythm,0,0.0,0.010416666666666666,0.0
+Archetype 5,robots,0,0.0,0.019166666666666665,0.0
+Archetype 5,rogue-like,0,0.0,0.048125,0.0
+Archetype 5,rogue-lite,0,0.0,0.024583333333333332,0.0
+Archetype 5,romance,0,0.0,0.013541666666666667,0.0
+Archetype 5,rome,0,0.0,0.00375,0.0
+Archetype 5,rpg,3,0.15,0.24625,0.6091370558375634
+Archetype 5,rpgmaker,0,0.0,0.019583333333333335,0.0
+Archetype 5,rts,2,0.1,0.0525,1.9047619047619049
+Archetype 5,runner,0,0.0,0.004375,0.0
+Archetype 5,sailing,0,0.0,0.0022916666666666667,0.0
+Archetype 5,sandbox,17,0.85,0.100625,8.4472049689441
+Archetype 5,satire,0,0.0,0.004375,0.0
+Archetype 5,sci-fi,2,0.1,0.1525,0.6557377049180328
+Archetype 5,science,1,0.05,0.004166666666666667,12.0
+Archetype 5,score attack,0,0.0,0.005416666666666667,0.0
+Archetype 5,sexual content,0,0.0,0.008333333333333333,0.0
+Archetype 5,shoot 'em up,0,0.0,0.03958333333333333,0.0
+Archetype 5,shooter,6,0.3,0.14895833333333333,2.0139860139860137
+Archetype 5,short,0,0.0,0.04416666666666667,0.0
+Archetype 5,side scroller,0,0.0,0.03895833333333333,0.0
+Archetype 5,silent protagonist,0,0.0,0.0033333333333333335,0.0
+Archetype 5,simulation,17,0.85,0.199375,4.263322884012539
+Archetype 5,singleplayer,18,0.9,0.5366666666666666,1.677018633540373
+Archetype 5,sniper,0,0.0,0.0022916666666666667,0.0
+Archetype 5,soccer,0,0.0,0.003125,0.0
+Archetype 5,software,0,0.0,0.005208333333333333,0.0
+Archetype 5,software training,0,0.0,0.0022916666666666667,0.0
+Archetype 5,sokoban,0,0.0,0.00125,0.0
+Archetype 5,soundtrack,0,0.0,0.001875,0.0
+Archetype 5,space,1,0.05,0.0675,0.7407407407407407
+Archetype 5,space sim,1,0.05,0.01,5.0
+Archetype 5,spectacle fighter,0,0.0,0.003958333333333334,0.0
+Archetype 5,spelling,0,0.0,0.000625,0.0
+Archetype 5,split screen,0,0.0,0.01,0.0
+Archetype 5,sports,0,0.0,0.034583333333333334,0.0
+Archetype 5,star wars,0,0.0,0.005,0.0
+Archetype 5,stealth,0,0.0,0.038125,0.0
+Archetype 5,steam machine,0,0.0,0.0004166666666666667,0.0
+Archetype 5,steampunk,0,0.0,0.017291666666666667,0.0
+Archetype 5,story rich,0,0.0,0.13729166666666667,0.0
+Archetype 5,strategy,12,0.6,0.295,2.0338983050847457
+Archetype 5,strategy rpg,0,0.0,0.005625,0.0
+Archetype 5,stylized,0,0.0,0.006458333333333333,0.0
+Archetype 5,superhero,0,0.0,0.007916666666666667,0.0
+Archetype 5,supernatural,0,0.0,0.004583333333333333,0.0
+Archetype 5,surreal,0,0.0,0.017291666666666667,0.0
+Archetype 5,survival,5,0.25,0.08854166666666667,2.8235294117647056
+Archetype 5,survival horror,1,0.05,0.030625,1.6326530612244898
+Archetype 5,swordplay,0,0.0,0.004375,0.0
+Archetype 5,tactical,2,0.1,0.05875,1.7021276595744683
+Archetype 5,tactical rpg,0,0.0,0.006458333333333333,0.0
+Archetype 5,tanks,1,0.05,0.006875,7.272727272727273
+Archetype 5,team-based,3,0.15,0.015833333333333335,9.473684210526315
+Archetype 5,text-based,0,0.0,0.005,0.0
+Archetype 5,third person,6,0.3,0.09583333333333334,3.1304347826086953
+Archetype 5,third-person shooter,3,0.15,0.034375,4.363636363636363
+Archetype 5,thriller,0,0.0,0.0025,0.0
+Archetype 5,time attack,0,0.0,0.003125,0.0
+Archetype 5,time manipulation,0,0.0,0.004166666666666667,0.0
+Archetype 5,time travel,0,0.0,0.007291666666666667,0.0
+Archetype 5,top-down,1,0.05,0.027916666666666666,1.791044776119403
+Archetype 5,top-down shooter,0,0.0,0.011041666666666667,0.0
+Archetype 5,touch-friendly,0,0.0,0.014583333333333334,0.0
+Archetype 5,tower defense,0,0.0,0.029166666666666667,0.0
+Archetype 5,trackir,4,0.2,0.004166666666666667,48.0
+Archetype 5,trading,0,0.0,0.006666666666666667,0.0
+Archetype 5,trading card game,0,0.0,0.005833333333333334,0.0
+Archetype 5,trains,1,0.05,0.0035416666666666665,14.11764705882353
+Archetype 5,transhumanism,0,0.0,0.0010416666666666667,0.0
+Archetype 5,turn-based,0,0.0,0.07708333333333334,0.0
+Archetype 5,turn-based combat,0,0.0,0.015833333333333335,0.0
+Archetype 5,turn-based strategy,0,0.0,0.044375,0.0
+Archetype 5,turn-based tactics,0,0.0,0.014375,0.0
+Archetype 5,tutorial,0,0.0,0.00020833333333333335,0.0
+Archetype 5,twin stick shooter,0,0.0,0.013333333333333334,0.0
+Archetype 5,typing,0,0.0,0.0016666666666666668,0.0
+Archetype 5,underground,0,0.0,0.00020833333333333335,0.0
+Archetype 5,underwater,2,0.1,0.005625,17.77777777777778
+Archetype 5,utilities,0,0.0,0.0077083333333333335,0.0
+Archetype 5,vampire,0,0.0,0.0060416666666666665,0.0
+Archetype 5,video production,0,0.0,0.0025,0.0
+Archetype 5,villain protagonist,0,0.0,0.006875,0.0
+Archetype 5,violent,0,0.0,0.014166666666666666,0.0
+Archetype 5,visual novel,0,0.0,0.03333333333333333,0.0
+Archetype 5,voice control,0,0.0,0.000625,0.0
+Archetype 5,voxel,1,0.05,0.00875,5.714285714285714
+Archetype 5,vr,2,0.1,0.023333333333333334,4.285714285714286
+Archetype 5,walking simulator,0,0.0,0.028541666666666667,0.0
+Archetype 5,war,3,0.15,0.031875,4.705882352941177
+Archetype 5,wargame,0,0.0,0.005,0.0
+Archetype 5,warhammer 40k,0,0.0,0.00375,0.0
+Archetype 5,web publishing,0,0.0,0.0027083333333333334,0.0
+Archetype 5,werewolves,0,0.0,0.001875,0.0
+Archetype 5,western,0,0.0,0.005416666666666667,0.0
+Archetype 5,word game,0,0.0,0.00125,0.0
+Archetype 5,world war i,1,0.05,0.004791666666666666,10.434782608695654
+Archetype 5,world war ii,1,0.05,0.023333333333333334,2.142857142857143
+Archetype 5,wrestling,0,0.0,0.0004166666666666667,0.0
+Archetype 5,zombies,1,0.05,0.05354166666666667,0.933852140077821
+Archetype 6,1980s,0,0.0,0.00625,0.0
+Archetype 6,1990's,0,0.0,0.015833333333333335,0.0
+Archetype 6,2.5d,0,0.0,0.010625,0.0
+Archetype 6,2d,2,0.1,0.19145833333333334,0.5223068552774756
+Archetype 6,2d fighter,0,0.0,0.0075,0.0
+Archetype 6,3d platformer,0,0.0,0.012708333333333334,0.0
+Archetype 6,3d vision,0,0.0,0.011875,0.0
+Archetype 6,4 player local,0,0.0,0.020625,0.0
+Archetype 6,4x,5,0.25,0.013333333333333334,18.75
+Archetype 6,6dof,0,0.0,0.0020833333333333333,0.0
+Archetype 6,abstract,0,0.0,0.005208333333333333,0.0
+Archetype 6,action,10,0.5,0.570625,0.8762322015334063
+Archetype 6,action rpg,4,0.2,0.042083333333333334,4.752475247524752
+Archetype 6,action-adventure,0,0.0,0.014791666666666667,0.0
+Archetype 6,adventure,13,0.65,0.48104166666666665,1.3512343005630143
+Archetype 6,agriculture,0,0.0,0.0033333333333333335,0.0
+Archetype 6,aliens,4,0.2,0.018958333333333334,10.54945054945055
+Archetype 6,alternate history,0,0.0,0.005208333333333333,0.0
+Archetype 6,america,0,0.0,0.00375,0.0
+Archetype 6,animation & modeling,0,0.0,0.0035416666666666665,0.0
+Archetype 6,anime,0,0.0,0.08208333333333333,0.0
+Archetype 6,arcade,0,0.0,0.07729166666666666,0.0
+Archetype 6,arena shooter,0,0.0,0.008333333333333333,0.0
+Archetype 6,artificial intelligence,0,0.0,0.0004166666666666667,0.0
+Archetype 6,assassin,0,0.0,0.005625,0.0
+Archetype 6,asynchronous multiplayer,0,0.0,0.0027083333333333334,0.0
+Archetype 6,atmospheric,15,0.75,0.196875,3.8095238095238098
+Archetype 6,audio production,0,0.0,0.001875,0.0
+Archetype 6,base building,2,0.1,0.0175,5.714285714285714
+Archetype 6,based on a novel,0,0.0,0.00375,0.0
+Archetype 6,basketball,0,0.0,0.000625,0.0
+Archetype 6,batman,0,0.0,0.0027083333333333334,0.0
+Archetype 6,beat 'em up,0,0.0,0.021458333333333333,0.0
+Archetype 6,benchmark,0,0.0,0.0016666666666666668,0.0
+Archetype 6,blood,0,0.0,0.006875,0.0
+Archetype 6,board game,0,0.0,0.013333333333333334,0.0
+Archetype 6,bowling,0,0.0,0.000625,0.0
+Archetype 6,building,0,0.0,0.03666666666666667,0.0
+Archetype 6,bullet hell,0,0.0,0.02375,0.0
+Archetype 6,bullet time,0,0.0,0.004791666666666666,0.0
+Archetype 6,capitalism,0,0.0,0.0022916666666666667,0.0
+Archetype 6,card game,0,0.0,0.015833333333333335,0.0
+Archetype 6,cartoon,2,0.1,0.004791666666666666,20.869565217391308
+Archetype 6,cartoony,0,0.0,0.0075,0.0
+Archetype 6,casual,1,0.05,0.288125,0.1735357917570499
+Archetype 6,character action game,0,0.0,0.004166666666666667,0.0
+Archetype 6,character customization,5,0.25,0.0225,11.11111111111111
+Archetype 6,chess,0,0.0,0.001875,0.0
+Archetype 6,choices matter,0,0.0,0.018541666666666668,0.0
+Archetype 6,choose your own adventure,0,0.0,0.0125,0.0
+Archetype 6,cinematic,0,0.0,0.005625,0.0
+Archetype 6,city builder,0,0.0,0.015625,0.0
+Archetype 6,class-based,0,0.0,0.005416666666666667,0.0
+Archetype 6,classic,2,0.1,0.099375,1.0062893081761006
+Archetype 6,clicker,0,0.0,0.005208333333333333,0.0
+Archetype 6,co-op,11,0.55,0.16416666666666666,3.3502538071065997
+Archetype 6,co-op campaign,1,0.05,0.0022916666666666667,21.81818181818182
+Archetype 6,cold war,0,0.0,0.006458333333333333,0.0
+Archetype 6,colorful,0,0.0,0.018125,0.0
+Archetype 6,comedy,0,0.0,0.096875,0.0
+Archetype 6,comic book,0,0.0,0.005833333333333334,0.0
+Archetype 6,competitive,0,0.0,0.021875,0.0
+Archetype 6,conspiracy,0,0.0,0.003958333333333334,0.0
+Archetype 6,controller,0,0.0,0.05,0.0
+Archetype 6,conversation,0,0.0,0.00020833333333333335,0.0
+Archetype 6,crafting,0,0.0,0.033125,0.0
+Archetype 6,crime,0,0.0,0.011041666666666667,0.0
+Archetype 6,crowdfunded,4,0.2,0.004375,45.714285714285715
+Archetype 6,crpg,4,0.2,0.0077083333333333335,25.945945945945947
+Archetype 6,cult classic,0,0.0,0.012708333333333334,0.0
+Archetype 6,cute,0,0.0,0.04770833333333333,0.0
+Archetype 6,cyberpunk,1,0.05,0.021041666666666667,2.376237623762376
+Archetype 6,cycling,0,0.0,0.00020833333333333335,0.0
+Archetype 6,dark,2,0.1,0.03229166666666667,3.096774193548387
+Archetype 6,dark comedy,0,0.0,0.0016666666666666668,0.0
+Archetype 6,dark fantasy,5,0.25,0.0175,14.285714285714285
+Archetype 6,dark humor,0,0.0,0.012708333333333334,0.0
+Archetype 6,dating sim,0,0.0,0.012916666666666667,0.0
+Archetype 6,demons,0,0.0,0.005,0.0
+Archetype 6,design & illustration,0,0.0,0.004166666666666667,0.0
+Archetype 6,destruction,0,0.0,0.011666666666666667,0.0
+Archetype 6,detective,0,0.0,0.014583333333333334,0.0
+Archetype 6,difficult,4,0.2,0.12604166666666666,1.5867768595041323
+Archetype 6,dinosaurs,0,0.0,0.005833333333333334,0.0
+Archetype 6,diplomacy,2,0.1,0.0022916666666666667,43.63636363636364
+Archetype 6,documentary,0,0.0,0.001875,0.0
+Archetype 6,dragons,0,0.0,0.00625,0.0
+Archetype 6,drama,0,0.0,0.0027083333333333334,0.0
+Archetype 6,driving,0,0.0,0.015625,0.0
+Archetype 6,dungeon crawler,4,0.2,0.020416666666666666,9.795918367346939
+Archetype 6,dynamic narration,0,0.0,0.00125,0.0
+Archetype 6,dystopian,1,0.05,0.009375,5.333333333333334
+Archetype 6,e-sports,0,0.0,0.004583333333333333,0.0
+Archetype 6,early access,0,0.0,0.04125,0.0
+Archetype 6,economy,1,0.05,0.018125,2.7586206896551726
+Archetype 6,education,1,0.05,0.011458333333333333,4.363636363636364
+Archetype 6,episodic,0,0.0,0.01,0.0
+Archetype 6,experience,0,0.0,0.000625,0.0
+Archetype 6,experimental,0,0.0,0.008333333333333333,0.0
+Archetype 6,exploration,5,0.25,0.06041666666666667,4.137931034482759
+Archetype 6,family friendly,0,0.0,0.053125,0.0
+Archetype 6,fantasy,13,0.65,0.13666666666666666,4.75609756097561
+Archetype 6,fast-paced,0,0.0,0.03229166666666667,0.0
+Archetype 6,female protagonist,4,0.2,0.11145833333333334,1.794392523364486
+Archetype 6,fighting,0,0.0,0.021458333333333333,0.0
+Archetype 6,first-person,1,0.05,0.1325,0.37735849056603776
+Archetype 6,fishing,0,0.0,0.0020833333333333333,0.0
+Archetype 6,flight,0,0.0,0.012708333333333334,0.0
+Archetype 6,fmv,0,0.0,0.004791666666666666,0.0
+Archetype 6,football,0,0.0,0.0035416666666666665,0.0
+Archetype 6,fps,1,0.05,0.11145833333333334,0.4485981308411215
+Archetype 6,free to play,0,0.0,0.099375,0.0
+Archetype 6,funny,0,0.0,0.11916666666666667,0.0
+Archetype 6,futuristic,5,0.25,0.017291666666666667,14.457831325301205
+Archetype 6,gambling,0,0.0,0.00125,0.0
+Archetype 6,game development,0,0.0,0.004583333333333333,0.0
+Archetype 6,gamemaker,0,0.0,0.006666666666666667,0.0
+Archetype 6,games workshop,4,0.2,0.0060416666666666665,33.10344827586207
+Archetype 6,gaming,0,0.0,0.0008333333333333334,0.0
+Archetype 6,god game,0,0.0,0.005416666666666667,0.0
+Archetype 6,golf,0,0.0,0.0010416666666666667,0.0
+Archetype 6,gore,4,0.2,0.058541666666666665,3.416370106761566
+Archetype 6,gothic,1,0.05,0.006875,7.272727272727273
+Archetype 6,grand strategy,5,0.25,0.014583333333333334,17.142857142857142
+Archetype 6,great soundtrack,9,0.45,0.23145833333333332,1.9441944194419443
+Archetype 6,grid-based movement,0,0.0,0.0020833333333333333,0.0
+Archetype 6,gun customization,0,0.0,0.0022916666666666667,0.0
+Archetype 6,hack and slash,4,0.2,0.03791666666666667,5.274725274725275
+Archetype 6,hacking,0,0.0,0.005416666666666667,0.0
+Archetype 6,hand-drawn,0,0.0,0.009583333333333333,0.0
+Archetype 6,heist,0,0.0,0.0035416666666666665,0.0
+Archetype 6,hex grid,3,0.15,0.0077083333333333335,19.45945945945946
+Archetype 6,hidden object,0,0.0,0.017291666666666667,0.0
+Archetype 6,historical,1,0.05,0.03958333333333333,1.2631578947368423
+Archetype 6,horror,2,0.1,0.11041666666666666,0.9056603773584907
+Archetype 6,horses,0,0.0,0.0010416666666666667,0.0
+Archetype 6,hunting,0,0.0,0.004166666666666667,0.0
+Archetype 6,illuminati,0,0.0,0.012916666666666667,0.0
+Archetype 6,indie,12,0.6,0.64125,0.935672514619883
+Archetype 6,intentionally awkward controls,0,0.0,0.0008333333333333334,0.0
+Archetype 6,interactive fiction,0,0.0,0.008125,0.0
+Archetype 6,inventory management,0,0.0,0.0025,0.0
+Archetype 6,investigation,0,0.0,0.000625,0.0
+Archetype 6,isometric,8,0.4,0.031041666666666665,12.885906040268457
+Archetype 6,jrpg,0,0.0,0.027083333333333334,0.0
+Archetype 6,kickstarter,5,0.25,0.019791666666666666,12.631578947368421
+Archetype 6,lara croft,0,0.0,0.0027083333333333334,0.0
+Archetype 6,lego,0,0.0,0.003958333333333334,0.0
+Archetype 6,lemmings,0,0.0,0.0008333333333333334,0.0
+Archetype 6,level editor,0,0.0,0.014166666666666666,0.0
+Archetype 6,linear,0,0.0,0.0075,0.0
+Archetype 6,local co-op,1,0.05,0.06333333333333334,0.7894736842105263
+Archetype 6,local multiplayer,1,0.05,0.04604166666666667,1.085972850678733
+Archetype 6,loot,3,0.15,0.010416666666666666,14.4
+Archetype 6,lore-rich,0,0.0,0.0022916666666666667,0.0
+Archetype 6,lovecraftian,1,0.05,0.0077083333333333335,6.486486486486487
+Archetype 6,magic,2,0.1,0.015208333333333334,6.575342465753424
+Archetype 6,management,0,0.0,0.03125,0.0
+Archetype 6,mars,0,0.0,0.002916666666666667,0.0
+Archetype 6,martial arts,0,0.0,0.0027083333333333334,0.0
+Archetype 6,massively multiplayer,0,0.0,0.059166666666666666,0.0
+Archetype 6,match 3,0,0.0,0.010625,0.0
+Archetype 6,mature,0,0.0,0.021875,0.0
+Archetype 6,mechs,0,0.0,0.010208333333333333,0.0
+Archetype 6,medieval,1,0.05,0.023958333333333335,2.0869565217391304
+Archetype 6,memes,0,0.0,0.029583333333333333,0.0
+Archetype 6,metroidvania,0,0.0,0.01875,0.0
+Archetype 6,military,0,0.0,0.023958333333333335,0.0
+Archetype 6,mini golf,0,0.0,0.0010416666666666667,0.0
+Archetype 6,minimalist,0,0.0,0.011875,0.0
+Archetype 6,mining,0,0.0,0.0010416666666666667,0.0
+Archetype 6,mmorpg,0,0.0,0.021875,0.0
+Archetype 6,moba,0,0.0,0.008958333333333334,0.0
+Archetype 6,mod,0,0.0,0.00875,0.0
+Archetype 6,moddable,6,0.3,0.035,8.571428571428571
+Archetype 6,modern,0,0.0,0.001875,0.0
+Archetype 6,mouse only,0,0.0,0.003958333333333334,0.0
+Archetype 6,movie,0,0.0,0.0014583333333333334,0.0
+Archetype 6,multiplayer,15,0.75,0.2920833333333333,2.5677603423680457
+Archetype 6,multiple endings,0,0.0,0.013125,0.0
+Archetype 6,music,0,0.0,0.018125,0.0
+Archetype 6,music-based procedural generation,0,0.0,0.002916666666666667,0.0
+Archetype 6,mystery,0,0.0,0.033125,0.0
+Archetype 6,mythology,0,0.0,0.004583333333333333,0.0
+Archetype 6,narration,0,0.0,0.004375,0.0
+Archetype 6,naval,0,0.0,0.008541666666666666,0.0
+Archetype 6,ninja,0,0.0,0.006666666666666667,0.0
+Archetype 6,noir,0,0.0,0.00875,0.0
+Archetype 6,nonlinear,0,0.0,0.0008333333333333334,0.0
+Archetype 6,nsfw,0,0.0,0.00020833333333333335,0.0
+Archetype 6,nudity,0,0.0,0.035833333333333335,0.0
+Archetype 6,offroad,0,0.0,0.002916666666666667,0.0
+Archetype 6,on-rails shooter,0,0.0,0.00125,0.0
+Archetype 6,online co-op,4,0.2,0.05229166666666667,3.8247011952191237
+Archetype 6,open world,6,0.3,0.15458333333333332,1.940700808625337
+Archetype 6,otome,0,0.0,0.004375,0.0
+Archetype 6,parkour,0,0.0,0.018125,0.0
+Archetype 6,parody,0,0.0,0.006666666666666667,0.0
+Archetype 6,party-based rpg,2,0.1,0.0077083333333333335,12.972972972972974
+Archetype 6,perma death,4,0.2,0.015833333333333335,12.631578947368421
+Archetype 6,philisophical,0,0.0,0.0008333333333333334,0.0
+Archetype 6,photo editing,0,0.0,0.000625,0.0
+Archetype 6,physics,0,0.0,0.03166666666666667,0.0
+Archetype 6,pinball,0,0.0,0.0014583333333333334,0.0
+Archetype 6,pirates,0,0.0,0.009166666666666667,0.0
+Archetype 6,pixel graphics,1,0.05,0.10875,0.4597701149425288
+Archetype 6,platformer,0,0.0,0.12541666666666668,0.0
+Archetype 6,point & click,0,0.0,0.07125,0.0
+Archetype 6,political,0,0.0,0.0033333333333333335,0.0
+Archetype 6,politics,0,0.0,0.004375,0.0
+Archetype 6,pool,0,0.0,0.0010416666666666667,0.0
+Archetype 6,post-apocalyptic,1,0.05,0.025625,1.9512195121951221
+Archetype 6,procedural generation,0,0.0,0.021458333333333333,0.0
+Archetype 6,programming,0,0.0,0.00375,0.0
+Archetype 6,psychedelic,0,0.0,0.005625,0.0
+Archetype 6,psychological,0,0.0,0.005416666666666667,0.0
+Archetype 6,psychological horror,0,0.0,0.034583333333333334,0.0
+Archetype 6,puzzle,0,0.0,0.16458333333333333,0.0
+Archetype 6,puzzle-platformer,0,0.0,0.022291666666666668,0.0
+Archetype 6,pve,0,0.0,0.003958333333333334,0.0
+Archetype 6,pvp,0,0.0,0.02625,0.0
+Archetype 6,quick-time events,0,0.0,0.0060416666666666665,0.0
+Archetype 6,racing,0,0.0,0.043125,0.0
+Archetype 6,real time tactics,0,0.0,0.005833333333333334,0.0
+Archetype 6,real-time,2,0.1,0.0075,13.333333333333334
+Archetype 6,real-time with pause,2,0.1,0.013958333333333333,7.164179104477612
+Archetype 6,realistic,0,0.0,0.028125,0.0
+Archetype 6,relaxing,0,0.0,0.017708333333333333,0.0
+Archetype 6,remake,0,0.0,0.018125,0.0
+Archetype 6,replay value,6,0.3,0.03333333333333333,9.0
+Archetype 6,resource management,0,0.0,0.011458333333333333,0.0
+Archetype 6,retro,0,0.0,0.08166666666666667,0.0
+Archetype 6,rhythm,0,0.0,0.010416666666666666,0.0
+Archetype 6,robots,0,0.0,0.019166666666666665,0.0
+Archetype 6,rogue-like,2,0.1,0.048125,2.077922077922078
+Archetype 6,rogue-lite,2,0.1,0.024583333333333332,4.067796610169492
+Archetype 6,romance,0,0.0,0.013541666666666667,0.0
+Archetype 6,rome,0,0.0,0.00375,0.0
+Archetype 6,rpg,17,0.85,0.24625,3.451776649746193
+Archetype 6,rpgmaker,0,0.0,0.019583333333333335,0.0
+Archetype 6,rts,3,0.15,0.0525,2.857142857142857
+Archetype 6,runner,0,0.0,0.004375,0.0
+Archetype 6,sailing,0,0.0,0.0022916666666666667,0.0
+Archetype 6,sandbox,2,0.1,0.100625,0.9937888198757764
+Archetype 6,satire,0,0.0,0.004375,0.0
+Archetype 6,sci-fi,9,0.45,0.1525,2.9508196721311477
+Archetype 6,science,0,0.0,0.004166666666666667,0.0
+Archetype 6,score attack,0,0.0,0.005416666666666667,0.0
+Archetype 6,sexual content,0,0.0,0.008333333333333333,0.0
+Archetype 6,shoot 'em up,0,0.0,0.03958333333333333,0.0
+Archetype 6,shooter,0,0.0,0.14895833333333333,0.0
+Archetype 6,short,0,0.0,0.04416666666666667,0.0
+Archetype 6,side scroller,0,0.0,0.03895833333333333,0.0
+Archetype 6,silent protagonist,0,0.0,0.0033333333333333335,0.0
+Archetype 6,simulation,4,0.2,0.199375,1.0031347962382446
+Archetype 6,singleplayer,20,1.0,0.5366666666666666,1.863354037267081
+Archetype 6,sniper,0,0.0,0.0022916666666666667,0.0
+Archetype 6,soccer,0,0.0,0.003125,0.0
+Archetype 6,software,0,0.0,0.005208333333333333,0.0
+Archetype 6,software training,0,0.0,0.0022916666666666667,0.0
+Archetype 6,sokoban,0,0.0,0.00125,0.0
+Archetype 6,soundtrack,0,0.0,0.001875,0.0
+Archetype 6,space,3,0.15,0.0675,2.222222222222222
+Archetype 6,space sim,0,0.0,0.01,0.0
+Archetype 6,spectacle fighter,0,0.0,0.003958333333333334,0.0
+Archetype 6,spelling,0,0.0,0.000625,0.0
+Archetype 6,split screen,1,0.05,0.01,5.0
+Archetype 6,sports,0,0.0,0.034583333333333334,0.0
+Archetype 6,star wars,0,0.0,0.005,0.0
+Archetype 6,stealth,0,0.0,0.038125,0.0
+Archetype 6,steam machine,0,0.0,0.0004166666666666667,0.0
+Archetype 6,steampunk,2,0.1,0.017291666666666667,5.783132530120482
+Archetype 6,story rich,6,0.3,0.13729166666666667,2.1851289833080423
+Archetype 6,strategy,16,0.8,0.295,2.7118644067796613
+Archetype 6,strategy rpg,0,0.0,0.005625,0.0
+Archetype 6,stylized,0,0.0,0.006458333333333333,0.0
+Archetype 6,superhero,0,0.0,0.007916666666666667,0.0
+Archetype 6,supernatural,0,0.0,0.004583333333333333,0.0
+Archetype 6,surreal,0,0.0,0.017291666666666667,0.0
+Archetype 6,survival,2,0.1,0.08854166666666667,1.1294117647058823
+Archetype 6,survival horror,0,0.0,0.030625,0.0
+Archetype 6,swordplay,0,0.0,0.004375,0.0
+Archetype 6,tactical,10,0.5,0.05875,8.51063829787234
+Archetype 6,tactical rpg,0,0.0,0.006458333333333333,0.0
+Archetype 6,tanks,0,0.0,0.006875,0.0
+Archetype 6,team-based,0,0.0,0.015833333333333335,0.0
+Archetype 6,text-based,0,0.0,0.005,0.0
+Archetype 6,third person,0,0.0,0.09583333333333334,0.0
+Archetype 6,third-person shooter,0,0.0,0.034375,0.0
+Archetype 6,thriller,0,0.0,0.0025,0.0
+Archetype 6,time attack,0,0.0,0.003125,0.0
+Archetype 6,time manipulation,0,0.0,0.004166666666666667,0.0
+Archetype 6,time travel,0,0.0,0.007291666666666667,0.0
+Archetype 6,top-down,0,0.0,0.027916666666666666,0.0
+Archetype 6,top-down shooter,0,0.0,0.011041666666666667,0.0
+Archetype 6,touch-friendly,1,0.05,0.014583333333333334,3.428571428571429
+Archetype 6,tower defense,0,0.0,0.029166666666666667,0.0
+Archetype 6,trackir,0,0.0,0.004166666666666667,0.0
+Archetype 6,trading,0,0.0,0.006666666666666667,0.0
+Archetype 6,trading card game,0,0.0,0.005833333333333334,0.0
+Archetype 6,trains,0,0.0,0.0035416666666666665,0.0
+Archetype 6,transhumanism,0,0.0,0.0010416666666666667,0.0
+Archetype 6,turn-based,12,0.6,0.07708333333333334,7.783783783783783
+Archetype 6,turn-based combat,2,0.1,0.015833333333333335,6.315789473684211
+Archetype 6,turn-based strategy,11,0.55,0.044375,12.3943661971831
+Archetype 6,turn-based tactics,2,0.1,0.014375,6.956521739130435
+Archetype 6,tutorial,0,0.0,0.00020833333333333335,0.0
+Archetype 6,twin stick shooter,0,0.0,0.013333333333333334,0.0
+Archetype 6,typing,0,0.0,0.0016666666666666668,0.0
+Archetype 6,underground,0,0.0,0.00020833333333333335,0.0
+Archetype 6,underwater,0,0.0,0.005625,0.0
+Archetype 6,utilities,0,0.0,0.0077083333333333335,0.0
+Archetype 6,vampire,0,0.0,0.0060416666666666665,0.0
+Archetype 6,video production,0,0.0,0.0025,0.0
+Archetype 6,villain protagonist,0,0.0,0.006875,0.0
+Archetype 6,violent,0,0.0,0.014166666666666666,0.0
+Archetype 6,visual novel,0,0.0,0.03333333333333333,0.0
+Archetype 6,voice control,0,0.0,0.000625,0.0
+Archetype 6,voxel,0,0.0,0.00875,0.0
+Archetype 6,vr,0,0.0,0.023333333333333334,0.0
+Archetype 6,walking simulator,0,0.0,0.028541666666666667,0.0
+Archetype 6,war,1,0.05,0.031875,1.5686274509803921
+Archetype 6,wargame,0,0.0,0.005,0.0
+Archetype 6,warhammer 40k,2,0.1,0.00375,26.666666666666668
+Archetype 6,web publishing,0,0.0,0.0027083333333333334,0.0
+Archetype 6,werewolves,0,0.0,0.001875,0.0
+Archetype 6,western,0,0.0,0.005416666666666667,0.0
+Archetype 6,word game,0,0.0,0.00125,0.0
+Archetype 6,world war i,0,0.0,0.004791666666666666,0.0
+Archetype 6,world war ii,0,0.0,0.023333333333333334,0.0
+Archetype 6,wrestling,0,0.0,0.0004166666666666667,0.0
+Archetype 6,zombies,1,0.05,0.05354166666666667,0.933852140077821
