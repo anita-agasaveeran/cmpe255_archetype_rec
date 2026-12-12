@@ -19,8 +19,8 @@ UI) is built on top of it in separate repositories.
 |---|---|
 | Live demo | https://archetyperec-site.amplify.app |
 | API | https://otanf4opyfd5bzbnggvy4eoxg40vjfit.lambda-url.us-west-2.on.aws |
-| Report | `report/` |
-| Slides | _add before submission_ |
+| Report | `docs/report/` |
+| Slides | `slides/` and `docs/PART_A_SLIDES.pptx` |
 | Video | _add before submission_ |
 
 The demo is a static React app on AWS Amplify calling a FastAPI service on AWS Lambda.
