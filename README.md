@@ -97,10 +97,8 @@ times five epochs of tuned LightGCN, runs `ablate --spec configs/final.yaml` (se
 everything first, then seeds 1 and 2), then shows the results table, the archetypes,
 fold-in results and a remix example. Training runs as a background process that logs to Drive, so a dropped
 browser connection does not stop it: reconnect and rerun the cell to pick up the log.
-Open it in Colab with File → Open notebook → GitHub. Cell 3 checks out
-`BRANCH` (`part-b/tuning` until Part B is merged, then `main`); push that branch first. While this repository is
-private, add a read-only GitHub token as the Colab secret `GITHUB_TOKEN`; the notebook
-explains how.
+Open it in Colab with File → Open notebook → GitHub. Cell 3 clones this public repository
+and checks out `BRANCH` (`main`); no token is needed.
 
 ## Data
 
