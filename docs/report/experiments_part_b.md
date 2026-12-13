@@ -351,3 +351,29 @@ and leaves popularity bias almost unchanged.
   marked for reference. A second panel: popular share against diversity.
 - **Source:** `results/ablations/final/rerank/final_default_s0_{vectors,tags}.csv`
   (`python -m archetyperec rerank --run-dir <run> --similarity vectors|tags`).
+
+## 12. Explanations: how much of a score the archetypes carry (full data, served model)
+
+**Takeaway.** Each recommendation's score splits exactly into the average player, one term
+per archetype and a remainder (Methods, "Explaining a recommendation"). Popularity carries
+most of every score: the average player gives about three quarters of it. Of the part that is
+personal, the archetypes carry a median of about 40%, and almost every recommendation has an
+archetype it can be credited to. So the archetype labels the app shows explain a real share
+of why a game was picked for this player rather than for everyone.
+
+| Measure, top 10 of 2,000 random players (4 samples) | Value |
+|---|---|
+| Average player's share of the score, mean (median) | 0.74 (0.69) |
+| Archetypes' share of the personal part, median (interquartile range) | 0.41 (0.05 to 0.73) |
+| Median per sample | 0.40 to 0.42 |
+| Recommendations with an archetype that adds to the score | 99% |
+
+- **The spread is wide.** For a quarter of recommendations the archetypes explain under 5% of
+  the personal part, and for another quarter over 73%: some picks come from a player's
+  archetype mix, others from taste the six archetypes don't capture.
+- **The mean of the archetype share is not reported:** the personal part can be close to zero,
+  which makes the ratio unstable. The median and quartiles are stable across samples.
+- **Figure:** a stacked bar per recommendation for one example player (average player,
+  each archetype, remainder), or the distribution of the archetypes' share over all players.
+- **Source:** `results/explanation_share.txt`
+  (`python scripts/explanation_share.py > results/explanation_share.txt`).
