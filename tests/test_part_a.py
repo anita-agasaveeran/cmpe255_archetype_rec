@@ -6,11 +6,14 @@ from __future__ import annotations
 
 import numpy as np
 
+from archetyperec.config import Config, DataConfig
+from archetyperec.data.clean import clean_interactions
 from archetyperec.data.cold_start import cold_start_summary, split_cold_start_users
 from archetyperec.data.game_clusters import cluster_games_tfidf
 from archetyperec.data.impute import impute_missing_metadata, run_drop_vs_impute_ablation
 from archetyperec.data.outlier_compare import compare_outlier_detectors, ecod_scores
 from archetyperec.data.synthetic import make_synthetic
+from archetyperec.pipeline import prepare
 
 
 def test_cold_start_split_disjoint_users_and_nonempty_query_target():
@@ -77,3 +80,42 @@ def test_game_tfidf_svd_clustering():
     assert len(summary) == 5
     assert diag["n_clusters"] == 5
     assert 0.0 < diag["svd_explained_variance"] <= 1.0
+
+
+def test_impute_missing_metadata_config_in_clean_and_prepare(tmp_path, monkeypatch):
+    import pandas as pd
+
+    raw, items, _ = make_synthetic(n_users=120, n_items=50, n_archetypes=3, n_bots=2, seed=19)
+    partial_items = items.iloc[:40].copy()
+    dropped_ids = set(items.iloc[40:]["item_id"].astype(str))
+
+    # Default (False) drops games missing from the metadata table.
+    cfg_drop = DataConfig(min_user_items=3, min_item_users=3, impute_missing_metadata=False)
+    df_drop, _, rep_drop = clean_interactions(raw, partial_items, cfg_drop, seed=19)
+    assert rep_drop["impute_missing_metadata"] is False
+    assert set(df_drop["item_id"].astype(str)).isdisjoint(dropped_ids)
+
+    # Enabled (True) retains missing-metadata games during cleaning.
+    cfg_imp = DataConfig(min_user_items=3, min_item_users=3, impute_missing_metadata=True, impute_k_neighbors=5)
+    df_imp, _, rep_imp = clean_interactions(raw, partial_items, cfg_imp, seed=19)
+    assert rep_imp["impute_missing_metadata"] is True
+    assert len(df_imp) > len(df_drop)
+    assert not set(df_imp["item_id"].astype(str)).isdisjoint(dropped_ids)
+
+    # End-to-end prepare() with impute_missing_metadata=True writes imputed rows to items.parquet.
+    monkeypatch.setattr("archetyperec.data.synthetic.make_synthetic", lambda seed=0: (raw, partial_items, None))
+    cfg = Config()
+    cfg.data.processed_dir = str(tmp_path)
+    cfg.data.min_user_items = 3
+    cfg.data.min_item_users = 3
+    cfg.data.impute_missing_metadata = True
+    cfg.data.impute_k_neighbors = 5
+    cfg.split.seed = 19
+
+    report = prepare(cfg, synthetic=True)
+    assert report["impute_missing_metadata"] is True
+    assert report["metadata_imputation"]["missing_items_total"] > 0
+
+    saved_items = pd.read_parquet(tmp_path / "items.parquet")
+    assert "metadata_imputed" in saved_items.columns
+    assert int(saved_items["metadata_imputed"].sum()) == report["metadata_imputation"]["missing_items_total"]

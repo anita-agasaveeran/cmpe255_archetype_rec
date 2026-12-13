@@ -50,8 +50,10 @@ def clean_interactions(
         report["outliers_removed"] = len(bad)
     report["after_outliers"] = _counts(df)
 
-    df = df[df.item_id.isin(set(items.item_id))]
+    if not cfg.impute_missing_metadata:
+        df = df[df.item_id.isin(set(items.item_id))]
     report["has_metadata"] = _counts(df)
+    report["impute_missing_metadata"] = bool(cfg.impute_missing_metadata)
 
     df = df[df.playtime_forever >= cfg.min_playtime_minutes]
     report["min_playtime"] = _counts(df)
