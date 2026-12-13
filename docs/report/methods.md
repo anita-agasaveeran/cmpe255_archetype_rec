@@ -11,8 +11,9 @@ parsing, cleaning, per-user split), the popularity, item-kNN, PureSVD and LightG
 archetypal-analysis solver (from our CMPE 255 short-story repository) and the REST API. The
 work described below is new for this project: per-user evaluation and the results layout, the
 design-choice and augmentation options of LightGCN, the multi-seed ablation runner and study,
-validation-only hyperparameter tuning, the association-rule recommender with per-archetype
-mining, and recommendations for new users (fold-in).
+validation-only hyperparameter tuning, the EASE and association-rule recommenders (the
+latter with per-archetype mining), recommendations for new users (fold-in), per-recommendation
+explanations by archetype, and diversity re-ranking.
 
 ## Problem formulation
 
@@ -31,6 +32,15 @@ same ranked lists.
   game's top n neighbours, and scores a game by its summed similarity to the player's games.
 - **PureSVD** (Cremonesi et al., 2010) takes a truncated SVD of R, R ≈ U Σ Vᵀ, and scores by
   the rank-d reconstruction. Player vectors are UΣ and game vectors V.
+- **EASE** (Steck, 2019) is a closed-form item-item model. It learns a game × game weight
+  matrix B that rebuilds each library from the other games in it,
+  min ‖R − RB‖² + λ‖B‖² with diag(B) = 0, so a game cannot predict itself. The solution is
+  P = (RᵀR + λI)⁻¹ and B_ij = −P_ij / P_jj, and a player's scores are their row of RB. Unlike
+  item-kNN's cosine similarities, the weights are fitted jointly, so two games that are always
+  owned together do not both count fully. Training is one inverse of a 4,800 × 4,800 matrix
+  (about a second on a CPU); λ is tuned on validation. EASE has no player vectors, so it
+  cannot be explained with archetypes, remixed, or folded in the way LightGCN is, though it
+  can score a new visitor directly from their listed games.
 - **Association rules.** This applies the frequent-pattern mining from the course. Each
   player's library is a transaction, and FP-Growth (Han et al., 2000; mlxtend) mines game sets
   owned by at least a minimum share of players. Rules A ⇒ b with sufficient confidence are
@@ -154,25 +164,56 @@ Each archetype is described by its highest-scoring games and over-represented ta
 can be **remixed** by moving their weights from s to a target w: the vector moves by (w − s)A
 and the list is re-ranked.
 
+**Explaining a recommendation.** A player's vector splits into the average player c, their
+archetype mix and what the mix leaves out: x = c + Σₖ sₖ aₖ + r. A game's score is the dot
+product v · x, which is linear in x, so it splits exactly into v · c (what any player would
+get, which is why broadly liked games score high), one term sₖ (aₖ · v) per archetype, and
+v · r (the player's taste that the archetypes miss). The terms add up to the score, so the app
+can say which archetype a game comes from: the one adding most. Remixed lists are explained
+with the target weights, and new visitors with their folded-in ones.
+
 ## New players (fold-in)
 
 A visitor who is not in the training data lists a few games they play, and we build a vector
 for them from those games' fixed vectors, without retraining. The vector starts at the mean
-of the listed games' vectors. It is then refined with 200 Adam steps of the model's own BPR
-loss on that vector alone, using the listed games as positives, plus a pull toward the mean
-with weight prior/n² for n listed games. The pull keeps a three-game input from overfitting
-and fades as more games are listed. The number of steps, learning rate, L2 weight and prior are
-tuned with Optuna on training players' validation games, with the trained game vectors fixed. The visitor then gets recommendations, archetype weights
+of the listed games' vectors. It is then refined with Adam steps of the model's own BPR loss
+on that vector alone, using the listed games as positives, plus a pull toward the mean with
+weight prior/n² for n listed games. The pull keeps a three-game input from overfitting and
+fades as more games are listed. The number of steps, learning rate, L2 weight and prior are
+tuned with Optuna on training players' validation games, with the trained game vectors fixed
+(served: 400 steps, learning rate 0.011, L2 weight 0.026, prior 1.3). The visitor then gets recommendations, archetype weights
 (by solving the same convex weight problem) and remixes like any training player. We
 evaluate fold-in on Part A's cold-start split: 10% of players are left out of training
 entirely, and each is folded in from 3, 5, 10 or all of a random half of their games while
 the other half is ranked. As a second check that needs no extra training run, we also
 rebuild the vectors of training players from their training games.
 
+## Diversity re-ranking
+
+Tuning for nDCG favours popular games and lowers catalogue coverage, so we test re-ranking
+each player's list with maximal marginal relevance (MMR; Carbonell and Goldstein, 1998). The
+player's top 100 games are re-ordered greedily: the next game is the candidate maximizing
+
+(1 − λ) · rel(i) − λ · max over picked j of sim(i, j),
+
+where rel is the model's score rescaled to [0, 1] within the player's candidates and the
+diversity weight λ ∈ [0, 1] trades relevance for variety (λ = 0 keeps the model's order). We
+compare two similarities. **Vector similarity** is the cosine of the model's game vectors:
+games played by the same people count as alike, so a diverse list spans more audiences.
+**Tag similarity** is the Jaccard overlap of two games' genre and tag sets: a diverse list
+spans more kinds of game, as a player would describe them. Re-ranking is evaluated on the
+served model's test set against the un-reranked lists (paired, per player), and λ is the
+largest value whose change in nDCG@20 has a confidence interval that includes zero. Success is
+judged on measures that neither similarity optimizes: catalogue coverage and the share of the
+100 most popular games in the lists. Tag distance within a list is also reported, but tag
+similarity optimizes it by construction.
+
 ## References
 
 - Akiba, T., Sano, S., Yanase, T., Ohta, T., and Koyama, M. Optuna: A next-generation
   hyperparameter optimization framework. KDD 2019.
+- Carbonell, J., and Goldstein, J. The use of MMR, diversity-based reranking for reordering
+  documents and producing summaries. SIGIR 1998.
 - Cremonesi, P., Koren, Y., and Turrin, R. Performance of recommender algorithms on top-N
   recommendation tasks. RecSys 2010.
 - Cutler, A., and Breiman, L. Archetypal analysis. Technometrics 36(4), 1994.
@@ -185,6 +226,7 @@ rebuild the vectors of training players from their training games.
   personalized ranking from implicit feedback. UAI 2009.
 - Rong, Y., Huang, W., Xu, T., and Huang, J. DropEdge: Towards deep graph convolutional
   networks on node classification. ICLR 2020.
+- Steck, H. Embarrassingly shallow autoencoders for sparse data. WWW 2019.
 - Wang, X., He, X., Wang, M., Feng, F., and Chua, T.-S. Neural graph collaborative filtering.
   SIGIR 2019.
 - Wu, J., Wang, X., Feng, F., He, X., Chen, L., Lian, J., and Xie, X. Self-supervised graph

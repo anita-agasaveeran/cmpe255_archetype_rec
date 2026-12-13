@@ -149,9 +149,9 @@ class ServingModel:
         that the archetypes don't capture). The parts add up to ``score``. ``main_archetype``
         is the archetype adding the most, or None if none adds anything.
 
-        On the served full-data model (top 10 of 2,000 players), the average player gives
-        about three quarters of a score (mean share 0.74), and the archetypes give a median
-        39% of the rest.
+        On the served full-data model (top 10 of 2,000 players, 4 samples), the average
+        player gives about three quarters of a score (mean share 0.74), and the archetypes a
+        median of about 40% of the rest (0.40 to 0.42); scripts/explanation_share.py.
         """
         if self.archetypes is None:
             raise RuntimeError("this run has no archetypes")

@@ -277,8 +277,9 @@ gradient steps, FurthestSum / AA++ initialisation. `profile.py`:
   `average_player` (`v · c`), one `contribution` per archetype (`s_k (a_k · v)`, largest
   first, with its weight) and `other` (`v · r`); the parts add up to the score, and
   `main_archetype` is the one adding most. On the served model (top 10 of 2,000 players)
-  the average player gives about three quarters of a score, and the archetypes a median
-  39% of the rest, so most of what makes a list personal is shared with an archetype.
+  the average player gives about three quarters of a score, and the archetypes a median of
+  about 40% of the rest (`scripts/explanation_share.py`), so much of what makes a list
+  personal is shared with an archetype.
   Remixes are explained with the new weights, and new visitors with their folded-in ones.
 
 ### Choosing K without retraining
