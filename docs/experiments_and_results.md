@@ -37,6 +37,7 @@ LightGCN was trained using the following final settings:
 
 Training loss, validation recall, validation nDCG, and early stopping visualizations are available in `results/training/full/`.
 
+
 ## 4. Model Comparison
 
 ### Results at K = 20
@@ -47,9 +48,17 @@ Training loss, validation recall, validation nDCG, and early stopping visualizat
 | Item-kNN | 0.3473 | 0.0995 | 0.8101 | 0.2891 |
 | PureSVD | 0.3341 | 0.0969 | 0.7939 | 0.2753 |
 | LightGCN | 0.3964 | 0.1181 | 0.8460 | 0.3295 |
+| EASE | 0.4224 | 0.1270 | 0.8622 | 0.3536 |
 
-LightGCN achieved the highest ranking scores at K = 10, 20, and 50.
+The original four-model results use seed 0, while the EASE results are averaged across three seeds from `results/ablations/final/summary.csv`.
+
+LightGCN achieved the highest ranking scores at K = 10, 20, and 50 among the original four models.
 At K = 20, LightGCN improved nDCG by approximately 31.84% over Popularity, 13.98% over Item-kNN, and 19.71% over PureSVD.
+
+EASE achieved the highest reported recommendation accuracy, with an nDCG@20 of approximately 0.354 compared to 0.330 for LightGCN.
+LightGCN was selected for the web application because its embeddings support archetype analysis and explain player preferences, rather than because it achieved the highest accuracy.
+
+The following figure shows the original four-model comparison.
 
 ![Model comparison](../results/model_comparison/full/ndcg_confidence_intervals.png)
 
@@ -94,7 +103,7 @@ Segment-level performance tables and visualizations are available in `results/us
 | PureSVD | 3.06% | 7.5698 | 0.6001 | 0.7877 |
 | LightGCN | 36.23% | 8.0082 | 0.6068 | 0.8752 |
 
-LightGCN achieved the highest catalog coverage, novelty, and personalization. Item-kNN achieved the highest intra-list diversity.
+Among the original four evaluated models, LightGCN achieved the highest catalog coverage, novelty, and personalization. Item-kNN achieved the highest intra-list diversity.
 
 ### Popularity Compared with Player History
 
@@ -259,7 +268,8 @@ Future improvements may include better recommendations for players with limited 
 
 ## 15. Conclusion
 
-LightGCN achieved the strongest recommendation accuracy, catalog coverage, novelty, and personalization among the four evaluated models.
+EASE achieved the highest reported recommendation accuracy, while LightGCN achieved the highest catalog coverage, novelty, and personalization among the original four evaluated models.
+LightGCN was selected for the web application because it supports archetype analysis and understandable player preference profiles.
 Six archetypes provided balanced and interpretable player preference groups.
 The evaluation also identified limitations involving overlapping player preferences, recommendation failures, and popularity bias.
 These results demonstrate how ArchetypeRec combines game recommendations with understandable player preference profiles.
