@@ -1,32 +1,107 @@
 # ArchetypeRec
 
-Steam game recommendations explained by **player archetypes**.
+**Steam game recommendations explained by player archetypes.**
+
+CMPE 255 Data Mining · San José State University · Fall 2026 · Team Hike the Model
 
 A graph neural network (LightGCN) learns a vector for every player and every game.
-**Archetypal analysis** then finds a few extreme, "pure" player types at the edges of
-the player vectors and describes every player as a mix of them, for example 60%
-archetype 2 and 30% archetype 5. Each archetype can be read off directly as the games
-a pure member would play and the tags those games share. Changing a player's mix
-re-ranks their recommendations.
+**Archetypal analysis** then finds six extreme, "pure" player types at the edges of the
+player vectors and describes every player as a mix of them. Each archetype reads off
+directly as the games a pure member would play and the tags those games share, every
+recommendation's score splits exactly into those archetypes, and changing a player's mix
+re-ranks their list live.
 
-This repository is the **shared base**: data pipeline, models, evaluation, archetypes
-and a REST API. Course-specific work (reports, dashboards, cloud pipelines, agents,
-UI) is built on top of it in separate repositories.
+Trained and evaluated on 56,391 Steam players and 4,800 games. The served model reaches
+**0.3295 test nDCG@20**, ranking the full catalogue.
 
-## Links
+## Submission artifacts
 
 | | |
 |---|---|
-| Live demo | https://archetyperec-site.amplify.app |
-| API | https://otanf4opyfd5bzbnggvy4eoxg40vjfit.lambda-url.us-west-2.on.aws |
-| Report | `docs/report/` |
-| Slides | `slides/` and `docs/PART_A_SLIDES.pptx` |
-| Video | _add before submission_ |
+| **Live demo** | https://archetyperec-site.amplify.app |
+| **Video** | https://www.youtube.com/watch?v=D6LGNLyI74o |
+| **Final report** (32 pp, all four parts) | [`docs/report/ArchetypeRec_Final_Report.pdf`](docs/report/ArchetypeRec_Final_Report.pdf) |
+| **Slide deck** (18 slides, all four parts) | [`slides/ArchetypeRec_All_Slides.pdf`](slides/ArchetypeRec_All_Slides.pdf) · [`.pptx`](slides/ArchetypeRec_All_Slides.pptx) |
+| **REST API** | https://otanf4opyfd5bzbnggvy4eoxg40vjfit.lambda-url.us-west-2.on.aws |
 
-The demo is a static React app on AWS Amplify calling a FastAPI service on AWS Lambda.
-The function scales to zero, so the first request after an idle period takes ten to
-twenty seconds while the container starts; the app shows a waking state while it does.
+The demo needs no account: list a few games you play and the model places you among the
+archetypes. It is a static React app on AWS Amplify calling a FastAPI service on AWS
+Lambda. The function scales to zero, so the first request after an idle period takes ten
+to twenty seconds while the container starts; the app shows a waking state while it does.
 Routes are hash-based (`/#/metrics`), because this Amplify tier exposes no rewrite rules.
+
+## Team and contributions
+
+| Part | Member | Scope | Report section | Slides |
+|---|---|---|---|---|
+| A | Salih Eren Yüzbaşıoğlu | Data and methodology, CRISP-DM | [`part_a_intro_related_data.md`](docs/report/part_a_intro_related_data.md) | [`Part A Slides.pptx`](slides/) |
+| B | Anita Agasaveeran | Modeling and experiments | [`part_b_report.md`](docs/report/part_b_report.md) | [`Part B Slides.pptx`](slides/) |
+| C | Olivia Hunter | Evaluation, visualization, archetypes | [`experiments_and_results.md`](docs/experiments_and_results.md) | [`Part C Slides.pptx`](slides/) |
+| D | Ameya Mathew | Deployment and MLOps | [`deployment_part_d.md`](docs/report/deployment_part_d.md) | [`Part D Slides.pptx`](slides/) |
+
+## Deliverables map
+
+| Required | Where |
+|---|---|
+| Demo video, 5–15 min | [YouTube](https://www.youtube.com/watch?v=D6LGNLyI74o) — purpose, ablations, tuning, deployment, CRISP-DM, live demo |
+| Presentation deck | [`slides/ArchetypeRec_All_Slides.pptx`](slides/ArchetypeRec_All_Slides.pptx) |
+| CRISP-DM artifacts | [`docs/crisp-dm/`](docs/crisp-dm/) — see Methodology below |
+| Runnable app: retrain and infer | `make data train compare serve`, or `docker compose up` — see Quick start |
+| Production inference website | https://archetyperec-site.amplify.app |
+| Cloud deployment, with console evidence | [`docs/aws_deployment.md`](docs/aws_deployment.md) — what runs on AWS, and what did not |
+| Cloud training/eval pipeline | [`cloud/pipeline.py`](cloud/pipeline.py) — SageMaker, five stages with a quality gate |
+| Evaluation dashboards (TensorBoard) | [`results/tensorboard/screenshots/`](results/tensorboard/) |
+| Model evaluation and metrics | [`results/`](results/) — 75 figures; report Parts B and C |
+| Visualization of model metrics | [`results/model_comparison/`](results/), [`clustering/`](results/), [`dimensionality_reduction/`](results/), [`beyond_accuracy/`](results/), [`failure_cases/`](results/) |
+| Why these loss functions, normalization, augmentation | [`docs/design_choices.md`](docs/design_choices.md), also rendered in the app under *How it works* |
+| Inputs, outputs, key metrics | [Deployment section](#deployment-cloud-frontend) below, and report Part D |
+| Source code | this repository |
+
+## Methodology
+
+The project follows **CRISP-DM**. All six phases are documented, one file per phase, in
+[`docs/crisp-dm/`](docs/crisp-dm/), together with a table mapping CRISP-DM to KDD and
+SEMMA and linking every team artifact to the phase it belongs to.
+
+| Phase | Document | Owner |
+|---|---|---|
+| 1. Business understanding | [`01_business_understanding.md`](docs/crisp-dm/01_business_understanding.md) | Part A |
+| 2. Data understanding | [`02_data_understanding.md`](docs/crisp-dm/02_data_understanding.md) | Part A |
+| 3. Data preparation | [`03_data_preparation.md`](docs/crisp-dm/03_data_preparation.md) | Part A |
+| 4. Modeling | [`04_modeling.md`](docs/crisp-dm/04_modeling.md) | Part B |
+| 5. Evaluation | [`05_evaluation.md`](docs/crisp-dm/05_evaluation.md) | Part C |
+| 6. Deployment | [`06_deployment.md`](docs/crisp-dm/06_deployment.md) | Part D |
+
+## Where things are
+
+| | |
+|---|---|
+| CRISP-DM, all six phases | [`docs/crisp-dm/`](docs/crisp-dm/) |
+| Data card · model card · design choices | [`docs/data_card.md`](docs/data_card.md) · [`docs/model_card.md`](docs/model_card.md) · [`docs/design_choices.md`](docs/design_choices.md) |
+| Archetype naming and evidence | [`docs/archetype_names.md`](docs/archetype_names.md) |
+| Notebooks (EDA executed with outputs) | [`notebooks/`](notebooks/) |
+| Models, evaluation, archetypes | [`archetyperec/`](archetyperec/) |
+| Evaluation figures and tables | [`results/`](results/) |
+| Web app (React) and REST API | [`frontend/`](frontend/) · [`archetyperec/serving/api.py`](archetyperec/serving/api.py) |
+| Cloud pipeline, container, Lambda | [`cloud/`](cloud/) · [`docs/aws_deployment.md`](docs/aws_deployment.md) |
+| Docker, Makefile, CI | [`Dockerfile`](Dockerfile) · [`Makefile`](Makefile) · [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
+
+## Headline results
+
+Full data, 56,391 players, 4,800 games, test nDCG@20, three seeds:
+
+| Model | nDCG@20 | Coverage@20 |
+|---|---:|---:|
+| EASE | **0.3536** | 26.9% |
+| LightGCN (tuned, served) | 0.3301 | 36.3% |
+| LightGCN (pre-tuning) | 0.3192 | 52.6% |
+| item-kNN (tuned) | 0.2904 | 18.7% |
+| PureSVD (tuned) | 0.2760 | 2.9% |
+| Popularity | 0.2503 | 1.4% |
+
+EASE is the more accurate model. LightGCN is the one we serve, because EASE has no player
+vectors — and without those there are no archetypes, no remixing and no fold-in for new
+visitors. The 0.024 nDCG gap is the measurable price of a system that can explain itself.
 
 ## Quick start
 
